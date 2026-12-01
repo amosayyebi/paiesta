@@ -1,0 +1,47 @@
+﻿# Local scheduler management; task results come from durable QAD history.
+function TaskCommand([string]$command,[string]$id='',[string]$file='') {
+ $py=Join-Path $root '.venv-mcp1\Scripts\python.exe'
+ $args=(Quote (Join-Path $root 'scheduler\engine.py'))+' '+$command
+ if($id){if($id -notmatch '^[a-f0-9]{32}$'){throw 'Invalid task ID'};$args+=' '+$id}
+ if($file){$args+=' --input-file '+(Quote $file)}
+ $old=$env:PYTHONIOENCODING;$env:PYTHONIOENCODING='utf-8'
+ try { $raw=RunHidden $py $args 8000;return ($raw|ConvertFrom-Json) } finally {$env:PYTHONIOENCODING=$old}
+}
+function RefreshTasks {
+ $id=if($script:taskGrid.SelectedRows.Count){[string]$script:taskGrid.SelectedRows[0].Cells[0].Value}else{''}
+ $items=@(TaskCommand 'list');$script:taskGrid.Rows.Clear()
+ foreach($t in $items){if(!$t){continue};$due=if($t.state -eq 'active'){([DateTimeOffset]::Parse($t.next_due_utc)).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}else{'-'};$i=$script:taskGrid.Rows.Add($t.id,$t.name,$t.action,$t.state,$due,$t.attempts,$t.successes,$t.last_status);if($id -eq $t.id){$script:taskGrid.ClearSelection();$script:taskGrid.Rows[$i].Selected=$true}}
+ $script:taskNote.Text='Results in History and QAD latest_jobs. Active definitions run only while Scheduler Service is running. Pause stops future executions.'
+}
+function SelectedTask {if(!$script:taskGrid.SelectedRows.Count){throw 'Select a task first'};return [string]$script:taskGrid.SelectedRows[0].Cells[0].Value}
+function ShowTaskHistory { $id=SelectedTask;$rows=@(TaskCommand 'history' $id);$script:taskHistory.Text=($rows|ConvertTo-Json -Depth 8) }
+function NewSchedulerTask {
+ $d=New-Object Windows.Forms.Form;$d.Text='New Payesta task';$d.Size=New-Object Drawing.Size(550,420);$d.StartPosition='CenterParent';$d.FormBorderStyle='FixedDialog';$d.MaximizeBox=$false;$d.MinimizeBox=$false
+ $layout=New-Object Windows.Forms.TableLayoutPanel;$layout.Dock='Fill';$layout.ColumnCount=2;$layout.RowCount=7;$layout.Padding=New-Object Windows.Forms.Padding(10);[void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',30));[void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',70));$d.Controls.Add($layout)
+ $name=New-Object Windows.Forms.TextBox;$action=New-Object Windows.Forms.ComboBox;$action.DropDownStyle='DropDownList';$action.Items.AddRange(@('memory_search','memory_add','web_search'));$action.SelectedIndex=0
+ $subject=New-Object Windows.Forms.TextBox;$content=New-Object Windows.Forms.TextBox;$content.Multiline=$true;$content.Height=75
+ $interval=New-Object Windows.Forms.NumericUpDown;$interval.Minimum=10;$interval.Maximum=31536000;$interval.Value=30
+ $max=New-Object Windows.Forms.NumericUpDown;$max.Minimum=1;$max.Maximum=100;$max.Value=1
+ $fields=@($name,$action,$subject,$content,$interval,$max);$labels=@('Name','Action','Subject (write only)','Content / query','Delay / interval (sec)','Max runs (1-100)')
+ for($i=0;$i -lt $fields.Count;$i++){ $l=New-Object Windows.Forms.Label;$l.Text=$labels[$i];$l.AutoSize=$true;$fields[$i].Dock='Top';$layout.Controls.Add($l,0,$i);$layout.Controls.Add($fields[$i],1,$i) }
+ $ok=New-Object Windows.Forms.Button;$ok.Text='Register task';$ok.DialogResult='OK';$layout.Controls.Add($ok,1,6);$d.AcceptButton=$ok
+ if($d.ShowDialog($form) -ne 'OK'){$d.Dispose();return}
+ $kind=[string]$action.SelectedItem;$args=if($kind -eq 'memory_add'){@{subject=$subject.Text;content=$content.Text}}else{@{query=$content.Text}}
+ $obj=@{name=$name.Text;action=$kind;args=$args;interval_seconds=[int]$interval.Value;max_runs=[int]$max.Value};$d.Dispose()
+ if($kind -eq 'memory_add'){if([Windows.Forms.MessageBox]::Show('Authorize this scheduled action and cadence? Repeated memory writes create repeated records.','Confirm','YesNo') -ne 'Yes'){return}}
+ $f=Join-Path $root ('logs\task-create-'+[guid]::NewGuid().ToString('N')+'.json')
+ try{[IO.File]::WriteAllText($f,($obj|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false));$result=TaskCommand 'create' '' $f;Log ('Task registered: '+$result.id);RefreshTasks}finally{Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue}
+}
+function InitializeTasks($page){
+ $script:taskGrid=New-Object Windows.Forms.DataGridView;$script:taskGrid.Dock='Top';$script:taskGrid.Height=230;$script:taskGrid.ReadOnly=$true;$script:taskGrid.AllowUserToAddRows=$false;$script:taskGrid.AllowUserToDeleteRows=$false;$script:taskGrid.SelectionMode='FullRowSelect';$script:taskGrid.MultiSelect=$false;$script:taskGrid.AutoSizeColumnsMode='Fill';$script:taskGrid.RowHeadersVisible=$false
+ foreach($c in 'ID','Name','Action','State','Next (local)','Attempts','Successes','Last outcome'){[void]$script:taskGrid.Columns.Add($c,$c)};$script:taskGrid.Columns[0].Visible=$false
+ $buttons=New-Object Windows.Forms.FlowLayoutPanel;$buttons.Dock='Top';$buttons.Height=42
+ $script:taskNote=New-Object Windows.Forms.Label;$script:taskNote.Dock='Top';$script:taskNote.Height=36
+ $script:taskHistory=New-Object Windows.Forms.TextBox;$script:taskHistory.Dock='Fill';$script:taskHistory.Multiline=$true;$script:taskHistory.ReadOnly=$true;$script:taskHistory.ScrollBars='Both'
+ $page.Controls.Add($script:taskHistory);$page.Controls.Add($script:taskNote);$page.Controls.Add($buttons);$page.Controls.Add($script:taskGrid)
+ $add={param($label,$handler) $b=New-Object Windows.Forms.Button;$b.Text=$label;$b.AutoSize=$true;$b.Add_Click($handler);$buttons.Controls.Add($b)}
+ & $add 'New Task' {try{NewSchedulerTask}catch{$script:taskNote.Text=$_.Exception.Message}}
+ & $add 'Refresh' {try{RefreshTasks}catch{$script:taskNote.Text=$_.Exception.Message}}
+ & $add 'History' {try{ShowTaskHistory}catch{$script:taskNote.Text=$_.Exception.Message}}
+ foreach($op in 'pause','resume','run_now','delete'){$b=New-Object Windows.Forms.Button;$b.Text=$op;$b.Tag=$op;$b.AutoSize=$true;$b.Add_Click({param($sender,$eventArgs) try{$operation=[string]$sender.Tag;if($operation -eq 'delete' -and [Windows.Forms.MessageBox]::Show('Remove task definition? History will be kept.','Confirm','YesNo') -ne 'Yes'){return};[void](TaskCommand $operation (SelectedTask));RefreshTasks}catch{$script:taskNote.Text=$_.Exception.Message}});$buttons.Controls.Add($b)}
+}

@@ -1,0 +1,16 @@
+{
+  "files_screened": 1204,
+  "custom_python_parsed": 97,
+  "pattern_hits": [],
+  "prohibited_data_files": [],
+  "original_mcp_files_identical": 73,
+  "removed_legacy": [
+    "scripts/REGISTER-DAILY.ps1",
+    "scripts/REGISTER-HOURLY.ps1",
+    "scripts/RUN-JOB.ps1",
+    "scripts/UNREGISTER.ps1",
+    "scripts/record-job.py",
+    "scheduler/jobs/hourly-check.txt",
+    "scheduler/jobs/daily-report.txt"
+  ]
+}

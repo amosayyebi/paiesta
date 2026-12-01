@@ -1,0 +1,82 @@
+use_default_settings:
+  engines:
+    keep_only:
+    - bing
+    - duckduckgo
+    - qwant
+    - mojeek
+    - yahoo
+    - arxiv
+    - crossref
+    - semantic scholar
+    - github
+    - stackoverflow
+    - pubmed
+general:
+  debug: false
+  instance_name: Local SearXNG
+server:
+  bind_address: 127.0.0.1
+  port: 8888
+  secret_key: "CHANGE_ME_GENERATE_WITH_SECRETS_TOKEN_URLSAFE"
+  base_url: false
+  limiter: false
+  public_instance: false
+  image_proxy: false
+  method: GET
+search:
+  safe_search: 0
+  autocomplete: ''
+  formats:
+  - html
+  - json
+ui:
+  static_use_hash: true
+  default_locale: zh-Hans-CN
+  query_in_title: false
+  infinite_scroll: false
+engines:
+- name: api pool
+  engine: api_pool
+  disabled: true
+  enable_http: true
+  categories:
+  - general
+  - web
+- name: duckduckgo
+  disabled: false
+- name: duckduckgo images
+  disabled: true
+- name: duckduckgo videos
+  disabled: true
+- name: duckduckgo news
+  disabled: true
+- name: google
+  engine: google
+  shortcut: go
+  disabled: false
+  timeout: 15.0
+  weight: 3
+- name: bing
+  engine: bing
+  shortcut: bi
+  disabled: false
+  weight: 1
+- name: qwant
+  disabled: false
+- name: mojeek
+  disabled: false
+- name: yahoo
+  disabled: false
+- name: arxiv
+  disabled: false
+- name: crossref
+  disabled: false
+- name: semantic scholar
+  disabled: false
+- name: github
+  disabled: false
+- name: stackoverflow
+  disabled: false
+- name: pubmed
+  disabled: false

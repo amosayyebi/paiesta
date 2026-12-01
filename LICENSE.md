@@ -1,0 +1,3 @@
+# Licensing status — private candidate
+
+No final license grant for original Payesta code has been approved in this candidate. This is not a public open-source release or a blanket Apache-2.0 grant. Third-party components retain their existing licenses and notices, including SearXNG AGPL-3.0 and Mizito connector MIT. PyMuPDF remains an external dependency under AGPL or commercial terms. See LICENSE-DECISION.md and THIRD-PARTY-NOTICES.md; determine corresponding-source and commercial distribution obligations before public release. This notice does not replace or restrict any existing third-party license.
