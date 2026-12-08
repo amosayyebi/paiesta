@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+<title id="title">Paiesta logo</title>
+<defs>
+ <linearGradient id="p" x1="18" y1="12" x2="105" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#77f0d2"/><stop offset=".48" stop-color="#20b6bd"/><stop offset="1" stop-color="#1684c7"/></linearGradient>
+ <linearGradient id="leaf" x1="35" y1="32" x2="70" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#c5f36a"/><stop offset="1" stop-color="#45bd76"/></linearGradient>
+</defs>
+<path d="M24 109V42C24 22 38 10 58 10h25c21 0 35 13 35 32s-14 33-35 33H54v34H24zm30-61h28c6 0 10-2 10-7s-4-7-10-7H58c-3 0-4 2-4 5v9z" fill="url(#p)"/>
+<path d="M39 63c8-17 22-27 42-30-3 18-15 34-34 41-7 3-12-3-8-11z" fill="url(#leaf)"/>
+<path d="M53 73c-3 12-9 21-18 29" fill="none" stroke="#d9ff9b" stroke-width="4" stroke-linecap="round"/>
+<g fill="none" stroke="#7de7d0" stroke-width="3" stroke-linecap="round">
+ <path d="M93 84h16v-9m-16 9v15h12m-12-15H81"/>
+ <path d="M109 75v-8m12 17h-8m-17 25v-8"/>
+</g>
+<g fill="#7de7d0"><circle cx="109" cy="65" r="4"/><circle cx="121" cy="84" r="4"/><circle cx="105" cy="99" r="4"/></g>
+<path d="M82 105l4-5 5 3 2 7-5 4-6-2z" fill="#d8e4eb"/>
+</svg>
