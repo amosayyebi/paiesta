@@ -12,11 +12,11 @@ def now():
 def register_registry_tools(mcp, connect):
     def init():
         with connect() as db:
-            db.execute('''CREATE TABLE IF NOT EXISTS payesta_projects (
+            db.execute('''CREATE TABLE IF NOT EXISTS paiesta_projects (
                 project_id TEXT PRIMARY KEY, project_name TEXT NOT NULL,
                 workspace_id TEXT, source TEXT NOT NULL, updated_utc TEXT NOT NULL
             )''')
-            db.execute('''CREATE TABLE IF NOT EXISTS payesta_project_roles (
+            db.execute('''CREATE TABLE IF NOT EXISTS paiesta_project_roles (
                 project_id TEXT NOT NULL, person_id TEXT NOT NULL,
                 person_name TEXT NOT NULL, role TEXT NOT NULL,
                 status TEXT NOT NULL CHECK(status IN ('pending','confirmed','rejected')),
@@ -24,7 +24,7 @@ def register_registry_tools(mcp, connect):
                 updated_utc TEXT NOT NULL, reviewed_utc TEXT,
                 PRIMARY KEY(project_id,person_id,role)
             )''')
-            db.execute('''CREATE TABLE IF NOT EXISTS payesta_task_snapshots (
+            db.execute('''CREATE TABLE IF NOT EXISTS paiesta_task_snapshots (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 project_id TEXT NOT NULL, fetched_utc TEXT NOT NULL,
                 total_tasks INTEGER, in_progress INTEGER, completed INTEGER,
@@ -32,8 +32,8 @@ def register_registry_tools(mcp, connect):
                 source TEXT NOT NULL, evidence TEXT NOT NULL DEFAULT '',
                 UNIQUE(project_id, fetched_utc, source)
             )''')
-            db.execute('CREATE INDEX IF NOT EXISTS idx_payesta_roles_pending ON payesta_project_roles(status,project_id)')
-            db.execute('CREATE INDEX IF NOT EXISTS idx_payesta_snapshots_project ON payesta_task_snapshots(project_id,fetched_utc)')
+            db.execute('CREATE INDEX IF NOT EXISTS idx_paiesta_roles_pending ON paiesta_project_roles(status,project_id)')
+            db.execute('CREATE INDEX IF NOT EXISTS idx_paiesta_snapshots_project ON paiesta_task_snapshots(project_id,fetched_utc)')
     init()
 
     @mcp.tool()
@@ -42,7 +42,7 @@ def register_registry_tools(mcp, connect):
         if not project_id.strip() or not project_name.strip():
             raise ValueError('project_id and project_name required')
         with connect() as db:
-            db.execute('''INSERT INTO payesta_projects VALUES(?,?,?,?,?)
+            db.execute('''INSERT INTO paiesta_projects VALUES(?,?,?,?,?)
                 ON CONFLICT(project_id) DO UPDATE SET project_name=excluded.project_name,
                 workspace_id=excluded.workspace_id,source=excluded.source,
                 updated_utc=excluded.updated_utc''',
@@ -57,11 +57,11 @@ def register_registry_tools(mcp, connect):
         if any(not isinstance(v,str) or not v.strip() for v in vals):
             raise ValueError('project_id, person_id, person_name, role required')
         with connect() as db:
-            exists=db.execute('''SELECT status FROM payesta_project_roles
+            exists=db.execute('''SELECT status FROM paiesta_project_roles
                 WHERE project_id=? AND person_id=? AND role=?''',(project_id,person_id,role)).fetchone()
             if exists and exists[0]=='confirmed':
                 return json.dumps({'status':'confirmed','unchanged':True,'note':'Existing confirmed role not overwritten'})
-            db.execute('''INSERT INTO payesta_project_roles
+            db.execute('''INSERT INTO paiesta_project_roles
                 (project_id,person_id,person_name,role,status,source,evidence,updated_utc,reviewed_utc)
                 VALUES (?,?,?,?,?,?,?,?,NULL)
                 ON CONFLICT(project_id,person_id,role) DO UPDATE SET
@@ -79,7 +79,7 @@ def register_registry_tools(mcp, connect):
         if decision not in ('confirm','reject'):
             raise ValueError('decision must be confirm or reject')
         with connect() as db:
-            cur=db.execute('''UPDATE payesta_project_roles SET status=?, reviewed_utc=?,updated_utc=?
+            cur=db.execute('''UPDATE paiesta_project_roles SET status=?, reviewed_utc=?,updated_utc=?
                 WHERE project_id=? AND person_id=? AND role=? AND status='pending' ''',
                 ('confirmed' if decision=='confirm' else 'rejected',now(),now(),project_id,person_id,role))
         return json.dumps({'changed':cur.rowcount==1,'status':'confirmed' if decision=='confirm' else 'rejected'},ensure_ascii=False)
@@ -97,9 +97,9 @@ def register_registry_tools(mcp, connect):
         sql=(' WHERE '+' AND '.join(where)) if where else ''
         size=max(1,min(25,int(limit)));start=max(0,int(offset))
         with connect() as db:
-            total=db.execute('SELECT COUNT(*) FROM payesta_project_roles'+sql,args).fetchone()[0]
+            total=db.execute('SELECT COUNT(*) FROM paiesta_project_roles'+sql,args).fetchone()[0]
             rows=db.execute('''SELECT project_id,person_id,person_name,role,status,source,evidence,updated_utc,reviewed_utc
-                FROM payesta_project_roles'''+sql+' ORDER BY project_id,person_name,role LIMIT ? OFFSET ?',args+[size,start]).fetchall()
+                FROM paiesta_project_roles'''+sql+' ORDER BY project_id,person_name,role LIMIT ? OFFSET ?',args+[size,start]).fetchall()
         keys=['project_id','person_id','person_name','role','status','source','evidence','updated_utc','reviewed_utc']
         return json.dumps({'total':total,'offset':start,'has_more':start+len(rows)<total,
             'records':[dict(zip(keys,row)) for row in rows]},ensure_ascii=False)
@@ -117,7 +117,7 @@ def register_registry_tools(mcp, connect):
         if complete and any(v is None for v in values):
             raise ValueError('complete snapshots must include all four counts')
         with connect() as db:
-            cur=db.execute('''INSERT OR IGNORE INTO payesta_task_snapshots
+            cur=db.execute('''INSERT OR IGNORE INTO paiesta_task_snapshots
                 (project_id,fetched_utc,total_tasks,in_progress,completed,overdue,complete,source,evidence)
                 VALUES (?,?,?,?,?,?,?,?,?)''',
                 (project_id,fetched_utc,total_tasks,in_progress,completed,overdue,int(complete),source,evidence[:2000]))
@@ -129,22 +129,22 @@ def register_registry_tools(mcp, connect):
         with connect() as db:
             if project_id:
                 rows=db.execute('''SELECT project_id,fetched_utc,total_tasks,in_progress,completed,overdue,complete,source,evidence
-                    FROM payesta_task_snapshots WHERE project_id=? ORDER BY fetched_utc DESC LIMIT ?''',
+                    FROM paiesta_task_snapshots WHERE project_id=? ORDER BY fetched_utc DESC LIMIT ?''',
                     (project_id,max(1,min(50,int(limit))))).fetchall()
             else:
                 rows=db.execute('''SELECT project_id,fetched_utc,total_tasks,in_progress,completed,overdue,complete,source,evidence
-                    FROM payesta_task_snapshots ORDER BY fetched_utc DESC LIMIT ?''',
+                    FROM paiesta_task_snapshots ORDER BY fetched_utc DESC LIMIT ?''',
                     (max(1,min(50,int(limit))),)).fetchall()
         keys=['project_id','fetched_utc','total_tasks','in_progress','completed','overdue','complete','source','evidence']
         return json.dumps({'records':[dict(zip(keys,r)) for r in rows]},ensure_ascii=False)
 
     # Workspace-first hierarchy: workspaces > projects > people/roles and task snapshots.
     with connect() as db:
-        db.execute('''CREATE TABLE IF NOT EXISTS payesta_workspaces (
+        db.execute('''CREATE TABLE IF NOT EXISTS paiesta_workspaces (
             workspace_id TEXT PRIMARY KEY, workspace_name TEXT NOT NULL,
             source TEXT NOT NULL, updated_utc TEXT NOT NULL
         )''')
-        db.execute('CREATE INDEX IF NOT EXISTS idx_payesta_projects_workspace ON payesta_projects(workspace_id)')
+        db.execute('CREATE INDEX IF NOT EXISTS idx_paiesta_projects_workspace ON paiesta_projects(workspace_id)')
 
     @mcp.tool()
     def qad_workspace_register(workspace_id: str, workspace_name: str, source: str = 'mizito') -> str:
@@ -152,7 +152,7 @@ def register_registry_tools(mcp, connect):
         if not workspace_id.strip() or not workspace_name.strip():
             raise ValueError('workspace_id and workspace_name required')
         with connect() as db:
-            db.execute('''INSERT INTO payesta_workspaces(workspace_id,workspace_name,source,updated_utc)
+            db.execute('''INSERT INTO paiesta_workspaces(workspace_id,workspace_name,source,updated_utc)
                 VALUES (?,?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET
                 workspace_name=excluded.workspace_name,source=excluded.source,
                 updated_utc=excluded.updated_utc''',
@@ -164,10 +164,10 @@ def register_registry_tools(mcp, connect):
         """List registered workspaces, top level of the persistent QAD hierarchy."""
         start=max(0,int(offset)); size=max(1,min(50,int(limit)))
         with connect() as db:
-            total=db.execute('SELECT count(*) FROM payesta_workspaces').fetchone()[0]
+            total=db.execute('SELECT count(*) FROM paiesta_workspaces').fetchone()[0]
             rows=db.execute('''SELECT w.workspace_id,w.workspace_name,w.source,w.updated_utc,
-                (SELECT count(*) FROM payesta_projects p WHERE p.workspace_id=w.workspace_id)
-                FROM payesta_workspaces w ORDER BY w.workspace_name LIMIT ? OFFSET ?''',
+                (SELECT count(*) FROM paiesta_projects p WHERE p.workspace_id=w.workspace_id)
+                FROM paiesta_workspaces w ORDER BY w.workspace_name LIMIT ? OFFSET ?''',
                 (size,start)).fetchall()
         return json.dumps({'total':total,'offset':start,'has_more':start+len(rows)<total,
             'records':[dict(zip(['workspace_id','workspace_name','source','updated_utc','registered_project_count'],r)) for r in rows]},ensure_ascii=False)
@@ -178,10 +178,10 @@ def register_registry_tools(mcp, connect):
         if not workspace_id.strip(): raise ValueError('workspace_id is required')
         start=max(0,int(offset));size=max(1,min(50,int(limit)))
         with connect() as db:
-            exists=db.execute('SELECT workspace_name FROM payesta_workspaces WHERE workspace_id=?',(workspace_id,)).fetchone()
+            exists=db.execute('SELECT workspace_name FROM paiesta_workspaces WHERE workspace_id=?',(workspace_id,)).fetchone()
             if not exists: raise ValueError('Workspace not registered: '+workspace_id)
-            total=db.execute('SELECT count(*) FROM payesta_projects WHERE workspace_id=?',(workspace_id,)).fetchone()[0]
-            rows=db.execute('''SELECT project_id,project_name,source,updated_utc FROM payesta_projects
+            total=db.execute('SELECT count(*) FROM paiesta_projects WHERE workspace_id=?',(workspace_id,)).fetchone()[0]
+            rows=db.execute('''SELECT project_id,project_name,source,updated_utc FROM paiesta_projects
                 WHERE workspace_id=? ORDER BY project_name,project_id LIMIT ? OFFSET ?''',
                 (workspace_id,size,start)).fetchall()
         return json.dumps({'workspace_id':workspace_id,'workspace_name':exists[0],
@@ -196,12 +196,12 @@ def register_registry_tools(mcp, connect):
         clause='AND r.status=?' if status!='all' else ''
         args=[workspace_id]+([status] if status!='all' else [])
         with connect() as db:
-            count=db.execute('''SELECT count(*) FROM payesta_project_roles r
-                JOIN payesta_projects p ON p.project_id=r.project_id
+            count=db.execute('''SELECT count(*) FROM paiesta_project_roles r
+                JOIN paiesta_projects p ON p.project_id=r.project_id
                 WHERE p.workspace_id=? '''+clause,args).fetchone()[0]
             rows=db.execute('''SELECT p.project_id,p.project_name,r.person_id,r.person_name,
                 r.role,r.status,r.source,r.evidence,r.updated_utc,r.reviewed_utc
-                FROM payesta_project_roles r JOIN payesta_projects p ON p.project_id=r.project_id
+                FROM paiesta_project_roles r JOIN paiesta_projects p ON p.project_id=r.project_id
                 WHERE p.workspace_id=? '''+clause+''' ORDER BY p.project_name,r.person_name,r.role
                 LIMIT ? OFFSET ?''',args+[size,start]).fetchall()
         return json.dumps({'workspace_id':workspace_id,'total':count,'offset':start,
@@ -215,8 +215,8 @@ def register_registry_tools(mcp, connect):
         with connect() as db:
             rows=db.execute('''SELECT p.project_id,p.project_name,s.fetched_utc,s.total_tasks,
                 s.in_progress,s.completed,s.overdue,s.complete,s.source
-                FROM payesta_projects p LEFT JOIN payesta_task_snapshots s ON s.id=(
-                    SELECT s2.id FROM payesta_task_snapshots s2 WHERE s2.project_id=p.project_id
+                FROM paiesta_projects p LEFT JOIN paiesta_task_snapshots s ON s.id=(
+                    SELECT s2.id FROM paiesta_task_snapshots s2 WHERE s2.project_id=p.project_id
                     ORDER BY s2.fetched_utc DESC,s2.id DESC LIMIT 1)
                 WHERE p.workspace_id=? ORDER BY p.project_name LIMIT ?''',
                 (workspace_id,size)).fetchall()

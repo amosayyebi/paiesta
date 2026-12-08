@@ -2,7 +2,7 @@ import sys,pathlib,json
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/'scheduler'))
 import engine
 from mcp.server.fastmcp import FastMCP
-mcp=FastMCP('payesta-scheduler')
+mcp=FastMCP('paiesta-scheduler')
 @mcp.tool()
 def task_create(name:str,action:str,interval_seconds:int,max_runs:int=1,subject:str='',content:str='',query:str='')->str:
     """Register a verified user-authorized task. action: memory_add (subject,content), memory_search or web_search (query). max_runs=1 once, 1..100 only; unlimited is disabled. Registration is not execution. No arbitrary code."""

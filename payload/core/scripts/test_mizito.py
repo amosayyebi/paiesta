@@ -26,7 +26,7 @@ flags=getattr(subprocess,'CREATE_NO_WINDOW',0)
 p=subprocess.Popen([sys.executable,str(GATE)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding='utf8',bufsize=1,env={**os.environ,'PAYESTA_UV':str(UV)},creationflags=flags)
 try:
     for m in [
-      {'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'payesta-smoketest','version':'1'}}},
+      {'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'paiesta-smoketest','version':'1'}}},
       {'jsonrpc':'2.0','method':'notifications/initialized'},
       {'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}}
     ]:
@@ -46,6 +46,6 @@ try:
     if 'error' in responses[2]:sys.exit('Tools/list error: '+str(responses[2]['error']))
     names=[t['name'] for t in responses[2].get('result',{}).get('tools',[])]
     print('Exposed tools count:',len(names))
-    print('Gateway retrieval tools:',[n for n in names if n.startswith('payesta_buffer_')])
+    print('Gateway retrieval tools:',[n for n in names if n.startswith('paiesta_buffer_')])
     print('TEST PASS. This tests the catalog, not authorization or real Mizito API data.')
 finally:p.terminate()

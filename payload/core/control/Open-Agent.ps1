@@ -7,7 +7,7 @@ try {
     if($active.Count){throw 'Close ALL OpenCode Desktop windows and its background backend first. No existing process will be stopped automatically.'}
     $config=Join-Path $Root 'opencode.json'
     $cfg=Get-Content -LiteralPath $config -Raw -Encoding UTF8 | ConvertFrom-Json
-    if(!$cfg.mcp.servers -or !$cfg.providers.'payesta-local'){throw 'Missing RC2 project configuration.'}
+    if(!$cfg.mcp.servers -or !$cfg.providers.'paiesta-local'){throw 'Missing RC2 project configuration.'}
     foreach($entry in $cfg.mcp.servers.PSObject.Properties){
         $s=$entry.Value
         if($s.type -eq 'local'){

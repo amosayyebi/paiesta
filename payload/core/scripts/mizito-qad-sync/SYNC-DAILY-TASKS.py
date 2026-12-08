@@ -6,7 +6,7 @@ can be verified. Never infer overdue or Kanban in-progress status from unrelated
 """
 import argparse,asyncio,sys
 from datetime import datetime,timezone
-from payesta_sync_common import (env_token,discover,switch_token,workspace_info,request,
+from paiesta_sync_common import (env_token,discover,switch_token,workspace_info,request,
 parse_projects,report_file,open_qad,qad_call,sanitize_exc,utcnow,SyncError,val)
 
 def unwrap_tasks(data):

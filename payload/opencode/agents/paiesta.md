@@ -17,4 +17,4 @@ Prefer short operational decisions over long explanations. If a tool fails, use 
 
 
 ## Scheduled tasks RC2.4 (supersedes old scheduler instructions)
-Use only the payesta-scheduler MCP and scheduled-tasks skill for scheduled jobs. Never use OpenCode automation or legacy scheduler scripts. Verify actual runs via task_history. Unsupported actions must be reported, not substituted.
+Use only the paiesta-scheduler MCP and scheduled-tasks skill for scheduled jobs. Never use OpenCode automation or legacy scheduler scripts. Verify actual runs via task_history. Unsupported actions must be reported, not substituted.

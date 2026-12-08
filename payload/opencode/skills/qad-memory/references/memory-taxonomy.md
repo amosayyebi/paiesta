@@ -2,7 +2,7 @@
 
 Use concise, stable subjects where practical:
 - `preference/<topic>` — stable user preferences.
-- `payesta/config/<component>` — verified local configuration facts.
+- `paiesta/config/<component>` — verified local configuration facts.
 - `project/<name>/<topic>` — project decisions/status.
 - `integration/<service>/<topic>` — Mizito or other integration state.
 - `outcome/<task>` — significant verified completion/fix.

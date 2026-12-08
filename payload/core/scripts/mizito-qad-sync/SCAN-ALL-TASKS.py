@@ -11,7 +11,7 @@ import sys
 import time
 from collections import Counter
 from datetime import datetime, timezone
-from payesta_sync_common import env_token, discover, switch_token, request, workspace_info, parse_projects, report_file, val, SyncError
+from paiesta_sync_common import env_token, discover, switch_token, request, workspace_info, parse_projects, report_file, val, SyncError
 
 MAX_PAGES = 40
 

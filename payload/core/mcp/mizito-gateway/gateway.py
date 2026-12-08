@@ -11,17 +11,17 @@ PENDING = {}
 PENDING_LOCK = threading.Lock()
 
 EXTRA = {
- 'payesta_buffer_get': {'name':'payesta_buffer_get','description':'Read a stored complete tool response by buffer_id, in bounded character windows. Supports arbitrary Mizito tools. Never assume the original API returned every paginated record.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'},'offset':{'type':'integer','minimum':0},'limit':{'type':'integer','minimum':1,'maximum':12000}},'required':['buffer_id']}},
- 'payesta_buffer_search': {'name':'payesta_buffer_search','description':'Search locally stored tool responses by text; result snippets and ids, not a remote Mizito search.', 'inputSchema':{'type':'object','properties':{'query':{'type':'string'},'limit':{'type':'integer','minimum':1,'maximum':50}},'required':['query']}},
- 'payesta_buffer_status': {'name':'payesta_buffer_status','description':'Show locally stored response count and recent metadata. Complete means stored tool response, not completeness of remote API pagination.', 'inputSchema':{'type':'object','properties':{'limit':{'type':'integer','minimum':1,'maximum':50}}}},
- 'payesta_buffer_export': {'name':'payesta_buffer_export','description':'Export stored original MCP tool response as JSON under Payesta outputs; returns file path.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'}},'required':['buffer_id']}},
- 'payesta_data_info': {'name':'payesta_data_info','description':'Inspect structured JSON already stored by Mizito Gateway. Finds arrays, counts, and upstream pagination flags; returns no full records. Omit buffer_id for latest response, optionally filter by tool_name (e.g. mizito_list_projects). Read only.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'},'tool_name':{'type':'string'}}}},
- 'payesta_data_page': {'name':'payesta_data_page','description':'Return a small structured page of records from an ALREADY buffered Mizito tool response. Omit buffer_id to select latest, optionally tool_name=mizito_list_projects. Default extracts names/IDs, not bulky metadata. Local offset/limit do NOT fetch next API page.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'},'tool_name':{'type':'string'},'array_path':{'type':'string'},'offset':{'type':'integer','minimum':0},'limit':{'type':'integer','minimum':1,'maximum':25},'fields':{'type':'array','items':{'type':'string'},'maxItems':12}}}},
- 'payesta_data_find': {'name':'payesta_data_find','description':'Find records inside an already buffered structured Mizito response. Searches selected text fields locally. No remote API call and no claim of searching all API pages.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'},'tool_name':{'type':'string'},'array_path':{'type':'string'},'query':{'type':'string'},'limit':{'type':'integer','minimum':1,'maximum':25},'fields':{'type':'array','items':{'type':'string'},'maxItems':12},'search_fields':{'type':'array','items':{'type':'string'},'maxItems':12},'offset':{'type':'integer','minimum':0}},'required':['query']}}
+ 'paiesta_buffer_get': {'name':'paiesta_buffer_get','description':'Read a stored complete tool response by buffer_id, in bounded character windows. Supports arbitrary Mizito tools. Never assume the original API returned every paginated record.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'},'offset':{'type':'integer','minimum':0},'limit':{'type':'integer','minimum':1,'maximum':12000}},'required':['buffer_id']}},
+ 'paiesta_buffer_search': {'name':'paiesta_buffer_search','description':'Search locally stored tool responses by text; result snippets and ids, not a remote Mizito search.', 'inputSchema':{'type':'object','properties':{'query':{'type':'string'},'limit':{'type':'integer','minimum':1,'maximum':50}},'required':['query']}},
+ 'paiesta_buffer_status': {'name':'paiesta_buffer_status','description':'Show locally stored response count and recent metadata. Complete means stored tool response, not completeness of remote API pagination.', 'inputSchema':{'type':'object','properties':{'limit':{'type':'integer','minimum':1,'maximum':50}}}},
+ 'paiesta_buffer_export': {'name':'paiesta_buffer_export','description':'Export stored original MCP tool response as JSON under Payesta outputs; returns file path.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'}},'required':['buffer_id']}},
+ 'paiesta_data_info': {'name':'paiesta_data_info','description':'Inspect structured JSON already stored by Mizito Gateway. Finds arrays, counts, and upstream pagination flags; returns no full records. Omit buffer_id for latest response, optionally filter by tool_name (e.g. mizito_list_projects). Read only.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'},'tool_name':{'type':'string'}}}},
+ 'paiesta_data_page': {'name':'paiesta_data_page','description':'Return a small structured page of records from an ALREADY buffered Mizito tool response. Omit buffer_id to select latest, optionally tool_name=mizito_list_projects. Default extracts names/IDs, not bulky metadata. Local offset/limit do NOT fetch next API page.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'},'tool_name':{'type':'string'},'array_path':{'type':'string'},'offset':{'type':'integer','minimum':0},'limit':{'type':'integer','minimum':1,'maximum':25},'fields':{'type':'array','items':{'type':'string'},'maxItems':12}}}},
+ 'paiesta_data_find': {'name':'paiesta_data_find','description':'Find records inside an already buffered structured Mizito response. Searches selected text fields locally. No remote API call and no claim of searching all API pages.', 'inputSchema':{'type':'object','properties':{'buffer_id':{'type':'string'},'tool_name':{'type':'string'},'array_path':{'type':'string'},'query':{'type':'string'},'limit':{'type':'integer','minimum':1,'maximum':25},'fields':{'type':'array','items':{'type':'string'},'maxItems':12},'search_fields':{'type':'array','items':{'type':'string'},'maxItems':12},'offset':{'type':'integer','minimum':0}},'required':['query']}}
 }
 
 def log(msg):
-    sys.stderr.write('[payesta-gateway] '+str(msg)+'\n');sys.stderr.flush()
+    sys.stderr.write('[paiesta-gateway] '+str(msg)+'\n');sys.stderr.flush()
 
 def connect():
     DB.parent.mkdir(parents=True,exist_ok=True)
@@ -173,13 +173,13 @@ def _local_data_view(name, args, db):
     ident, tool, document = _get_stored(db, args)
     meta = _meta(document)
     arrays = _arrays(document)
-    if name == 'payesta_data_info':
+    if name == 'paiesta_data_info':
         return {'buffer_id':ident, 'tool':tool, 'arrays':[{'path':k, 'stored_length':len(a)} for k,a in arrays[:30]], 'upstream_metadata':meta, 'note':'Counts and arrays describe only this stored MCP response; API may have additional pages.'}
     array_path, records = _select_array(document, str(args.get('array_path') or ''))
     fields = _fields(args)
     offset = max(0, int(args.get('offset',0)))
     limit = min(25, max(1,int(args.get('limit',10))))
-    if name == 'payesta_data_find':
+    if name == 'paiesta_data_find':
         q = str(args.get('query') or '').strip().casefold()
         if not q: raise ValueError('query cannot be empty')
         search_fields = args.get('search_fields') or ['title', 'name', 'subject', '_id', 'id']
@@ -207,15 +207,15 @@ def _local_data_view(name, args, db):
 def handle_extra(name,args):
     db=connect()
     try:
-        if name in ('payesta_data_info','payesta_data_page','payesta_data_find'):
+        if name in ('paiesta_data_info','paiesta_data_page','paiesta_data_find'):
             return mcp_text(_local_data_view(name,args,db))
-        if name=='payesta_buffer_get':
+        if name=='paiesta_buffer_get':
             row=db.execute('SELECT payload,tool,length,sha256 FROM responses WHERE id=?',(args.get('buffer_id',''),)).fetchone()
             if not row:return mcp_text({'error':'not_found'})
             offset=max(0,int(args.get('offset',0)));limit=min(12000,max(1,int(args.get('limit',6000))))
             fragment=row[0][offset:offset+limit]
             return mcp_text({'buffer_id':args['buffer_id'],'tool':row[1],'offset':offset,'next_offset':offset+len(fragment),'total_chars':row[2],'has_more':offset+len(fragment)<row[2],'sha256':row[3],'data':fragment})
-        if name=='payesta_buffer_search':
+        if name=='paiesta_buffer_search':
             query=str(args.get('query','')).strip();lim=min(50,max(1,int(args.get('limit',10))))
             if not query:return mcp_text({'error':'empty_query'})
             rows=db.execute('SELECT id,tool,payload FROM responses ORDER BY time DESC LIMIT 1000').fetchall()
@@ -226,12 +226,12 @@ def handle_extra(name,args):
                     out.append({'buffer_id':ident,'tool':tool,'snippet':payload[max(0,ix-120):ix+240]})
                     if len(out)>=lim:break
             return mcp_text({'matches':out,'searched_last':len(rows)})
-        if name=='payesta_buffer_status':
+        if name=='paiesta_buffer_status':
             lim=min(50,max(1,int(args.get('limit',10))))
             cnt=db.execute('SELECT count(*) FROM responses').fetchone()[0]
             rows=db.execute('SELECT id,time,tool,length FROM responses ORDER BY time DESC LIMIT ?',(lim,)).fetchall()
             return mcp_text({'stored_responses':cnt,'recent':[dict(zip(['buffer_id','time','tool','characters'],r)) for r in rows],'note':'Only received tool responses are stored; upstream API completeness is not verified.'})
-        if name=='payesta_buffer_export':
+        if name=='paiesta_buffer_export':
             row=db.execute('SELECT payload FROM responses WHERE id=?',(args.get('buffer_id',''),)).fetchone()
             if not row:return mcp_text({'error':'not_found'})
             target=ROOT/'outputs'/'mizito-buffer';target.mkdir(parents=True,exist_ok=True)
@@ -263,7 +263,7 @@ def receive_backend(proc):
                 if len(raw)>LIMIT:
                     # Preserve error flag, send compact envelope with durable retrieval ID.
                     is_error=result.get('isError',False) if isinstance(result,dict) else False
-                    msg['result']={'content':[{'type':'text','text':json.dumps({'stored':True,'buffer_id':bufid,'tool':tool,'original_characters':len(raw),'sha256':hashlib.sha256(raw.encode()).hexdigest(),'preview':raw[:min(2500,LIMIT//2)],'truncated_for_model':True,'retrieval':'payesta_buffer_get with buffer_id and offset','warning':'Only the received tool response was stored. This does not prove API pagination completeness.'},ensure_ascii=False)}],'isError':is_error}
+                    msg['result']={'content':[{'type':'text','text':json.dumps({'stored':True,'buffer_id':bufid,'tool':tool,'original_characters':len(raw),'sha256':hashlib.sha256(raw.encode()).hexdigest(),'preview':raw[:min(2500,LIMIT//2)],'truncated_for_model':True,'retrieval':'paiesta_buffer_get with buffer_id and offset','warning':'Only the received tool response was stored. This does not prove API pagination completeness.'},ensure_ascii=False)}],'isError':is_error}
             send(msg)
         except Exception as ex:
             log('backend parse/forward error: '+repr(ex))

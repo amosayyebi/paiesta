@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Inspect Mizito task API *shape* using the already working direct API path.
 No raw tasks, token, titles, descriptions or personal information are saved/printed.
-No QAD writes or Mizito changes. Requires sibling payesta_sync_common.py.
+No QAD writes or Mizito changes. Requires sibling paiesta_sync_common.py.
 """
 import argparse
 import json
@@ -9,7 +9,7 @@ import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from payesta_sync_common import env_token, discover, switch_token, request, workspace_info, SyncError, val
+from paiesta_sync_common import env_token, discover, switch_token, request, workspace_info, SyncError, val
 
 DEFAULT_WORKSPACE='690708f52865a8d1a42c2efc'
 DEFAULT_PROJECT='690a2be9b80b605f508d25a0'

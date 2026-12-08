@@ -6,7 +6,7 @@ root=pathlib.Path(__file__).resolve().parents[1]
 async def main():
     with urllib.request.urlopen('http://127.0.0.1:8891/health',timeout=3) as response:
         h=json.load(response)
-    assert h.get('ok') and h.get('service')=='payesta-scheduler' and pathlib.Path(h['root']).resolve()==root,'Wrong scheduler instance'
+    assert h.get('ok') and h.get('service')=='paiesta-scheduler' and pathlib.Path(h['root']).resolve()==root,'Wrong scheduler instance'
     print('Scheduler service health OK:',root)
     params=StdioServerParameters(command=sys.executable,args=[str(root/'mcp'/'scheduler_mcp.py')],env=dict(os.environ,PYTHONUTF8='1',PYTHONIOENCODING='utf-8'))
     async with stdio_client(params) as (r,w):

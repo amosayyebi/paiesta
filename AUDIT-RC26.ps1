@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $out = Join-Path $Root ('dependency-audit-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Path $out | Out-Null
 $envs = [ordered]@{mcp1='.venv-mcp1\Scripts\python.exe';mcp2='.venv\Scripts\python.exe';search='searxng-windows\.venv\Scripts\python.exe';mizito='mcp\mizito-connector\.venv\Scripts\python.exe'}
-$venv = Join-Path $env:TEMP ('payesta-audit-' + [guid]::NewGuid().ToString('N'))
+$venv = Join-Path $env:TEMP ('paiesta-audit-' + [guid]::NewGuid().ToString('N'))
 & (Join-Path $Root $envs.mcp1) -m venv $venv
 if ($LASTEXITCODE -ne 0) { throw 'Audit venv failed' }
 $audit = Join-Path $venv 'Scripts\python.exe'

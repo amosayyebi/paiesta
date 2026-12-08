@@ -170,7 +170,7 @@ async def get_projects_via_gateway(session, raw_response):
     # tools/call results are stored before being returned by the Gateway.
     buffer_id = raw_response.get('buffer_id') if isinstance(raw_response, dict) else None
     info_args = {'buffer_id': buffer_id} if buffer_id else {'tool_name': 'mizito_list_projects'}
-    info = await call(session, 'payesta_data_info', info_args)
+    info = await call(session, 'paiesta_data_info', info_args)
     if not isinstance(info, dict) or info.get('tool') != 'mizito_list_projects':
         raise ValueError('Gateway returned metadata from the wrong tool')
     buffer_id = info.get('buffer_id')
@@ -194,7 +194,7 @@ async def get_projects_via_gateway(session, raw_response):
     records = []
     offset = 0
     while offset < expected:
-        page = await call(session, 'payesta_data_page', {
+        page = await call(session, 'paiesta_data_page', {
             'buffer_id':buffer_id, 'array_path':selected['path'],
             'offset':offset,'limit':25,
             'fields':['_id','id','project_id','projectId','title','name','project_name','projectName']

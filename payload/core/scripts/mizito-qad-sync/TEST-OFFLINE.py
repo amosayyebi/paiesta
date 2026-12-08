@@ -1,6 +1,6 @@
 """Offline unit tests; never accesses Mizito or writes QAD."""
 import unittest, pathlib, importlib.util
-import payesta_sync_common as c
+import paiesta_sync_common as c
 
 def load(name):
     spec=importlib.util.spec_from_file_location(name,pathlib.Path(__file__).parent/(name+'.py'))

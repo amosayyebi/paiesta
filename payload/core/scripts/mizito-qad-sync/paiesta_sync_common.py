@@ -284,7 +284,7 @@ def safe_trace_location(exc):
     while tb is not None:
         frame = tb.tb_frame
         name = Path(frame.f_code.co_filename).name
-        if name in ('CHECK-QAD-COUNTS.py', 'payesta_sync_common.py', 'qad.py'):
+        if name in ('CHECK-QAD-COUNTS.py', 'paiesta_sync_common.py', 'qad.py'):
             frames.append(f'{name}:{tb.tb_lineno} in {frame.f_code.co_name}')
         tb = tb.tb_next
     return type(exc).__name__ + (' at ' + ' -> '.join(frames[-4:]) if frames else '')

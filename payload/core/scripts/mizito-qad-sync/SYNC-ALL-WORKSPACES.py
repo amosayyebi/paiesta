@@ -5,7 +5,7 @@ Tokens are never printed or written to reports. No data is modified in Mizito.
 """
 import argparse,asyncio,sys,sqlite3,os
 from pathlib import Path
-from payesta_sync_common import (env_token,discover,switch_token,request,workspace_info,
+from paiesta_sync_common import (env_token,discover,switch_token,request,workspace_info,
  parse_projects,report_file,sanitize_exc,utcnow,SyncError)
 
 async def main(args):
@@ -47,7 +47,7 @@ async def main(args):
     if len({p['id'] for row in good for p in row['projects']}) != sum(len(row['projects']) for row in good):
         raise SyncError('Duplicate project IDs across workspaces; refusing ambiguous import')
     import datetime
-    from payesta_sync_common import OUT
+    from paiesta_sync_common import OUT
     OUT.mkdir(parents=True,exist_ok=True)
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
     backup=OUT / ('qad-before-apply-'+stamp+'.sqlite')
@@ -60,8 +60,8 @@ async def main(args):
         expected={
           'memories':{'id','subject','content'},
           'job_runs':{'id','job_name','status'},
-          'payesta_workspaces':{'workspace_id','workspace_name','source','updated_utc'},
-          'payesta_projects':{'project_id','project_name','workspace_id','source','updated_utc'}
+          'paiesta_workspaces':{'workspace_id','workspace_name','source','updated_utc'},
+          'paiesta_projects':{'project_id','project_name','workspace_id','source','updated_utc'}
         }
         for table,cols in expected.items():
             actual={r[1] for r in db.execute('PRAGMA table_info('+table+')')}
@@ -77,7 +77,7 @@ async def main(args):
         for row in good:
             wid=row['workspace_id']
             stage='upserting workspace '+row['name']
-            db.execute('''INSERT INTO payesta_workspaces
+            db.execute('''INSERT INTO paiesta_workspaces
               (workspace_id,workspace_name,source,updated_utc)
               VALUES (?,?,?,?) ON CONFLICT(workspace_id) DO UPDATE SET
               workspace_name=excluded.workspace_name,source=excluded.source,
@@ -85,7 +85,7 @@ async def main(args):
               (wid,row['name'],'mizito',timestamp))
             for index,p in enumerate(row['projects'],1):
                 stage='upserting project '+str(index)+'/'+str(len(row['projects']))+' in '+row['name']
-                db.execute('''INSERT INTO payesta_projects
+                db.execute('''INSERT INTO paiesta_projects
                   (project_id,project_name,workspace_id,source,updated_utc)
                   VALUES (?,?,?,?,?) ON CONFLICT(project_id) DO UPDATE SET
                   project_name=excluded.project_name,
@@ -95,7 +95,7 @@ async def main(args):
         stage='verifying QAD counts inside transaction'
         results=[]
         for row in good:
-            count=db.execute('SELECT count(*) FROM payesta_projects WHERE workspace_id=?',
+            count=db.execute('SELECT count(*) FROM paiesta_projects WHERE workspace_id=?',
                   (row['workspace_id'],)).fetchone()[0]
             if count != len(row['projects']):
                 raise SyncError('QAD count mismatch in '+row['name']+
@@ -112,7 +112,7 @@ async def main(args):
         if db is not None:
             try: db.rollback()
             except Exception: pass
-        from payesta_sync_common import diagnostic_error
+        from paiesta_sync_common import diagnostic_error
         print('APPLY FAILED AT:',stage,file=sys.stderr)
         print('ROOT CAUSE:',diagnostic_error(exc),file=sys.stderr)
         print('QAD transaction rolled back if uncommitted.',file=sys.stderr)

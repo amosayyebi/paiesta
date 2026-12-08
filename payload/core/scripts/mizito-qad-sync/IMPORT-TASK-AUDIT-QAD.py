@@ -70,10 +70,10 @@ def main():
     connection=sqlite3.connect(str(dbpath),timeout=30)
     try:
         connection.execute('PRAGMA busy_timeout=30000')
-        columns={x[1] for x in connection.execute('PRAGMA table_info(payesta_task_snapshots)')}
+        columns={x[1] for x in connection.execute('PRAGMA table_info(paiesta_task_snapshots)')}
         expected={'project_id','fetched_utc','total_tasks','in_progress','completed','overdue','complete','source','evidence'}
         if not expected.issubset(columns):raise AuditError('QAD snapshot table schema mismatch')
-        project_ids={x[0]:x[1] for x in connection.execute('SELECT project_id,workspace_id FROM payesta_projects')}
+        project_ids={x[0]:x[1] for x in connection.execute('SELECT project_id,workspace_id FROM paiesta_projects')}
         for wid,pid,*_ in rows:
             if project_ids.get(pid)!=wid:raise AuditError('QAD project/workspace relationship mismatch; no writes')
         with sqlite3.connect(str(backup)) as target:
@@ -85,11 +85,11 @@ def main():
             evidence=json.dumps({'label':'observed_only','audit':'task-full-audit-v3','open_observed':opened,
                 'done_observed':done,'server_completeness_proven':False,
                 'note':'total_tasks is an observed count. in_progress/overdue are unknown.'},ensure_ascii=False)
-            cur=connection.execute('''INSERT OR IGNORE INTO payesta_task_snapshots
+            cur=connection.execute('''INSERT OR IGNORE INTO paiesta_task_snapshots
              (project_id,fetched_utc,total_tasks,in_progress,completed,overdue,complete,source,evidence)
              VALUES (?,?,?,?,?,?,?,?,?)''', (pid,stamp,total,None,done,None,0,SOURCE,evidence))
             saved+=cur.rowcount
-        registered=connection.execute('SELECT count(*) FROM payesta_task_snapshots WHERE fetched_utc=? AND source=?',(stamp,SOURCE)).fetchone()[0]
+        registered=connection.execute('SELECT count(*) FROM paiesta_task_snapshots WHERE fetched_utc=? AND source=?',(stamp,SOURCE)).fetchone()[0]
         if registered!=len(rows):raise AuditError('Snapshot count mismatch. Rolling back import')
         connection.commit()
         print('IMPORT PASS | newly inserted:',saved,'| existing same-run snapshots:',len(rows)-saved,'| verified:',registered,flush=True)

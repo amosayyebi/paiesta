@@ -4,7 +4,7 @@ import json, sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from payesta_sync_common import env_token, discover, switch_token, request, workspace_info, SyncError, val, report_file
+from paiesta_sync_common import env_token, discover, switch_token, request, workspace_info, SyncError, val, report_file
 
 WORKSPACE='690708f52865a8d1a42c2efc'
 PROJECT='690a2be9b80b605f508d25a0'

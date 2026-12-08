@@ -23,7 +23,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("payesta-searxng")
+mcp = FastMCP("paiesta-searxng")
 
 # Research audit is local-only. A generated research_id links searches and reads.
 # Log records include public search terms and URLs; treat the SQLite file as private.
@@ -114,12 +114,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(NoRedirect(), urllib.request.ProxyHandler({}))
 # System TLS trust (Windows certificate store) with validation left enabled.
 # Import is optional: if truststore is unavailable, default certificate validation remains active.
-import ssl as _payesta_ssl
+import ssl as _paiesta_ssl
 try:
-    import truststore as _payesta_truststore
-    _WEB_TLS_CONTEXT = _payesta_truststore.SSLContext(_payesta_ssl.PROTOCOL_TLS_CLIENT)
+    import truststore as _paiesta_truststore
+    _WEB_TLS_CONTEXT = _paiesta_truststore.SSLContext(_paiesta_ssl.PROTOCOL_TLS_CLIENT)
 except ImportError:
-    _WEB_TLS_CONTEXT = _payesta_ssl.create_default_context()
+    _WEB_TLS_CONTEXT = _paiesta_ssl.create_default_context()
 from public_https import public_url, opener as public_opener
 _WEB_OPENER = public_opener(_WEB_TLS_CONTEXT)
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only QAD registry count verification; never prints credentials or raw tool payloads."""
 import asyncio, sys
-from payesta_sync_common import open_qad, qad_call, diagnostic_error, safe_trace_location
+from paiesta_sync_common import open_qad, qad_call, diagnostic_error, safe_trace_location
 
 async def main():
     stage = 'opening QAD MCP'

@@ -1,6 +1,6 @@
 import importlib.util, pathlib, asyncio
 p=pathlib.Path(__file__).with_name('SYNC-MIZITO-QAD.py')
-s=importlib.util.spec_from_file_location('payesta_sync',p)
+s=importlib.util.spec_from_file_location('paiesta_sync',p)
 m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
 items=[{'_id':f'p{i}', 'title':f'پروژه {i}'} for i in range(133)]
 assert len(m.get_projects({'data':{'projects':items}}))==133
@@ -11,9 +11,9 @@ assert not m._pagination_incomplete({'count':133},133)
 async def exercise():
     original=m.call
     async def fake(session,name,args=None):
-        if name=='payesta_data_info':
+        if name=='paiesta_data_info':
             return {'buffer_id':'abc','tool':'mizito_list_projects', 'arrays':[{'path':'projects','stored_length':133}], 'upstream_metadata':{'count':133}}
-        if name=='payesta_data_page':
+        if name=='paiesta_data_page':
             offset=args['offset']; count=min(25,133-offset)
             return {'buffer_id':'abc','stored_records':133,'offset':offset,'records':items[offset:offset+count]}
         raise ValueError(name)

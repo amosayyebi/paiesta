@@ -349,7 +349,7 @@ def documents_import_to_outputs(source_file: str, destination: str) -> str:
 
 
 @mcp.tool()
-def documents_create_word_pdf(title: str, paragraphs: list[str], destination: str = 'gemma/payesta-report.docx', paragraph_styles: list[str] | None = None, rtl: bool = True, font_name: str = "Tahoma", font_size: int = 13, title_size: int = 20) -> str:
+def documents_create_word_pdf(title: str, paragraphs: list[str], destination: str = 'gemma/paiesta-report.docx', paragraph_styles: list[str] | None = None, rtl: bool = True, font_name: str = "Tahoma", font_size: int = 13, title_size: int = 20) -> str:
     """Create and verify actual Word and PDF files in the current user profile. Use Desktop/report.docx or Documents/report.docx for actual Windows known folders. Font can be B Mitra; paragraph_styles supports Title, Heading 1, Heading 2, Normal, List Bullet. Plain legacy destinations remain Documents-relative. Only ok=true confirms success; never overwrite."""
     import tempfile
     import hashlib

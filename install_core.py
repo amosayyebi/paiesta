@@ -78,7 +78,7 @@ def configure(root, models, enable_mizito=False):
     cfg=read_json(root/'.opencode'/'opencode.json')
     ini=configparser.ConfigParser(interpolation=None,inline_comment_prefixes=(';', '#'))
     ini.read(root/'models'/'models.ini',encoding='utf-8-sig')
-    catalog=cfg['providers']['payesta-local']['models']
+    catalog=cfg['providers']['paiesta-local']['models']
     available=[]
     for name in ini.sections():
         if name=='*' or not ini.has_option(name,'model'): continue
@@ -87,9 +87,9 @@ def configure(root, models, enable_mizito=False):
         if exists and name in catalog: available.append(name)
         else: print('MODEL FILE MISSING:',name)
     if available and cfg['model'].split('/',1)[-1] not in available:
-        cfg['model']='payesta-local/'+available[0]
+        cfg['model']='paiesta-local/'+available[0]
     if available:
-        cfg['providers']['payesta-local']['models']={k:v for k,v in catalog.items() if k in available}
+        cfg['providers']['paiesta-local']['models']={k:v for k,v in catalog.items() if k in available}
         ini_path=root/'models'/'models.ini'
         shutil.copy2(ini_path,root/'models'/'models.all.ini')
         for name in list(ini.sections()):
@@ -98,7 +98,7 @@ def configure(root, models, enable_mizito=False):
             selected=cfg['model'].split('/',1)[-1];ini.set(selected,'load-on-startup','1')
         with ini_path.open('w',encoding='utf-8') as stream: ini.write(stream,space_around_delimiters=True)
     for name in available:
-        cfg['providers']['payesta-local']['models'][name]['limit']['context']=min(cfg['providers']['payesta-local']['models'][name]['limit']['context'],ini.getint(name,'ctx-size',fallback=4096))
+        cfg['providers']['paiesta-local']['models'][name]['limit']['context']=min(cfg['providers']['paiesta-local']['models'][name]['limit']['context'],ini.getint(name,'ctx-size',fallback=4096))
     for name, server in cfg['mcp']['servers'].items():
         env=server.setdefault('environment',{})
         env.update(PAYESTA_ROOT=str(root),PAYESTA_QAD_DB=str(root/'data'/'qad.sqlite'),PYTHONUTF8='1',PYTHONIOENCODING='utf-8')
@@ -122,11 +122,11 @@ def init_db(root):
 
 def global_config(root, cfg):
     dest=HOME/'.config'/'opencode'; dest.mkdir(parents=True,exist_ok=True)
-    stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'); backup=dest/('payesta-core-backup-'+stamp)
+    stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'); backup=dest/('paiesta-core-backup-'+stamp)
     current=read_json(dest/'opencode.json') if (dest/'opencode.json').exists() else {'$schema':cfg['$schema']}
     if not isinstance(current.get('mcp',{}),dict): raise ValueError('Unsupported global MCP format')
     # Never switch an existing global model/agent; project configuration selects Payesta.
-    current.setdefault('providers',{})['payesta-local']=cfg['providers']['payesta-local']
+    current.setdefault('providers',{})['paiesta-local']=cfg['providers']['paiesta-local']
     current.setdefault('mcp',{}).setdefault('servers',{}).update(cfg['mcp']['servers'])
     current.setdefault('model',cfg['model']);current.setdefault('default_agent',cfg['default_agent'])
     if (dest/'opencode.json').exists():
@@ -169,7 +169,7 @@ def main():
     source=a.runtime_source.expanduser().resolve()
     models=(a.models_source or ((source/'models') if (source/'models').is_dir() else root/'models')).expanduser().resolve()
     a.runtime_kind=backend(a.runtime_kind)
-    cache=HOME/'.cache'/'payesta-core';cache.mkdir(parents=True,exist_ok=True)
+    cache=HOME/'.cache'/'paiesta-core';cache.mkdir(parents=True,exist_ok=True)
     if a.runtime_kind!='none':
         required=['llama-server.exe','llama.dll','ggml.dll','ggml-base.dll']
         if a.runtime_kind=='cuda': required+=['ggml-cuda.dll','cublas64_12.dll','cublasLt64_12.dll','cudart64_12.dll']
@@ -214,8 +214,8 @@ def main():
         model_path,model_origin=model(cache/'models')
         preset[MODEL_ID]={'model':str(model_path),'ctx-size':'4096','ngl':'0' if a.runtime_kind in ('cpu','none') else '999','load-on-startup':'1'}
         config_path=root/'.opencode'/'opencode.json'; config=read_json(config_path)
-        config['providers']['payesta-local']['models'][MODEL_ID]={'name':MODEL_ID,'capabilities':{'tools':False,'input':['text'],'output':['text']},'limit':{'context':4096,'output':2048}}
-        config['model']='payesta-local/'+MODEL_ID;dump_json(config_path,config)
+        config['providers']['paiesta-local']['models'][MODEL_ID]={'name':MODEL_ID,'capabilities':{'tools':False,'input':['text'],'output':['text']},'limit':{'context':4096,'output':2048}}
+        config['model']='paiesta-local/'+MODEL_ID;dump_json(config_path,config)
         for n in preset.sections():
             if n not in ('*',MODEL_ID): preset.remove_option(n,'load-on-startup')
     for n in preset.sections():

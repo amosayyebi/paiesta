@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "payesta-local/Gemma4-Q8_0-E4B",
+  "model": "paiesta-local/Gemma4-Q8_0-E4B",
   "compaction": {
     "auto": true,
     "keep": {
@@ -9,7 +9,7 @@
     "buffer": "20%"
   },
   "providers": {
-    "payesta-local": {
+    "paiesta-local": {
       "name": "Payesta Core AI Router",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
@@ -186,7 +186,7 @@
         "cwd": "__PAYESTA_ROOT___JSON",
         "codemode": false
       },
-      "payesta-scheduler": {
+      "paiesta-scheduler": {
         "type": "local",
         "command": [
           "__PAYESTA_ROOT___JSON\\.venv-mcp1\\Scripts\\python.exe",
@@ -207,5 +207,5 @@
   "websearch": {
     "provider": "searxng"
   },
-  "default_agent": "payesta"
+  "default_agent": "paiesta"
 }
