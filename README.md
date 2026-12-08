@@ -18,7 +18,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | Active development line; current source candidate is not yet cleared for public release |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | Active development line; current source candidate is not yet cleared for public release |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
