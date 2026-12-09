@@ -2,6 +2,7 @@
 import docx
 import openpyxl
 import pptx
-import fitz
+import pypdfium2
+import reportlab
 
 print("Python MCP dependencies OK")

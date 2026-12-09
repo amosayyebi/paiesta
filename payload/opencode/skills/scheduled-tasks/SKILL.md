@@ -2,7 +2,7 @@
 name: Scheduled Tasks
 description: Register and manage verified recurring or one-time tasks using Payesta Scheduler, independent of OpenCode Desktop.
 ---
-# Scheduled Tasks (RC2.5 Preview)
+# Scheduled Tasks
 Use ONLY the dedicated `paiesta-scheduler` MCP for scheduling in Payesta. Do not use OpenCode's `automation.create`, guessed tools, Windows Task Scheduler, shell loops, or the legacy RUN-JOB scripts. If this MCP is unavailable, report the blocker.
 
 Discover actual tool schemas before calling. Available tools: `task_create`, `task_list`, `task_history`, `task_control`. In Code Mode the namespace is `tools["paiesta-scheduler"]`; use actual discovery when names differ.

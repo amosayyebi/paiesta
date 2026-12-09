@@ -31,3 +31,5 @@
 **/rc27-backups/
 **/dependency-audit-*/
 **/preflight-results-*/
+/payload/searxng/
+**/search-config/

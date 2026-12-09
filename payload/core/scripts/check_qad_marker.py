@@ -9,8 +9,8 @@ def query(path):
     with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
         return db.execute('SELECT id FROM memories WHERE subject=? OR content=?',(a.marker,a.marker)).fetchall()
 new=query(local);old=query(a.other)
-print('RC2 DB:',local,'matching IDs:',new)
+print('Paiesta DB:',local,'matching IDs:',new)
 print('Other DB:',a.other,'matching IDs:',old)
 if not new or old is None or old:
-    raise SystemExit('NOT VERIFIED (other DB absent, marker missing from RC2, or present in other DB).')
-print('PASS: marker present only in RC2 among the two checked databases.')
+    raise SystemExit('NOT VERIFIED (other DB absent, marker missing from Paiesta, or present in other DB).')
+print('PASS: marker present only in Paiesta among the two checked databases.')

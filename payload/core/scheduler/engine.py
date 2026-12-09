@@ -1,4 +1,4 @@
-"""Payesta RC2.5 preview: local bounded scheduler. No arbitrary code execution."""
+"""Payesta Core: local bounded scheduler. No arbitrary code execution."""
 import argparse, contextlib, datetime as dt, json, os, pathlib, sqlite3, sys, time, uuid, threading, subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 ROOT=pathlib.Path(__file__).resolve().parents[1]
@@ -36,7 +36,7 @@ def create(name,action,args,interval_seconds,max_runs=1):
     validate(action,args)
     if not isinstance(name,str) or not name.strip() or len(name)>120: raise ValueError('Invalid name')
     if type(interval_seconds)!=int or not 10<=interval_seconds<=31536000: raise ValueError('Interval/delay must be 10..31536000 seconds')
-    if not bounded_runs(max_runs): raise ValueError('max_runs must be 1..100; unlimited disabled by RC2.5 policy')
+    if not bounded_runs(max_runs): raise ValueError('max_runs must be 1..100; unlimited disabled by policy')
     with db() as c:
         old=c.execute("SELECT id FROM scheduler_tasks WHERE action=? AND args=? AND state IN ('active','paused')",(action,dump(args))).fetchone()
         if old: raise ValueError('Matching active/paused task exists: '+old['id'])
@@ -79,7 +79,7 @@ def recover():
 
 def tick():
     with db() as c:
-        c.execute("UPDATE scheduler_tasks SET state='paused',last_status='policy_blocked',last_detail='RC2.5 bounded run policy' WHERE state='active' AND (max_runs NOT BETWEEN 1 AND 100 OR attempts>=max_runs)")
+        c.execute("UPDATE scheduler_tasks SET state='paused',last_status='policy_blocked',last_detail='bounded run policy' WHERE state='active' AND (max_runs NOT BETWEEN 1 AND 100 OR attempts>=max_runs)")
         t=c.execute("SELECT * FROM scheduler_tasks WHERE state='active' AND next_due<=? AND NOT EXISTS (SELECT 1 FROM scheduler_runs WHERE status='running') ORDER BY next_due LIMIT 1",(time.time(),)).fetchone()
         if not t:return False
         rid=uuid.uuid4().hex; started=utc(); args=json.loads(t['args']); validate(t['action'],args)

@@ -7,12 +7,12 @@ try {
     if($active.Count){throw 'Close ALL OpenCode Desktop windows and its background backend first. No existing process will be stopped automatically.'}
     $config=Join-Path $Root 'opencode.json'
     $cfg=Get-Content -LiteralPath $config -Raw -Encoding UTF8 | ConvertFrom-Json
-    if(!$cfg.mcp.servers -or !$cfg.providers.'paiesta-local'){throw 'Missing RC2 project configuration.'}
+    if(!$cfg.mcp.servers -or !$cfg.providers.'paiesta-local'){throw 'Missing Paiesta project configuration.'}
     foreach($entry in $cfg.mcp.servers.PSObject.Properties){
         $s=$entry.Value
         if($s.type -eq 'local'){
             foreach($part in @($s.command)[0..1]){
-                if(!$part -or !([IO.Path]::GetFullPath([string]$part).StartsWith($Root.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase))){throw "Local MCP outside RC2: $($entry.Name)"}
+                if(!$part -or !([IO.Path]::GetFullPath([string]$part).StartsWith($Root.TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase))){throw "Local MCP outside Paiesta: $($entry.Name)"}
             }
         }
     }

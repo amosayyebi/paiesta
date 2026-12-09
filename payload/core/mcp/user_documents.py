@@ -360,7 +360,7 @@ def documents_create_word_pdf(title: str, paragraphs: list[str], destination: st
     from docx.oxml.ns import qn
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.shared import Pt, Cm
-    import pymupdf
+    from pdf_tools import extract_pdf
     if not font_name.strip() or len(font_name)>100 or not 8 <= font_size <= 36 or not 10 <= title_size <= 48:
         raise ValueError("Invalid font or size")
 
@@ -486,9 +486,9 @@ exit 0
         if proc.returncode != 0:
             raise RuntimeError('Word COM conversion failed; nothing published: '+proc.stderr.decode(errors='replace')[-2000:])
         _check_artifact(pdf)
-        with pymupdf.open(pdf) as check:
-            if len(check) < 1 or not any(p.get_text().strip() for p in check):
-                raise RuntimeError('PDF has no readable text; nothing published')
+        pages, count = extract_pdf(pdf, 100)
+        if not count or not any(page.strip() for page in pages):
+            raise RuntimeError('PDF has no readable text; nothing published')
         created = []
         try:
             for src, target in zip((word,pdf), destinations):

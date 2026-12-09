@@ -1,4 +1,4 @@
-"""Verified downloads for the RC2 candidate. Never mixes runtime builds."""
+"""Verified downloads for Payesta Core. Never mixes runtime builds."""
 import hashlib, json, os, re, shutil, subprocess, tempfile, urllib.request, zipfile
 from pathlib import Path
 TAG='b12708'
@@ -7,7 +7,7 @@ REPO='bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF'
 MODEL='DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf'
 MODEL_ID='DeepSeek-R1-Distill-Qwen-1.5B'
 def api(url):
-    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Payesta-Core-RC2'}),timeout=60) as f: return json.load(f)
+    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Payesta-Core/0.1'}),timeout=60) as f: return json.load(f)
 def sha(p):
     with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 def download(url,dest,digest):
@@ -22,6 +22,12 @@ def download(url,dest,digest):
         part.unlink(); raise RuntimeError('SHA256 mismatch: '+dest.name)
     os.replace(part,dest); return dest
 def backend(choice):
+    if choice=='cuda':
+        try:
+            p=subprocess.run(['nvidia-smi','--query-gpu=driver_version','--format=csv,noheader'],capture_output=True,text=True,timeout=10)
+            if p.returncode==0 and p.stdout.strip(): return 'cuda'
+        except (OSError,subprocess.TimeoutExpired): pass
+        return 'cpu'
     if choice!='auto': return choice
     try:
         p=subprocess.run(['nvidia-smi','--query-gpu=driver_version','--format=csv,noheader'],capture_output=True,text=True,timeout=10)
@@ -66,11 +72,24 @@ def runtime(kind,cache,tag=TAG):
             if f.is_file() and f.name.lower().startswith(('license','notice')): shutil.copy2(f,target/f.name)
     return target
 
-def model(cache):
-    info=api('https://huggingface.co/api/models/'+REPO+'?blobs=true')
-    rev=info['sha']; item=next(x for x in info['siblings'] if x['rfilename']==MODEL)
-    digest=item.get('lfs',{}).get('sha256')
-    p=download('https://huggingface.co/'+REPO+'/resolve/'+rev+'/'+MODEL,cache/MODEL,digest)
+def download_model(cache, repo, filename):
+    """Fetch one GGUF file from HuggingFace and verify the LFS SHA256.
+
+    Returns (path, metadata). The repository revision is pinned to the commit
+    reported by the API so a later branch move cannot swap the file under us.
+    """
+    info=api('https://huggingface.co/api/models/'+repo+'?blobs=true')
+    rev=info.get('sha')
+    if not rev: raise RuntimeError('HuggingFace repository has no revision: '+repo)
+    item=next((x for x in info.get('siblings',[]) if x.get('rfilename')==filename),None)
+    if not item: raise RuntimeError('Model file not found in '+repo+': '+filename)
+    digest=(item.get('lfs') or {}).get('sha256')
+    if not digest: raise RuntimeError('No upstream SHA256 for '+filename)
+    p=download('https://huggingface.co/'+repo+'/resolve/'+rev+'/'+filename,cache/filename,digest)
     with p.open('rb') as f:
-        if f.read(4)!=b'GGUF': raise RuntimeError('Not a GGUF file')
-    return p,{'repository':REPO,'revision':rev,'sha256':digest}
+        if f.read(4)!=b'GGUF': raise RuntimeError('Not a GGUF file: '+filename)
+    return p,{'repository':repo,'revision':rev,'sha256':digest,'file':filename,'bytes':p.stat().st_size}
+
+
+def model(cache):
+    return download_model(cache,REPO,MODEL)

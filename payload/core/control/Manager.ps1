@@ -1,4 +1,4 @@
-# Loaded by Control.ps1. All destructive operations are scoped to the recorded RC2 process tree.
+# Loaded by Control.ps1. All destructive operations are scoped to the recorded Paiesta process tree.
 function GetModelLimit {
  $f=Join-Path $root 'control\model-limit.txt'
  if(Test-Path $f){$v=0;if([int]::TryParse((Get-Content $f -Raw).Trim(),[ref]$v) -and $v -ge 1 -and $v -le 3){return $v}}
@@ -44,7 +44,7 @@ function StopAgent {
  Remove-Item (OwnerPath) -ErrorAction SilentlyContinue;Log 'Owned OpenCode desktop/backend stopped and verified.'
 }
 function RouterGuard {
- $s=$services[0];if(!(Owned $s) -or !(EndpointOwned $s @(Tree $s))){throw 'Start the owned RC2 llama Router first. External servers are not controlled.'}
+ $s=$services[0];if(!(Owned $s) -or !(EndpointOwned $s @(Tree $s))){throw 'Start the owned Paiesta llama Router first. External servers are not controlled.'}
 }
 function ReadModels {RouterGuard;$r=Invoke-RestMethod -Uri 'http://127.0.0.1:9931/models' -TimeoutSec 3 -ErrorAction Stop;if($null -eq $r.data){throw 'Router did not return model data'};return @($r.data|Where-Object {$_})}
 function ModelStatus($m){if($m.status -is [string]){return $m.status};if($m.status.value){if($m.status.failed){return 'failed'};return [string]$m.status.value};return 'unknown'}
@@ -58,7 +58,7 @@ function SaveContext($name,[int]$size){
  $file=Join-Path $root 'models\models.ini';$lines=[IO.File]::ReadAllLines($file);$section='';$count=0
  for($idx=0;$idx -lt $lines.Length;$idx++){if($lines[$idx] -match '^\s*\[([^\]]+)\]'){$section=$Matches[1]}elseif($section -ceq $name -and $lines[$idx] -match '^\s*ctx-size\s*='){$lines[$idx]='ctx-size = '+$size;$count++}}
  if($count -ne 1){throw 'Expected exactly one context setting; no change made.'}
- $backup=$file+'.rc22-'+(Get-Date -Format 'yyyyMMdd-HHmmss-fff')+'.bak';Copy-Item -LiteralPath $file -Destination $backup -ErrorAction Stop
+ $backup=$file+'.backup-'+(Get-Date -Format 'yyyyMMdd-HHmmss-fff')+'.bak';Copy-Item -LiteralPath $file -Destination $backup -ErrorAction Stop
  $tmp=$file+'.tmp';[IO.File]::WriteAllLines($tmp,$lines,[Text.UTF8Encoding]::new($false));[IO.File]::Replace($tmp,$file,$null);Log "Context saved: $name = $size. Restart Router; backup: $backup"
 }
 function InitializeModelManager($dlg) {

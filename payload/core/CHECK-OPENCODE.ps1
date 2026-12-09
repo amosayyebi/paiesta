@@ -16,7 +16,7 @@ foreach($p in $all){
     $inside=($p.CommandLine.IndexOf($prefix+'mcp\',[StringComparison]::OrdinalIgnoreCase) -ge 0)
     if($inside -and $desc.ContainsKey([int]$p.ProcessId)){$found[$name]=$true}
     if(!$inside){$foreign+=$p}
-    Write-Host ('{0,-6} PID {1,-6} parent {2,-6} {3}' -f $(if($inside){'RC2'}else{'OTHER'}),$p.ProcessId,$p.ParentProcessId,$name)
+    Write-Host ('{0,-6} PID {1,-6} parent {2,-6} {3}' -f $(if($inside){'Paiesta'}else{'OTHER'}),$p.ProcessId,$p.ParentProcessId,$name)
 }
 $cfg=Get-Content (Join-Path $root 'opencode.json') -Raw -Encoding UTF8|ConvertFrom-Json
 $qad=$cfg.mcp.servers.'qad-memory'.environment.PAYESTA_QAD_DB
@@ -25,8 +25,8 @@ $missing=@($expected|Where-Object {!$found.ContainsKey($_)})
 Write-Host "Desktop backend(s): $($backendIds -join ', ')"
 Write-Host "QAD configured: $qad"
 Write-Host "Expected QAD:   $wanted"
-Write-Host "Missing RC2 tools: $($missing -join ', ')"
+Write-Host "Missing Paiesta tools: $($missing -join ', ')"
 Write-Host "Other Payesta MCP processes detected: $($foreign.Count)"
 if($backendIds.Count -eq 1 -and !$missing.Count -and !$foreign.Count -and $qad -ieq $wanted -and (Test-Path -LiteralPath $wanted)){
-    Write-Host 'PASS: Process paths and configured QAD match RC2. Actual agent tool calls still need testing.' -ForegroundColor Green
-}else{Write-Warning 'NOT VERIFIED: Do not run write tests until the other MCP processes are explained and RC2 paths match.';exit 2}
+    Write-Host 'PASS: Process paths and configured QAD match Paiesta. Actual agent tool calls still need testing.' -ForegroundColor Green
+}else{Write-Warning 'NOT VERIFIED: Do not run write tests until the other MCP processes are explained and Paiesta paths match.';exit 2}

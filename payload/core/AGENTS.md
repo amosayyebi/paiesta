@@ -58,5 +58,5 @@ Call home_location for real Windows paths. Desktop/report.docx and Documents/rep
 
 
 
-## Scheduled tasks RC2.4 (supersedes old scheduler instructions)
+## Scheduled tasks
 Use only the paiesta-scheduler MCP and scheduled-tasks skill for scheduled jobs. Never use OpenCode automation or legacy scheduler scripts. Verify actual runs via task_history. Unsupported actions must be reported, not substituted.

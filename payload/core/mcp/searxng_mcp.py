@@ -382,15 +382,12 @@ def web_read(url: str, max_chars: int = 12000, research_id: str = "") -> str:
             raise ValueError("max_chars must be 500-30000")
         final_url, ctype, charset, body = _fetch_public(url)
         if ctype == "application/pdf":
-            try:
-                import fitz
-            except ImportError:
-                raise ValueError("PDF detected; install pymupdf in Payesta MCP venv for PDF extraction")
-            with fitz.open(stream=body, filetype="pdf") as pdf:
-                pages_read = min(pdf.page_count, 12)
-                extracted = "\n".join(pdf[i].get_text("text") for i in range(pages_read))
-                truncated = pdf.page_count > pages_read or len(extracted) > max_chars
-                level = "pdf_text"
+            from pdf_tools import extract_pdf
+            pages, page_count = extract_pdf(body, 12)
+            pages_read = len(pages)
+            extracted = "\n".join(pages)
+            truncated = page_count > pages_read or len(extracted) > max_chars
+            level = "pdf_text"
         else:
             extracted = body.decode(charset, errors="replace")
             if ctype in ("text/html", "application/xhtml+xml"):

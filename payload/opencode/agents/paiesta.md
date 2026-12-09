@@ -16,5 +16,5 @@ When a task crosses domains, coordinate them in the natural order. Example: rese
 Prefer short operational decisions over long explanations. If a tool fails, use the bounded fallback defined by its skill; if no valid fallback exists, expose the blocker clearly.
 
 
-## Scheduled tasks RC2.4 (supersedes old scheduler instructions)
+## Scheduled tasks
 Use only the paiesta-scheduler MCP and scheduled-tasks skill for scheduled jobs. Never use OpenCode automation or legacy scheduler scripts. Verify actual runs via task_history. Unsupported actions must be reported, not substituted.

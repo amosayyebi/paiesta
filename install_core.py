@@ -1,7 +1,9 @@
-"""Payesta Core installer. Windows/Python 3.14.10, no elevation required."""
+"""Payesta Core 0.1 installer. Windows/Python 3.14 x64, no elevation required."""
 from pathlib import Path
 import argparse, configparser, datetime, json, os, shutil, subprocess, sys, re, secrets, sqlite3, hashlib
-from runtime_download import runtime, backend, model, MODEL_ID, TAG
+import hardware
+from runtime_download import runtime, TAG, download_model
+import search_install
 PACKAGE = Path(__file__).resolve().parent
 PAYLOAD = PACKAGE / 'payload'
 HOME = Path.home().resolve()
@@ -11,6 +13,168 @@ TEXT = {'.py','.ps1','.bat','.cmd','.md','.txt','.json','.ini','.yml','.yaml'}
 def build_matches(text, build):
     # Handles both "build 12189" and the legacy "version: 12189 (...)" output.
     return bool(re.search(r'\b(?:build\s*[:=]?\s*|version:\s*)'+re.escape(str(build))+r'\b',text,re.I))
+
+
+def expected_build(downloaded, tag, source):
+    """Build number the copied llama-server.exe must report."""
+    if downloaded: return tag[1:]
+    match = re.search(r'\bb(\d{4,})\b', str(source))
+    return match.group(1) if match else '12189'
+
+
+def version():
+    try: return (PAYLOAD/'core'/'VERSION').read_text(encoding='utf-8-sig').strip() or '0.1.0'
+    except OSError: return '0.1.0'
+
+
+def link_or_copy(src, dest):
+    """Prefer a hard link so a downloaded model is not stored twice."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_file() and dest.stat().st_size == src.stat().st_size: return dest
+    if dest.exists(): dest.unlink()
+    try: os.link(src, dest)
+    except OSError: shutil.copy2(src, dest)
+    return dest
+
+
+def apply_preset(preset, name, model_path, options):
+    """Make one model section the single auto-loaded router entry."""
+    if not preset.has_section(name): preset.add_section(name)
+    preset.set(name, 'model', str(model_path))
+    preset.set(name, 'ctx-size', str(options['ctx_size']))
+    preset.set(name, 'ngl', str(options['ngl']))
+    preset.set(name, 'threads', str(options['threads']))
+    for section in preset.sections():
+        if section != '*' and preset.has_option(section, 'load-on-startup'):
+            preset.remove_option(section, 'load-on-startup')
+    preset.set(name, 'load-on-startup', '1')
+
+
+def apply_hardware(preset, options):
+    """Clamp every preset section to what this machine can allocate."""
+    for section in preset.sections():
+        if section == '*': continue
+        preset.set(section, 'ngl', str(options['ngl']))
+        preset.set(section, 'threads', str(options['threads']))
+        try: current = preset.getint(section, 'ctx-size')
+        except (ValueError, configparser.Error): current = options['ctx_size']
+        preset.set(section, 'ctx-size', str(min(current, options['ctx_size'])))
+
+
+def model_files(source):
+    if not source.is_dir():
+        raise ValueError('Model folder does not exist: '+str(source))
+    files = []
+    for candidate in sorted(source.rglob('*')):
+        if candidate.suffix.lower() != '.gguf' or not candidate.is_file():
+            continue
+        if not candidate.resolve().is_relative_to(source):
+            raise ValueError('Model points outside the selected folder: '+str(candidate))
+        with candidate.open('rb') as stream:
+            if stream.read(4) != b'GGUF':
+                raise ValueError('Invalid GGUF header: '+str(candidate))
+        files.append(candidate)
+    if not any(is_model_file(candidate) for candidate in files):
+        raise ValueError('No loadable GGUF model found in '+str(source))
+    return files
+
+
+def is_model_file(path):
+    shard = re.search(r'-(\d{5})-of-\d{5}$', path.stem)
+    return not path.name.lower().startswith('mmproj') and (not shard or shard[1] == '00001')
+
+
+def import_models(source, files, models, preset, config, options):
+    catalog = config['providers']['paiesta-local']['models']
+    imported = []
+    for candidate in files:
+        target = models / candidate.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with candidate.open('rb') as original, target.open('xb') as copy:
+            shutil.copyfileobj(original, copy, length=1024**2)
+        if not is_model_file(candidate):
+            continue
+        name = next((section for section in preset.sections()
+                     if Path(preset.get(section, 'model', fallback='')).name.casefold()
+                     == candidate.name.casefold() and section not in imported), None)
+        if name is None:
+            base = re.sub(r'[^A-Za-z0-9._-]+', '-', candidate.stem).strip('-') or 'local-model'
+            name = base
+            index = 2
+            while name in catalog or preset.has_section(name):
+                name = f'{base}-{index}'
+                index += 1
+            catalog[name] = {'name': candidate.stem, 'capabilities': {
+                'tools': False, 'input': ['text'], 'output': ['text']},
+                'limit': {'context': options['ctx_size'], 'output': min(2048, options['ctx_size']//2)}}
+            preset.add_section(name)
+        if preset.has_option(name, 'mmproj'):
+            projector = candidate.with_name(Path(preset.get(name, 'mmproj')).name)
+            if projector in files:
+                preset.set(name, 'mmproj', str(target.with_name(projector.name)))
+            else:
+                preset.remove_option(name, 'mmproj')
+                catalog[name]['capabilities']['input'] = ['text']
+        preset.set(name, 'model', str(target))
+        imported.append(name)
+    selected = config['model'].split('/', 1)[-1]
+    if selected not in imported:
+        selected = imported[0]
+    apply_preset(preset, selected, Path(preset.get(selected, 'model')), options)
+    config['model'] = 'paiesta-local/'+selected
+    return selected, Path(preset.get(selected, 'model'))
+
+
+def choose_model_source(profile, source, interactive):
+    if source is not None or profile != 'auto':
+        return profile, source
+    if not interactive:
+        return 'skip', None
+    while True:
+        choice = input('Trusted local GGUF folder (Enter to skip, :download to download): ').strip().strip('"')
+        if not choice:
+            return 'skip', None
+        if choice.lower() == ':download':
+            return 'auto', None
+        source = Path(choice).expanduser().resolve()
+        try:
+            model_files(source)
+        except ValueError as error:
+            print(error, flush=True)
+        else:
+            return 'existing', source
+
+
+def choose_backend(hw, choice, interactive):
+    backend_kind = hardware.select_backend(hw, choice)
+    if (choice == 'auto' and backend_kind == 'cpu' and interactive
+            and any(not gpu['discrete'] and gpu['vendor'] != 'none' for gpu in hw['gpus'])):
+        print('Integrated GPU:', ', '.join(gpu['name'] for gpu in hw['gpus'] if not gpu['discrete']))
+        if not hw['vulkan_available']:
+            print('Vulkan loader not detected; Vulkan requires a compatible graphics driver.')
+        while True:
+            answer = input('Use integrated GPU via Vulkan or CPU only? [vulkan/cpu, default cpu]: ').strip().lower()
+            if answer in ('vulkan', 'cpu', ''):
+                return answer or 'cpu'
+    return backend_kind
+
+
+def write_launcher(root, options, backend_kind):
+    args = ['--models-preset', '".\\models\\models.ini"', '--models-max', '1', '--jinja',
+            '--host', '127.0.0.1', '--port', '9931',
+            '--threads', str(options['threads']), '--threads-batch', str(options['threads_batch'])]
+    if backend_kind in ('cuda', 'vulkan'):
+        args += ['--flash-attn', options['flash_attn']]
+    lines = [
+        '@echo off',
+        'cd /d "%~dp0"',
+        'if exist INSTALL-INCOMPLETE (echo Installation incomplete & exit /b 1)',
+        'if not exist llama-server.exe (echo Missing llama.cpp runtime & exit /b 1)',
+        'llama-server.exe ' + ' '.join(args),
+        'pause',
+        '',
+    ]
+    (root/'llama-start.bat').write_text('\r\n'.join(lines), encoding='ascii')
 
 
 def inside(path, base):
@@ -144,43 +308,67 @@ def global_config(root, cfg):
 
 
 def main():
-    ap=argparse.ArgumentParser()
-    ap.add_argument('--root',type=Path,default=HOME/'Payesta-Core-RC26-PythonTest')
-    ap.add_argument('--runtime-source',type=Path,default=HOME/'Payesta-Core-RC25-Test')
+    ap=argparse.ArgumentParser(description='Install Payesta Core 0.1 with hardware-sized local inference.')
+    ap.add_argument('--root',type=Path,default=HOME/'Paiesta')
+    ap.add_argument('--runtime-source',type=Path,default=None)
     ap.add_argument('--models-source',type=Path,default=None)
     ap.add_argument('--skip-search',action='store_true')
+    ap.add_argument('--install-search',action='store_true')
     ap.add_argument('--skip-mizito',action='store_true')
     ap.add_argument('--configure-global',action='store_true')
     ap.add_argument('--runtime-kind',choices=('auto','cuda','cpu','vulkan','none'),default='auto')
     ap.add_argument('--download-runtime',action='store_true')
-    ap.add_argument('--model-profile',choices=('auto','existing','ultralight','skip'),default='auto')
+    ap.add_argument('--non-interactive',action='store_true')
+    ap.add_argument('--cache-dir',type=Path,default=None)
+    ap.add_argument('--model-profile',choices=('auto','existing','light','balanced','large','ultralight','skip'),default='auto')
     ap.add_argument('--llama-tag',default=TAG)
     a=ap.parse_args()
-    if os.name!='nt' or sys.version_info[:3]!=(3,14,10): raise RuntimeError('RC2.6 requires the exact candidate Python 3.14.10 on Windows')
-    if a.configure_global: raise ValueError('Global configuration disabled for RC2.6 private tests')
-    if a.model_profile!='existing': raise ValueError('RC2.6 preview requires existing trusted GGUF models')
-    if a.runtime_kind!='cuda': raise ValueError('RC2.6 GTX 1080 Ti test requires explicit CUDA 12.4 mode')
-    if a.llama_tag!=TAG: raise ValueError('RC2.6 preview permits only the selected llama.cpp tag')
+    if os.name!='nt': raise RuntimeError('Payesta Core targets 64-bit Windows')
+    if sys.version_info[:2]!=(3,14): raise RuntimeError('Python 3.14 x64 is required (found %d.%d)'%sys.version_info[:2])
+    if sys.version_info[2]!=10: print('WARNING: Python 3.14.%d found; 3.14.10 is the tested build.'%sys.version_info[2],flush=True)
     if sys.maxsize<=2**32: raise RuntimeError('64-bit Python required')
+    if not re.fullmatch(r'b\d+',a.llama_tag): raise ValueError('--llama-tag must look like b12708')
     root=a.root.expanduser().resolve()
     if not inside(root,HOME) or root==HOME: raise ValueError('Install root must be a subfolder of the current user profile')
     if root.exists() and any(root.iterdir()): raise FileExistsError('Use a new empty install folder. Existing installation will not be overwritten: '+str(root))
     if inside(root,PACKAGE) or inside(PACKAGE,root): raise ValueError('Install into a directory separate from the extracted package')
-    source=a.runtime_source.expanduser().resolve()
-    models=(a.models_source or ((source/'models') if (source/'models').is_dir() else root/'models')).expanduser().resolve()
-    a.runtime_kind=backend(a.runtime_kind)
-    cache=HOME/'.cache'/'paiesta-core';cache.mkdir(parents=True,exist_ok=True)
-    if a.runtime_kind!='none':
+    interactive=sys.stdin.isatty() and not a.non_interactive
+    if a.skip_search and a.install_search:
+        raise ValueError('--skip-search and --install-search cannot be combined')
+    search_requested = not a.skip_search and (a.install_search or search_install.ready())
+    if not (a.skip_search or search_requested) and interactive:
+        search_requested = input('Download and configure independent SearXNG (requires Docker)? [y/N]: ').strip().lower() in ('y','yes')
+    a.skip_search = not search_requested
+    a.model_profile, requested=choose_model_source(a.model_profile,a.models_source,interactive)
+    requested=requested.expanduser().resolve() if requested else None
+    if requested and a.model_profile not in ('auto','existing'):
+        raise ValueError('--models-source requires model profile auto or existing')
+    if requested and inside(requested, root):
+        raise ValueError('Select a model folder outside the installation root')
+    if a.model_profile=='existing' and not requested:
+        raise ValueError('Model profile existing requires --models-source')
+    local_files=model_files(requested) if requested else []
+    models=root/'models'
+    cache=a.cache_dir.expanduser().resolve() if a.cache_dir else HOME/'.cache'/'paiesta-core'
+    hw=hardware.detect()
+    if a.runtime_kind=='none':
+        runtime_kind='none';backend_kind='cpu'
+    else:
+        backend_kind=choose_backend(hw,a.runtime_kind,interactive);runtime_kind=backend_kind
+    source=a.runtime_source.expanduser().resolve() if a.runtime_source else None
+    downloaded=False
+    if runtime_kind!='none':
         required=['llama-server.exe','llama.dll','ggml.dll','ggml-base.dll']
-        if a.runtime_kind=='cuda': required+=['ggml-cuda.dll','cublas64_12.dll','cublasLt64_12.dll','cudart64_12.dll']
-        if a.runtime_kind=='vulkan': required+=['ggml-vulkan.dll']
-        missing=[f for f in required if not (source/f).is_file()]
-        if missing and not a.download_runtime: raise FileNotFoundError('Phase A requires the complete tested RC2.5 runtime; missing: '+', '.join(missing))
-        if a.download_runtime:
-            source=runtime(a.runtime_kind,cache,a.llama_tag)
+        if runtime_kind=='cuda': required+=['ggml-cuda.dll','cublas64_12.dll','cublasLt64_12.dll','cudart64_12.dll']
+        if runtime_kind=='vulkan': required+=['ggml-vulkan.dll']
+        missing=[f for f in required if source is None or not (source/f).is_file()]
+        if missing or a.download_runtime:
+            if missing: print('Local runtime incomplete (%s); downloading %s for %s.'%(', '.join(missing),a.llama_tag,runtime_kind),flush=True)
+            cache.mkdir(parents=True,exist_ok=True)
+            source=runtime(runtime_kind,cache,a.llama_tag);downloaded=True
             missing=[f for f in required if not (source/f).is_file()]
         if missing: raise FileNotFoundError('Incomplete llama.cpp runtime: '+', '.join(missing))
-    reused_runtime = a.runtime_kind!='none' and source==a.runtime_source.expanduser().resolve()
+    reused_runtime = runtime_kind!='none' and not downloaded
     if reused_runtime:
         known=read_json(PACKAGE/'tested-runtime-sha256.json')
         candidates=[f for f in source.iterdir() if f.is_file() and f.suffix.lower() in ('.dll','.exe') and (f.suffix.lower()=='.dll' or f.name.lower().startswith(('llama','ggml','mtmd')))]
@@ -193,39 +381,63 @@ def main():
     copy_tree(PAYLOAD/'opencode',root/'.opencode',root,models)
     for folder in ('outputs','data','logs','temp'):(root/folder).mkdir(exist_ok=True)
     # Never copy user data or other programs from the old installation; only runtime files.
-    if a.runtime_kind!='none':
+    if runtime_kind!='none':
         for f in source.iterdir():
             if f.is_file() and f.suffix.lower() in ('.dll','.exe') and (f.suffix.lower()=='.dll' or f.name.lower().startswith(('llama','ggml','mtmd'))):
                 shutil.copy2(f,root/f.name)
-    if a.runtime_kind!='none':
+    if runtime_kind!='none':
         proc=subprocess.run([str(root/'llama-server.exe'),'--version'],cwd=root,capture_output=True,text=True,errors='replace',timeout=30)
         version_output=proc.stdout+'\n'+proc.stderr
         (root/'logs'/'runtime-version.txt').write_text(version_output,encoding='utf-8')
-        expected_build=TAG[1:] if a.download_runtime else '12189'
-        if proc.returncode or not build_matches(version_output,expected_build):
-            raise RuntimeError('Runtime build verification failed; expected '+expected_build+'; see logs/runtime-version.txt')
-        print('Verified runtime build:',expected_build)
-    # Existing trusted models only in RC2.6 preview.
+        expected=expected_build(downloaded,a.llama_tag,source)
+        if proc.returncode or not build_matches(version_output,expected):
+            raise RuntimeError('Runtime build verification failed; expected '+expected+'; see logs/runtime-version.txt')
+        if backend_kind=='vulkan':
+            devices=subprocess.run([str(root/'llama-server.exe'),'--list-devices'],cwd=root,capture_output=True,text=True,errors='replace',timeout=30)
+            device_output=devices.stdout+'\n'+devices.stderr
+            (root/'logs'/'runtime-devices.txt').write_text(device_output,encoding='utf-8')
+            if devices.returncode or not re.search(r'(?m)^\s*Vulkan\d+:',device_output):
+                raise RuntimeError('No Vulkan GPU detected by llama.cpp; update the graphics driver or install with --runtime-kind cpu')
+        print('Verified runtime build:',expected)
+    # Model selection: reuse trusted GGUFs when present, otherwise size one to the hardware.
     ini_path=root/'models'/'models.ini'
-    preset=configparser.ConfigParser(interpolation=None,inline_comment_prefixes=(';', '#'));preset.read(ini_path,encoding='utf-8-sig')
-    existing=any(preset.has_option(n,'model') and Path(preset.get(n,'model')).is_file() and (not preset.has_option(n,'mmproj') or Path(preset.get(n,'mmproj')).is_file()) for n in preset.sections() if n!='*')
-    model_origin=None
-    if a.model_profile=='ultralight' or (a.model_profile=='auto' and not existing):
-        model_path,model_origin=model(cache/'models')
-        preset[MODEL_ID]={'model':str(model_path),'ctx-size':'4096','ngl':'0' if a.runtime_kind in ('cpu','none') else '999','load-on-startup':'1'}
-        config_path=root/'.opencode'/'opencode.json'; config=read_json(config_path)
-        config['providers']['paiesta-local']['models'][MODEL_ID]={'name':MODEL_ID,'capabilities':{'tools':False,'input':['text'],'output':['text']},'limit':{'context':4096,'output':2048}}
-        config['model']='paiesta-local/'+MODEL_ID;dump_json(config_path,config)
-        for n in preset.sections():
-            if n not in ('*',MODEL_ID): preset.remove_option(n,'load-on-startup')
-    for n in preset.sections():
-        if n=='*': continue
-        if a.runtime_kind=='cpu': preset.set(n,'ngl','0');preset.set(n,'ctx-size',str(min(4096,preset.getint(n,'ctx-size',fallback=4096))))
+    template=ini_path.read_text(encoding='utf-8-sig') if ini_path.exists() else ''
+    (root/'models'/'models.source.ini').write_text(template,encoding='utf-8') if template else None
+    preset=configparser.ConfigParser(interpolation=None,inline_comment_prefixes=(';', '#'))
+    preset.read_string(template)
+    tier=None;spec=None;model_origin=None;model_path=None
+    selected_id=None
+    if local_files:
+        options=hardware.llama_options(hw,backend_kind,hardware.MODELS['light'])
+        config_path=root/'.opencode'/'opencode.json'
+        config=read_json(config_path)
+        selected_id,model_path=import_models(requested,local_files,models,preset,config,options)
+        dump_json(config_path,config)
+        model_origin={'type':'local','folder':str(requested)}
+    elif a.model_profile in ('auto','ultralight','light','balanced','large'):
+        if a.model_profile=='auto':
+            tier,spec,reason=hardware.select_model(hw,backend_kind)
+            print('Selected model: %s (%s)'%(tier,reason),flush=True)
+        else:
+            tier=a.model_profile;spec=hardware.MODELS[tier]
+        options=hardware.llama_options(hw,backend_kind,spec)
+        cached,model_origin=download_model(cache/'models',spec['repo'],spec['file'])
+        model_path=link_or_copy(cached,root/'models'/spec['id']/spec['file'])
+        apply_preset(preset,spec['id'],model_path,options)
+        config_path=root/'.opencode'/'opencode.json';config=read_json(config_path)
+        config['providers']['paiesta-local']['models'][spec['id']]={'name':spec['id'],'capabilities':{'tools':True,'input':['text'],'output':['text']},'limit':{'context':options['ctx_size'],'output':min(2048,max(256,options['ctx_size']//2))}}
+        config['model']='paiesta-local/'+spec['id'];dump_json(config_path,config)
+        selected_id=spec['id']
+    else:
+        options=hardware.llama_options(hw,backend_kind,spec or hardware.MODELS['light'])
+    apply_hardware(preset,options)
     with ini_path.open('w',encoding='utf-8') as f: preset.write(f)
-    if a.model_profile=='existing' and not existing: raise RuntimeError('No existing configured model found')
+    hardware.write_json(root,hw,backend_kind,spec or {'id':'existing','size':0},options,model_origin)
+    print(hardware.describe(hw,backend_kind,spec,options),flush=True)
+    if model_path: print('Model file:',model_path,flush=True)
     py1=venv(root/'.venv-mcp1',root/'mcp'/'requirements-mcp1.txt')
     py2=venv(root/'.venv',root/'mcp'/'requirements-runtime.txt')
-    run(py1,'-c','import importlib.metadata as m; import docx,openpyxl,pptx,fitz; assert m.version("mcp").split(".")[0]=="1"; print("MCP 1:",m.version("mcp"))')
+    run(py1,'-c','import importlib.metadata as m; import docx,openpyxl,pptx,pypdfium2,reportlab; assert m.version("mcp").split(".")[0]=="1"; print("MCP 1:",m.version("mcp"))')
     run(py2,'-c','import importlib.metadata as m; assert m.version("mcp").split(".")[0]=="2"; print("MCP 2:",m.version("mcp"))')
     con=root/'mcp'/'mizito-connector'; shutil.copy2(con/'.env.example',con/'.env')
     if not a.skip_mizito:
@@ -233,15 +445,13 @@ def main():
         run(uv,'--directory',con,'lock','--python',sys.executable)
         run(uv,'--directory',con,'sync','--locked','--python',sys.executable)
         run(uv,'pip','check','--python',con/'.venv'/'Scripts'/'python.exe')
-    # Search uses its own independent environment; no service startup here.
     if not a.skip_search:
-        sr=root/'searxng-windows';copy_tree(PAYLOAD/'searxng',sr,root,models)
-        run('powershell.exe','-NoProfile','-ExecutionPolicy','Bypass','-File',sr/'scripts'/'install.ps1','-Root',sr,'-RuntimePython',sys.executable)
+        search_install.provision(root)
     environments=[py1,py2]
-    if not a.skip_search: environments.append(root/'searxng-windows'/'.venv'/'Scripts'/'python.exe')
     if not a.skip_mizito: environments.append(con/'.venv'/'Scripts'/'python.exe')
+    probe='import sys; assert sys.version_info[:3]==(%d,%d,%d),sys.version; assert sys.maxsize>2**32; print(sys.version)'%sys.version_info[:3]
     for interpreter in environments:
-        run(interpreter,'-c','import sys; assert sys.version_info[:3]==(3,14,10),sys.version; assert sys.maxsize>2**32; print(sys.version)')
+        run(interpreter,'-c',probe)
         run(interpreter,'-m','pip','check') if interpreter!=con/'.venv'/'Scripts'/'python.exe' else None
     init_db(root)
     cfg,available=configure(root,models)
@@ -249,8 +459,11 @@ def main():
         cfg['mcp']['servers']['searxng-search']['disabled']=True;dump_json(root/'opencode.json',cfg)
     run(py1,root/'scripts'/'core_smoke.py',cwd=root)
     run(py1,root/'scripts'/'VERIFY-OFFICE-RTL.py',cwd=root)
+    if selected_id and selected_id not in available:
+        raise RuntimeError('Selected model is not registered in models.ini: '+selected_id)
+    write_launcher(root,options,backend_kind)
     if a.configure_global: global_config(root,cfg)
-    report={'version':'1.0.0-rc.2.6-preview','python':sys.version.split()[0],'runtime_phase':'llama-upgrade' if a.download_runtime else 'python-upgrade','model_origin':model_origin,'llama_tag_requested':a.llama_tag,'root':str(root),'runtime_kind':a.runtime_kind,'runtime_source':str(source),'models_source':str(models),'available_models':available,'search_installed':not a.skip_search,'mizito_dependencies_installed':not a.skip_mizito,'mizito_enabled':False,'global_configured':a.configure_global,'status':'installation checks passed; interactive services not yet tested'}
+    report={'version':version(),'python':sys.version.split()[0],'runtime_phase':('none' if runtime_kind=='none' else 'downloaded' if downloaded else 'reused'),'model_origin':model_origin,'model':{'tier':tier,'id':selected_id,'path':str(model_path) if model_path else None},'backend':backend_kind,'hardware':hw,'llama':options,'llama_tag_requested':a.llama_tag,'root':str(root),'runtime_kind':runtime_kind,'runtime_source':str(source) if runtime_kind!='none' else '', 'models_source':str(requested) if requested else None,'available_models':available,'search_installed':not a.skip_search,'mizito_dependencies_installed':not a.skip_mizito,'mizito_enabled':False,'global_configured':a.configure_global,'status':'installation checks passed; interactive services not yet tested'}
     dump_json(root/'installation.json',report)
     (root/'INSTALL-INCOMPLETE').unlink()
     print('Control Center: OPEN-CONTROL.vbs')

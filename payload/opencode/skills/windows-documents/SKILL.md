@@ -9,5 +9,5 @@ description: Real Windows known folders and formatted Persian Word/PDF delivery 
 
 - Persian layout: Normal style and body paragraphs are justified. RTL Title, Heading 1, Heading 2 and List Bullet use LEFT alignment internally for the target Word rendering. Supply each heading, body paragraph and list item as a separate array entry with its corresponding style; never merge numbered items or headings into a long Normal paragraph.
 
-## RC2.7 file policy
+## File policy
 - MCP home access is limited to Desktop, Documents, Downloads, Pictures, Music, Videos within the profile, and Payesta outputs. General and Office file tools access outputs only. Use Documents or Desktop explicitly; do not bypass restrictions with shell/native tools. Overwrite via home_write_text is disabled; choose a new name. This is not an OS sandbox.

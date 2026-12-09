@@ -421,38 +421,39 @@ def create_pptx(file: str, slides: list[dict], rtl: bool = True) -> str:
 
 
 @mcp.tool()
-def read_pdf(file: str, max_pages: int = 20) -> str:
-    """Extract searchable text from PDF; scanned PDF requires OCR."""
-    import pymupdf
-    with pymupdf.open(path(file)) as doc:
-        return '\n'.join(
-            f'PAGE {i + 1}\n' + doc[i].get_text()
-            for i in range(min(len(doc), max_pages, 100))
-        )[:50000]
+def read_pdf(file: str, max_pages: int = 20, ocr_language: str = 'fas+eng') -> str:
+    """Read a local PDF; blank text layers use Persian/English OCR by default."""
+    from pdf_tools import extract_pdf
+    if not 1 <= max_pages <= 100:
+        raise ValueError('max_pages must be 1–100')
+    if ocr_language not in ('fas', 'eng', 'fas+eng', 'none'):
+        raise ValueError('ocr_language must be fas, eng, fas+eng, or none')
+    pages, _ = extract_pdf(path(file), max_pages, None if ocr_language == 'none' else ocr_language)
+    return '\n'.join(f'PAGE {index}\n{text}' for index, text in enumerate(pages, 1))[:50000]
 
 
 @mcp.tool()
 def create_pdf(file: str, lines: list[str]) -> str:
     """Create basic Latin-text PDF in outputs/; Persian PDF requires shaped fonts and a dedicated renderer."""
-    import pymupdf
+    from reportlab.pdfgen.canvas import Canvas
     if any('\u0600' <= ch <= '\u06ff' for line in lines for ch in line):
         raise ValueError('Persian PDF not supported by this basic tool; create DOCX first and convert via a suitable renderer.')
     x = path(file, True)
     if x.exists():
         raise ValueError('File exists')
-    doc = pymupdf.open()
-    try:
-        page = doc.new_page()
-        y = 50
+    with x.open('xb') as stream:
+        doc = Canvas(stream, pagesize=(595, 842))
+        doc.setFont('Helvetica', 11)
+        vertical = 792
         for line in lines:
-            if y > 790:
-                page = doc.new_page()
-                y = 50
-            page.insert_text((45, y), str(line)[:120], fontsize=11)
-            y += 20
-        doc.save(x)
-    finally:
-        doc.close()
+            if vertical < 52:
+                doc.showPage()
+                doc.setFont('Helvetica', 11)
+                vertical = 792
+            doc.drawString(45, vertical, str(line)[:120])
+            vertical -= 20
+        doc.showPage()
+        doc.save()
     return str(x)
 
 

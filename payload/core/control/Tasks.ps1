@@ -1,20 +1,42 @@
-﻿# Local scheduler management; task results come from durable QAD history.
-function TaskCommand([string]$command,[string]$id='',[string]$file='') {
+﻿# Local scheduler management. External Python calls run asynchronously; UI timer polls completion.
+function StartTaskCommand([string]$command,[string]$id,[string]$file,[scriptblock]$completion){
+ if($script:taskPending){$script:taskNote.Text='A scheduler request is already running; please wait.';return}
  $py=Join-Path $root '.venv-mcp1\Scripts\python.exe'
- $args=(Quote (Join-Path $root 'scheduler\engine.py'))+' '+$command
+ $engine=Join-Path $root 'scheduler\engine.py'
+ $args=(Quote $engine)+' '+$command
  if($id){if($id -notmatch '^[a-f0-9]{32}$'){throw 'Invalid task ID'};$args+=' '+$id}
  if($file){$args+=' --input-file '+(Quote $file)}
- $old=$env:PYTHONIOENCODING;$env:PYTHONIOENCODING='utf-8'
- try { $raw=RunHidden $py $args 8000;return ($raw|ConvertFrom-Json) } finally {$env:PYTHONIOENCODING=$old}
+ $tag=[guid]::NewGuid().ToString('N');$out=Join-Path $root ('logs\task-'+$tag+'.out');$err=Join-Path $root ('logs\task-'+$tag+'.err')
+ try{
+  $proc=Start-Process -FilePath $py -ArgumentList $args -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err -PassThru -ErrorAction Stop
+  $script:taskPending=@{process=$proc;out=$out;err=$err;completion=$completion}
+  $script:taskNote.Text='Scheduler request running…'
+ }catch{Remove-Item $out,$err -Force -ErrorAction SilentlyContinue;throw}
 }
-function RefreshTasks {
+function CompleteTaskCommand {
+ $pending=$script:taskPending;if(!$pending){return}
+ try{
+  if(!$pending.process.HasExited){return}
+  $exit=$pending.process.ExitCode
+  $raw=if(Test-Path $pending.out){Get-Content $pending.out -Raw -ErrorAction SilentlyContinue}else{''}
+  $stderr=if(Test-Path $pending.err){Get-Content $pending.err -Raw -ErrorAction SilentlyContinue}else{''}
+  if($exit -ne 0){throw ('Scheduler command failed (exit '+$exit+'): '+$stderr)}
+  $result=$raw|ConvertFrom-Json -ErrorAction Stop
+  $callback=$pending.completion
+  $script:taskPending=$null
+  if($callback){& $callback $result}
+ }catch{$script:taskPending=$null;$script:taskNote.Text=$_.Exception.Message;Log $_.Exception.Message}
+ finally{$pending.process.Dispose();Remove-Item $pending.out,$pending.err -Force -ErrorAction SilentlyContinue}
+}
+function RenderTasks($items){
  $id=if($script:taskGrid.SelectedRows.Count){[string]$script:taskGrid.SelectedRows[0].Cells[0].Value}else{''}
- $items=@(TaskCommand 'list');$script:taskGrid.Rows.Clear()
- foreach($t in $items){if(!$t){continue};$due=if($t.state -eq 'active'){([DateTimeOffset]::Parse($t.next_due_utc)).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}else{'-'};$i=$script:taskGrid.Rows.Add($t.id,$t.name,$t.action,$t.state,$due,$t.attempts,$t.successes,$t.last_status);if($id -eq $t.id){$script:taskGrid.ClearSelection();$script:taskGrid.Rows[$i].Selected=$true}}
+ $script:taskGrid.Rows.Clear()
+ foreach($t in @($items)){if(!$t){continue};$due=if($t.state -eq 'active'){([DateTimeOffset]::Parse($t.next_due_utc)).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}else{'-'};$i=$script:taskGrid.Rows.Add($t.id,$t.name,$t.action,$t.state,$due,$t.attempts,$t.successes,$t.last_status);if($id -eq $t.id){$script:taskGrid.ClearSelection();$script:taskGrid.Rows[$i].Selected=$true}}
  $script:taskNote.Text='Results in History and QAD latest_jobs. Active definitions run only while Scheduler Service is running. Pause stops future executions.'
 }
+function RefreshTasks {StartTaskCommand 'list' '' '' {param($items)RenderTasks $items}}
 function SelectedTask {if(!$script:taskGrid.SelectedRows.Count){throw 'Select a task first'};return [string]$script:taskGrid.SelectedRows[0].Cells[0].Value}
-function ShowTaskHistory { $id=SelectedTask;$rows=@(TaskCommand 'history' $id);$script:taskHistory.Text=($rows|ConvertTo-Json -Depth 8) }
+function ShowTaskHistory {$id=SelectedTask;StartTaskCommand 'history' $id '' {param($rows)$script:taskHistory.Text=($rows|ConvertTo-Json -Depth 8)}}
 function NewSchedulerTask {
  $d=New-Object Windows.Forms.Form;$d.Text='New Payesta task';$d.Size=New-Object Drawing.Size(550,420);$d.StartPosition='CenterParent';$d.FormBorderStyle='FixedDialog';$d.MaximizeBox=$false;$d.MinimizeBox=$false
  $layout=New-Object Windows.Forms.TableLayoutPanel;$layout.Dock='Fill';$layout.ColumnCount=2;$layout.RowCount=7;$layout.Padding=New-Object Windows.Forms.Padding(10);[void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',30));[void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',70));$d.Controls.Add($layout)
@@ -30,7 +52,7 @@ function NewSchedulerTask {
  $obj=@{name=$name.Text;action=$kind;args=$args;interval_seconds=[int]$interval.Value;max_runs=[int]$max.Value};$d.Dispose()
  if($kind -eq 'memory_add'){if([Windows.Forms.MessageBox]::Show('Authorize this scheduled action and cadence? Repeated memory writes create repeated records.','Confirm','YesNo') -ne 'Yes'){return}}
  $f=Join-Path $root ('logs\task-create-'+[guid]::NewGuid().ToString('N')+'.json')
- try{[IO.File]::WriteAllText($f,($obj|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false));$result=TaskCommand 'create' '' $f;Log ('Task registered: '+$result.id);RefreshTasks}finally{Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue}
+ [IO.File]::WriteAllText($f,($obj|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false));StartTaskCommand 'create' '' $f {param($result)Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue;Log ('Task registered: '+$result.id);RefreshTasks}
 }
 function InitializeTasks($page){
  $script:taskGrid=New-Object Windows.Forms.DataGridView;$script:taskGrid.Dock='Top';$script:taskGrid.Height=230;$script:taskGrid.ReadOnly=$true;$script:taskGrid.AllowUserToAddRows=$false;$script:taskGrid.AllowUserToDeleteRows=$false;$script:taskGrid.SelectionMode='FullRowSelect';$script:taskGrid.MultiSelect=$false;$script:taskGrid.AutoSizeColumnsMode='Fill';$script:taskGrid.RowHeadersVisible=$false
@@ -42,6 +64,7 @@ function InitializeTasks($page){
  $add={param($label,$handler) $b=New-Object Windows.Forms.Button;$b.Text=$label;$b.AutoSize=$true;$b.Add_Click($handler);$buttons.Controls.Add($b)}
  & $add 'New Task' {try{NewSchedulerTask}catch{$script:taskNote.Text=$_.Exception.Message}}
  & $add 'Refresh' {try{RefreshTasks}catch{$script:taskNote.Text=$_.Exception.Message}}
+ $script:taskTimer=New-Object Windows.Forms.Timer;$script:taskTimer.Interval=300;$script:taskTimer.Add_Tick({CompleteTaskCommand});$script:taskTimer.Start()
  & $add 'History' {try{ShowTaskHistory}catch{$script:taskNote.Text=$_.Exception.Message}}
- foreach($op in 'pause','resume','run_now','delete'){$b=New-Object Windows.Forms.Button;$b.Text=$op;$b.Tag=$op;$b.AutoSize=$true;$b.Add_Click({param($sender,$eventArgs) try{$operation=[string]$sender.Tag;if($operation -eq 'delete' -and [Windows.Forms.MessageBox]::Show('Remove task definition? History will be kept.','Confirm','YesNo') -ne 'Yes'){return};[void](TaskCommand $operation (SelectedTask));RefreshTasks}catch{$script:taskNote.Text=$_.Exception.Message}});$buttons.Controls.Add($b)}
+ foreach($op in 'pause','resume','run_now','delete'){$b=New-Object Windows.Forms.Button;$b.Text=$op;$b.Tag=$op;$b.AutoSize=$true;$b.Add_Click({param($sender,$eventArgs) try{$operation=[string]$sender.Tag;if($operation -eq 'delete' -and [Windows.Forms.MessageBox]::Show('Remove task definition? History will be kept.','Confirm','YesNo') -ne 'Yes'){return};$id=SelectedTask;StartTaskCommand $operation $id '' {param($result)RefreshTasks}}catch{$script:taskNote.Text=$_.Exception.Message}});$buttons.Controls.Add($b)}
 }

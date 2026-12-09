@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "paiesta-local/Gemma4-Q8_0-E4B",
+  "model": "paiesta-local/DeepSeek-R1-Distill-Qwen-1.5B",
   "compaction": {
     "auto": true,
     "keep": {
@@ -112,6 +112,22 @@
           "limit": {
             "context": 65536,
             "output": 8192
+          }
+        },
+        "DeepSeek-R1-Distill-Qwen-1.5B": {
+          "name": "DeepSeek-R1-Distill-Qwen-1.5B",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 4096,
+            "output": 2048
           }
         }
       }
