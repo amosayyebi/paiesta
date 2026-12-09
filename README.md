@@ -18,7 +18,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | Active development line; current source candidate is not yet cleared for public release |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v0.1.0-beta.1 pre-release](https://github.com/amosayyebi/paiesta/releases/tag/v0.1.0-beta.1) |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
@@ -69,7 +69,7 @@ The long-term commitment is that the framework and its spins remain free to use 
 
 The software itself is not intended to become a paid edition or subscription product.
 
-**Licensing and release note:** The currently supplied `core` source identifies RC2.7.1 as a private candidate and lists unresolved public-release gates, including the final license decision for original Paiesta code and third-party compliance work. The project commitment stated above is the intended policy; it does not replace an approved license file. Do not redistribute a source candidate as a cleared public release until its release and licensing gates are resolved.
+**Licensing and release note:** Paiesta Core v0.1.0-beta.1 is a source-available beta. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Clean Windows installation with Docker and Persian OCR on real scans are pending validation.
 
 ## Development and contribution
 
