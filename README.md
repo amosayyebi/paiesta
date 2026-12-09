@@ -31,6 +31,6 @@ Scheduler actions are memory_add, memory_search and web_search; 1–100 runs per
 
 ## Licensing
 
-The owner selected PolyForm Internal Use 1.0.0 for eligible Paiesta-owned code. Third-party components retain their own licenses, including AGPL-3.0 for the independent SearXNG service and MIT for the Mizito connector. See LICENSE-DECISION.md, LICENSE.md and THIRD-PARTY-NOTICES.md.
+The owner selected PolyForm Internal Use 1.0.0 for eligible Paiesta-owned code. Third-party components retain their own licenses, including AGPL-3.0 for the independent SearXNG service and MIT for the Mizito connector. See LICENSE.md and THIRD-PARTY-NOTICES.md.
 
 [فارسی](README-FA.md)
