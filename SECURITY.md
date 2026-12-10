@@ -1,2 +1,5 @@
-# Payesta security (draft, private release candidate)
-Report vulnerabilities privately to the repository owner; a public reporting channel has not yet been established. Do not send credentials, user databases or sensitive documents. Do not expose local services to untrusted networks. Only load trusted models and documents. MCP path checks are not a system sandbox; native OpenCode tools, process privileges, concurrent path substitution, Windows reparse behavior and sensitive contents inside permitted folders remain risks. The RC2.7 patch restricts the three MCP modules, not every possible application access. Report known issues and reproduction with synthetic files. Public release remains blocked pending licensing, provenance and native Windows tests.
+# Paiesta security
+
+Report vulnerabilities to the repository owner through the project's GitHub security reporting channel or a private contact channel. Do not include credentials, user databases or sensitive documents in reports. Do not expose local services to untrusted networks. Only load trusted models and documents.
+
+MCP path checks are defense-in-depth and are not an operating-system sandbox. Native OpenCode tools, process privileges, concurrent path substitution, Windows reparse-point behavior and sensitive contents inside permitted folders remain relevant security considerations. The RC2.7 file-policy changes restrict the three MCP modules they cover; they do not constrain every possible application access. Test with synthetic files and report reproducible issues.

@@ -33,3 +33,6 @@
 **/preflight-results-*/
 /payload/searxng/
 **/search-config/
+**/ocr.json
+**/search-mode.json
+**/data/tessdata/

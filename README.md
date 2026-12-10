@@ -1,14 +1,14 @@
 # Paiesta Core
 
-**v0.1.0-beta.1 — public beta. Clean Windows installation with Docker and real Persian OCR are pending validation.**
+**v0.1.0-beta.2 — Beta release. Includes Control Center load-reduction and stability safeguards.**
 
 Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desktop is the interaction layer, llama.cpp hosts compatible local GGUF models, and 57 core MCP tools provide document, file, QAD memory, search and scheduling operations. The Control Center manages services, models, resources and tasks. Optional Mizito integration is disabled by default; read-only project retrieval was previously tested.
 
 ## Installation and testing
 
-**Web-search MCP requirements:** Run a JSON-enabled SearXNG instance at `http://127.0.0.1:8888`, or install and start Docker in Linux containers mode so Paiesta can download and configure SearXNG with your consent. Use `-InstallSearch` to request this in unattended mode, or `-SkipSearch` to install without web search. Docker is optional for the rest of Core.
+**Web-search MCP requirements:** Run a JSON-enabled SearXNG instance at `http://127.0.0.1:8888`, or let Paiesta install the community-maintained native Windows deployment (no Docker). The native deployment currently requires a separate Python 3.12 x64 runtime (installed with winget if missing); Paiesta Core itself continues to use Python 3.14.10. Use `-InstallSearch` to request this in unattended mode, or `-SkipSearch` to install without web search. Docker is not required. The SearXNG service listens on loopback, but search queries are forwarded to configured upstream search engines; do not submit secrets as search terms.
 
-**Scanned PDF requirements:** Install Tesseract with the Persian (`fas`) and English (`eng`) language data for local OCR. If needed, set `PAYESTA_TESSERACT` to its executable path.
+**Scanned PDF requirements:** By default the installer provisions the Tesseract OCR engine as a system dependency (not with pip), then verifies Persian (`fas`) and English (`eng`) language data. Use `-SkipOCR` to omit OCR setup. If winget is unavailable and Tesseract is not already installed, install the UB Mannheim engine manually first. The detected executable path is recorded in `ocr.json`; the pinned `tessdata_fast` language files are stored under `data/tessdata`, and `PAYESTA_TESSERACT` can override the executable.
 
 Prerequisites: Windows x64, official Python 3.14.10 x64, OpenCode Desktop, trusted existing GGUF models, internet access for dependencies/runtime. Microsoft Word desktop is needed for the verified Persian Word/PDF workflow; install B Mitra separately if desired. Neither fonts, Office, model weights, user databases, credentials nor runtime binaries are included. CUDA 12.4 / llama.cpp build 12708 was tested with GTX 1080 Ti. See `RC26-RUNTIME.md` for the tested runtime and installation procedure; its older phase labels are historical. The integrated RC2.7.1 payload includes the two subsequent file-policy patches and does not require applying them separately.
 
@@ -25,12 +25,12 @@ Start the new Control Center via `OPEN-CONTROL.vbs` and Start All. Run `TEST-COR
 
 If your configured package mirror cannot resolve a pinned dependency, try the official PyPI index by setting `$env:PIP_INDEX_URL = 'https://pypi.org/simple'` in the current PowerShell session and retry into a new empty directory.
 
-## Safety and release status
+## Safety and known limitations
 
-Scheduler actions are memory_add, memory_search and web_search; 1–100 runs per task, at least 10 seconds between runs, at most 10 active/paused tasks. Unlimited tasks are disabled. Keep the scheduler service running; arbitrary agent/code automation and automatic chat notifications are not implemented. Scheduled web search is not fully validated. MCP file access is restricted to approved known folders and outputs; it is not an OS sandbox. Symlink/Junction, native OpenCode permissions and independent user authorization remain open security gates. See SECURITY.md and PUBLICATION-STATUS.md.
+Scheduler actions are memory_add, memory_search and web_search; 1–100 runs per task, at least 10 seconds between runs, at most 10 active/paused tasks. Unlimited tasks are disabled. Keep the scheduler service running; arbitrary agent/code automation and automatic chat notifications are not implemented. Scheduled web search is not fully validated. MCP file access is restricted to approved known folders and outputs; it is not an OS sandbox. Symlink/Junction behavior, native OpenCode permissions and process-level isolation have limitations; MCP path checks are not an operating-system sandbox. Review SECURITY.md before deployment.
 
 ## Licensing
 
-The owner selected PolyForm Internal Use 1.0.0 for eligible Paiesta-owned code. Third-party components retain their own licenses, including AGPL-3.0 for the independent SearXNG service and MIT for the Mizito connector. See LICENSE.md and THIRD-PARTY-NOTICES.md.
+Paiesta-owned source is covered by the project license in LICENSE.md. Third-party components retain their respective licenses and notices; see THIRD-PARTY-NOTICES.md. Do not assume that the project license replaces or overrides third-party terms.
 
 [فارسی](README-FA.md)

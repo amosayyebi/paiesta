@@ -28,11 +28,46 @@ function CompleteTaskCommand {
  }catch{$script:taskPending=$null;$script:taskNote.Text=$_.Exception.Message;Log $_.Exception.Message}
  finally{$pending.process.Dispose();Remove-Item $pending.out,$pending.err -Force -ErrorAction SilentlyContinue}
 }
+function GetTaskActionLabel($action){
+ switch([string]$action){
+  'web_search' {return 'Web search'}
+  'memory_search' {return 'Memory search'}
+  'memory_add' {return 'Add to memory'}
+  default {return [string]$action}
+ }
+}
+function GetTaskDescription($task){
+ $data=$null
+ try{
+  if($task.args -is [string]){$data=$task.args|ConvertFrom-Json -ErrorAction Stop}else{$data=$task.args}
+ }catch{$data=$null}
+ $description=''
+ switch([string]$task.action){
+  'web_search' {if($data.query){$description='Search the web for: '+[string]$data.query}}
+  'memory_search' {if($data.query){$description='Search saved memory for: '+[string]$data.query}}
+  'memory_add' {
+   $parts=@();if($data.subject){$parts+=('Subject: '+[string]$data.subject)};if($data.content){$parts+=('Content: '+[string]$data.content)}
+   $description=$parts -join ' | '
+  }
+ }
+ if([string]::IsNullOrWhiteSpace($description) -and $data){try{$description=$data|ConvertTo-Json -Compress -Depth 5}catch{}}
+ if([string]::IsNullOrWhiteSpace($description)){$description='No task details provided'}
+ return ($description -replace '\s+',' ').Trim()
+}
 function RenderTasks($items){
  $id=if($script:taskGrid.SelectedRows.Count){[string]$script:taskGrid.SelectedRows[0].Cells[0].Value}else{''}
  $script:taskGrid.Rows.Clear()
- foreach($t in @($items)){if(!$t){continue};$due=if($t.state -eq 'active'){([DateTimeOffset]::Parse($t.next_due_utc)).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}else{'-'};$i=$script:taskGrid.Rows.Add($t.id,$t.name,$t.action,$t.state,$due,$t.attempts,$t.successes,$t.last_status);if($id -eq $t.id){$script:taskGrid.ClearSelection();$script:taskGrid.Rows[$i].Selected=$true}}
- $script:taskNote.Text='Results in History and QAD latest_jobs. Active definitions run only while Scheduler Service is running. Pause stops future executions.'
+ foreach($t in @($items)){
+  if(!$t){continue}
+  $due=if($t.state -eq 'active'){([DateTimeOffset]::Parse($t.next_due_utc)).ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')}else{'-'}
+  $description=GetTaskDescription $t
+  $displayDescription=if($description.Length -gt 180){$description.Substring(0,177)+'…'}else{$description}
+  $i=$script:taskGrid.Rows.Add($t.id,$t.name,$displayDescription,(GetTaskActionLabel $t.action),$t.state,$due,$t.attempts,$t.successes,$t.last_status)
+  $script:taskGrid.Rows[$i].Cells[1].ToolTipText=$description
+  $script:taskGrid.Rows[$i].Cells[2].ToolTipText=$description
+  if($id -eq $t.id){$script:taskGrid.ClearSelection();$script:taskGrid.Rows[$i].Selected=$true}
+ }
+ $script:taskNote.Text='Description shows the task parameters/query. Hover over a description to read its full text. Results in History and QAD latest_jobs.'
 }
 function RefreshTasks {StartTaskCommand 'list' '' '' {param($items)RenderTasks $items}}
 function SelectedTask {if(!$script:taskGrid.SelectedRows.Count){throw 'Select a task first'};return [string]$script:taskGrid.SelectedRows[0].Cells[0].Value}
@@ -56,7 +91,9 @@ function NewSchedulerTask {
 }
 function InitializeTasks($page){
  $script:taskGrid=New-Object Windows.Forms.DataGridView;$script:taskGrid.Dock='Top';$script:taskGrid.Height=230;$script:taskGrid.ReadOnly=$true;$script:taskGrid.AllowUserToAddRows=$false;$script:taskGrid.AllowUserToDeleteRows=$false;$script:taskGrid.SelectionMode='FullRowSelect';$script:taskGrid.MultiSelect=$false;$script:taskGrid.AutoSizeColumnsMode='Fill';$script:taskGrid.RowHeadersVisible=$false
- foreach($c in 'ID','Name','Action','State','Next (local)','Attempts','Successes','Last outcome'){[void]$script:taskGrid.Columns.Add($c,$c)};$script:taskGrid.Columns[0].Visible=$false
+ foreach($c in 'ID','Name','Description','Action','State','Next (local)','Attempts','Successes','Last outcome'){[void]$script:taskGrid.Columns.Add($c,$c)};$script:taskGrid.Columns[0].Visible=$false
+ $script:taskGrid.Columns[1].FillWeight=18;$script:taskGrid.Columns[2].FillWeight=42;$script:taskGrid.Columns[3].FillWeight=12;$script:taskGrid.Columns[4].FillWeight=9;$script:taskGrid.Columns[5].FillWeight=16;$script:taskGrid.Columns[6].FillWeight=8;$script:taskGrid.Columns[7].FillWeight=8;$script:taskGrid.Columns[8].FillWeight=14
+ $script:taskGrid.Columns[2].DefaultCellStyle.WrapMode=[Windows.Forms.DataGridViewTriState]::True;$script:taskGrid.AutoSizeRowsMode='AllCells'
  $buttons=New-Object Windows.Forms.FlowLayoutPanel;$buttons.Dock='Top';$buttons.Height=42
  $script:taskNote=New-Object Windows.Forms.Label;$script:taskNote.Dock='Top';$script:taskNote.Height=36
  $script:taskHistory=New-Object Windows.Forms.TextBox;$script:taskHistory.Dock='Fill';$script:taskHistory.Multiline=$true;$script:taskHistory.ReadOnly=$true;$script:taskHistory.ScrollBars='Both'

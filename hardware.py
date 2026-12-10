@@ -12,28 +12,28 @@ MODELS = {
         'repo': 'bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF',
         'file': 'DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
         'size': 1090000000,
-        'max_ctx': 32768,
+        'max_ctx': 65536,
     },
     'light': {
         'id': 'DeepSeek-R1-Distill-Qwen-1.5B',
         'repo': 'bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF',
         'file': 'DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
         'size': 1090000000,
-        'max_ctx': 32768,
+        'max_ctx': 65536,
     },
     'balanced': {
         'id': 'Qwen2.5-3B-Instruct',
         'repo': 'bartowski/Qwen2.5-3B-Instruct-GGUF',
         'file': 'Qwen2.5-3B-Instruct-Q4_K_M.gguf',
         'size': 1929903264,
-        'max_ctx': 32768,
+        'max_ctx': 65536,
     },
     'large': {
         'id': 'Qwen2.5-7B-Instruct',
         'repo': 'bartowski/Qwen2.5-7B-Instruct-GGUF',
         'file': 'Qwen2.5-7B-Instruct-Q4_K_M.gguf',
         'size': 4683074240,
-        'max_ctx': 32768,
+        'max_ctx': 65536,
     },
 }
 
@@ -221,12 +221,14 @@ def select_model(hw, backend):
 
 def context_size(hw, spec):
     usable = float(hw.get('ram_gib') or 8.0)
+    # Paiesta defaults to a practical 64K context on workstations with
+    # at least 24 GiB RAM, while keeping smaller systems within safer limits.
     if usable >= 24:
-        ctx = 16384
+        ctx = 65536
     elif usable >= 12:
-        ctx = 8192
+        ctx = 32768
     else:
-        ctx = 4096
+        ctx = 16384
     return int(min(ctx, spec['max_ctx']))
 
 

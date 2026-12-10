@@ -1,9 +1,21 @@
 """Payesta Core 0.1 installer. Windows/Python 3.14 x64, no elevation required."""
 from pathlib import Path
 import argparse, configparser, datetime, json, os, shutil, subprocess, sys, re, secrets, sqlite3, hashlib
+
+# Use the canonical PyPI index unless the caller explicitly supplied another one.
+# Export both pip-compatible and uv-native settings so every child process inherits them.
+_default_index = os.environ.get('PIP_INDEX_URL') or os.environ.get('UV_DEFAULT_INDEX') or 'https://pypi.org/simple'
+os.environ.setdefault('PIP_INDEX_URL', _default_index)
+os.environ.setdefault('UV_DEFAULT_INDEX', _default_index)
+os.environ.setdefault('PIP_DEFAULT_TIMEOUT', '120')
+os.environ.setdefault('UV_HTTP_TIMEOUT', '120')
+os.environ.setdefault('UV_HTTP_CONNECT_TIMEOUT', '30')
+os.environ.setdefault('UV_HTTP_RETRIES', '5')
+
 import hardware
 from runtime_download import runtime, TAG, download_model
 import search_install
+import ocr_install
 PACKAGE = Path(__file__).resolve().parent
 PAYLOAD = PACKAGE / 'payload'
 HOME = Path.home().resolve()
@@ -104,10 +116,12 @@ def import_models(source, files, models, preset, config, options):
             while name in catalog or preset.has_section(name):
                 name = f'{base}-{index}'
                 index += 1
-            catalog[name] = {'name': candidate.stem, 'capabilities': {
-                'tools': False, 'input': ['text'], 'output': ['text']},
-                'limit': {'context': options['ctx_size'], 'output': min(2048, options['ctx_size']//2)}}
             preset.add_section(name)
+        # A preset section can exist without a matching provider catalog entry.
+        # Register every imported model, otherwise configure() silently filters it out.
+        catalog.setdefault(name, {'name': candidate.stem, 'capabilities': {
+            'tools': False, 'input': ['text'], 'output': ['text']},
+            'limit': {'context': options['ctx_size'], 'output': min(2048, options['ctx_size']//2)}})
         if preset.has_option(name, 'mmproj'):
             projector = candidate.with_name(Path(preset.get(name, 'mmproj')).name)
             if projector in files:
@@ -122,6 +136,8 @@ def import_models(source, files, models, preset, config, options):
         selected = imported[0]
     apply_preset(preset, selected, Path(preset.get(selected, 'model')), options)
     config['model'] = 'paiesta-local/'+selected
+    print(f'Discovered {len(files)} GGUF file(s); registered {len(imported)} loadable model(s): ' + ', '.join(imported), flush=True)
+    print(f'Only {selected} is marked load-on-startup; llama-server is configured with --models-max 1.', flush=True)
     return selected, Path(preset.get(selected, 'model'))
 
 
@@ -313,6 +329,7 @@ def main():
     ap.add_argument('--runtime-source',type=Path,default=None)
     ap.add_argument('--models-source',type=Path,default=None)
     ap.add_argument('--skip-search',action='store_true')
+    ap.add_argument('--skip-ocr',action='store_true')
     ap.add_argument('--install-search',action='store_true')
     ap.add_argument('--skip-mizito',action='store_true')
     ap.add_argument('--configure-global',action='store_true')
@@ -337,7 +354,7 @@ def main():
         raise ValueError('--skip-search and --install-search cannot be combined')
     search_requested = not a.skip_search and (a.install_search or search_install.ready())
     if not (a.skip_search or search_requested) and interactive:
-        search_requested = input('Download and configure independent SearXNG (requires Docker)? [y/N]: ').strip().lower() in ('y','yes')
+        search_requested = input('Install native Windows SearXNG (no Docker; requires internet and Python 3.12)? [y/N]: ').strip().lower() in ('y','yes')
     a.skip_search = not search_requested
     a.model_profile, requested=choose_model_source(a.model_profile,a.models_source,interactive)
     requested=requested.expanduser().resolve() if requested else None
@@ -380,6 +397,8 @@ def main():
     copy_tree(PAYLOAD/'core',root,root,models)
     copy_tree(PAYLOAD/'opencode',root/'.opencode',root,models)
     for folder in ('outputs','data','logs','temp'):(root/folder).mkdir(exist_ok=True)
+    if not a.skip_ocr:
+        ocr_install.provision(root)
     # Never copy user data or other programs from the old installation; only runtime files.
     if runtime_kind!='none':
         for f in source.iterdir():
@@ -463,7 +482,7 @@ def main():
         raise RuntimeError('Selected model is not registered in models.ini: '+selected_id)
     write_launcher(root,options,backend_kind)
     if a.configure_global: global_config(root,cfg)
-    report={'version':version(),'python':sys.version.split()[0],'runtime_phase':('none' if runtime_kind=='none' else 'downloaded' if downloaded else 'reused'),'model_origin':model_origin,'model':{'tier':tier,'id':selected_id,'path':str(model_path) if model_path else None},'backend':backend_kind,'hardware':hw,'llama':options,'llama_tag_requested':a.llama_tag,'root':str(root),'runtime_kind':runtime_kind,'runtime_source':str(source) if runtime_kind!='none' else '', 'models_source':str(requested) if requested else None,'available_models':available,'search_installed':not a.skip_search,'mizito_dependencies_installed':not a.skip_mizito,'mizito_enabled':False,'global_configured':a.configure_global,'status':'installation checks passed; interactive services not yet tested'}
+    report={'version':version(),'python':sys.version.split()[0],'runtime_phase':('none' if runtime_kind=='none' else 'downloaded' if downloaded else 'reused'),'model_origin':model_origin,'model':{'tier':tier,'id':selected_id,'path':str(model_path) if model_path else None},'backend':backend_kind,'hardware':hw,'llama':options,'llama_tag_requested':a.llama_tag,'root':str(root),'runtime_kind':runtime_kind,'runtime_source':str(source) if runtime_kind!='none' else '', 'models_source':str(requested) if requested else None,'available_models':available,'search_installed':not a.skip_search,'ocr_installed':not a.skip_ocr,'mizito_dependencies_installed':not a.skip_mizito,'mizito_enabled':False,'global_configured':a.configure_global,'status':'installation checks passed; interactive services not yet tested'}
     dump_json(root/'installation.json',report)
     (root/'INSTALL-INCOMPLETE').unlink()
     print('Control Center: OPEN-CONTROL.vbs')

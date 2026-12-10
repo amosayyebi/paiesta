@@ -8,6 +8,7 @@
  [string]$LlamaTag = 'b12708',
  [switch]$DownloadRuntime,
  [switch]$SkipSearch,
+ [switch]$SkipOCR,
  [switch]$InstallSearch,
  [switch]$SkipMizito,
  [switch]$ConfigureGlobal,
@@ -25,6 +26,7 @@ $arguments += @('--model-profile', $ModelProfile, '--llama-tag', $LlamaTag)
 if ($DownloadRuntime) { $arguments += '--download-runtime' }
 if ($ModelsSource) { $arguments += @('--models-source', $ModelsSource) }
 if ($SkipSearch) { $arguments += '--skip-search' }
+if ($SkipOCR) { $arguments += '--skip-ocr' }
 if ($InstallSearch) { $arguments += '--install-search' }
 if ($SkipMizito) { $arguments += '--skip-mizito' }
 if ($ConfigureGlobal) { $arguments += '--configure-global' }

@@ -6,7 +6,7 @@
     "keep": {
       "tokens": 4000
     },
-    "buffer": "20%"
+    "buffer": "10%"
   },
   "providers": {
     "paiesta-local": {
@@ -28,7 +28,7 @@
             ]
           },
           "limit": {
-            "context": 32768,
+            "context": 65536,
             "output": 4096
           }
         },
@@ -44,7 +44,7 @@
             ]
           },
           "limit": {
-            "context": 32768,
+            "context": 65536,
             "output": 4096
           }
         },
@@ -61,7 +61,7 @@
             ]
           },
           "limit": {
-            "context": 32768,
+            "context": 65536,
             "output": 4096
           }
         },
@@ -78,7 +78,7 @@
             ]
           },
           "limit": {
-            "context": 32768,
+            "context": 65536,
             "output": 4096
           }
         },
@@ -94,7 +94,7 @@
             ]
           },
           "limit": {
-            "context": 32768,
+            "context": 65536,
             "output": 4096
           }
         },
@@ -126,7 +126,7 @@
             ]
           },
           "limit": {
-            "context": 4096,
+            "context": 65536,
             "output": 2048
           }
         }

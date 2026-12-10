@@ -1,4 +1,4 @@
-# Read-only, machine-wide telemetry. Missing counters are explicitly unavailable.
+﻿# Read-only, machine-wide telemetry. Missing counters are explicitly unavailable.
 function InitializeResources($page){
  $layout=New-Object Windows.Forms.TableLayoutPanel;$layout.Dock='Fill';$layout.ColumnCount=2;$layout.RowCount=3;$layout.Padding=New-Object Windows.Forms.Padding(12)
  foreach($i in 1..2){[void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',50))}
@@ -19,6 +19,8 @@ function SetResource($name,$percent,$detail){
  $v=[math]::Min(100,[math]::Max(0,[double]$percent));$c.Value.Text=('{0:0.0}%' -f $v);$c.Bar.Value=[int]$v
 }
 function RefreshResources {
+ if($script:resourcesRefreshBusy){return};$script:resourcesRefreshBusy=$true
+ try{
  try{$cpu=Get-CimInstance Win32_Processor -ErrorAction Stop;$load=@($cpu|Where-Object {$null -ne $_.LoadPercentage});if(!$load.Count){throw 'No CPU sample'};$avg=($load|Measure-Object LoadPercentage -Average).Average;SetResource 'CPU' $avg (('{0} logical processors' -f (($cpu|Measure-Object NumberOfLogicalProcessors -Sum).Sum)))}catch{SetResource 'CPU' $null 'CPU counter unavailable'}
  try{$os=Get-CimInstance Win32_OperatingSystem -ErrorAction Stop;$total=[double]$os.TotalVisibleMemorySize;$free=[double]$os.FreePhysicalMemory;if($total -le 0){throw 'No RAM sample'};SetResource 'RAM' (100*($total-$free)/$total) ('{0:0.0} / {1:0.0} GiB used; {2:0.0} GiB free' -f (($total-$free)/1MB),($total/1MB),($free/1MB))}catch{SetResource 'RAM' $null 'RAM counter unavailable'}
  try{$n=Get-Command nvidia-smi.exe -ErrorAction Stop;$raw=RunHidden $n.Source '--query-gpu=name,memory.used,memory.total,utilization.gpu,temperature.gpu --format=csv,noheader,nounits' 3000;$rows=@($raw -split '\r?\n'|Where-Object {$_.Trim()});if(!$rows.Count){throw 'No GPU sample'};$parts=$rows[0] -split ',\s*';if($parts.Count -ne 5){throw 'Invalid GPU sample'};$u=0.0;$used=0.0;$total=0.0;$culture=[Globalization.CultureInfo]::InvariantCulture;$style=[Globalization.NumberStyles]::Float
@@ -26,4 +28,5 @@ function RefreshResources {
  if([double]::TryParse($parts[1],$style,$culture,[ref]$used) -and [double]::TryParse($parts[2],$style,$culture,[ref]$total) -and $total -gt 0){SetResource 'VRAM' (100*$used/$total) ('{0:0} / {1:0} MiB used; {2:0} MiB free' -f $used,$total,($total-$used))}else{SetResource 'VRAM' $null 'GPU memory counter unavailable'}
  }catch{SetResource 'GPU' $null 'NVIDIA telemetry unavailable';SetResource 'VRAM' $null 'NVIDIA telemetry unavailable'}
  $script:resourceStamp.Text='Updated '+(Get-Date -Format 'HH:mm:ss')+' | System totals | NVIDIA GPU 0 | read-only monitoring'
+ }finally{$script:resourcesRefreshBusy=$false}
 }

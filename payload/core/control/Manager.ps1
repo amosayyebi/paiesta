@@ -1,4 +1,4 @@
-# Loaded by Control.ps1. All destructive operations are scoped to the recorded Paiesta process tree.
+﻿# Loaded by Control.ps1. All destructive operations are scoped to the recorded Paiesta process tree.
 function GetModelLimit {
  $f=Join-Path $root 'control\model-limit.txt'
  if(Test-Path $f){$v=0;if([int]::TryParse((Get-Content $f -Raw).Trim(),[ref]$v) -and $v -ge 1 -and $v -le 3){return $v}}
@@ -15,19 +15,37 @@ function AgentRecord {if(Test-Path (OwnerPath)){Get-Content (OwnerPath) -Raw|Con
 function ProcessMatches($record,$process){return ($null -ne $process -and [int]$record.pid -eq [int]$process.ProcessId -and [string]$record.created -eq $process.CreationDate.ToUniversalTime().Ticks.ToString() -and [string]$record.exe -eq [string]$process.ExecutablePath)}
 function UpdateAgentTree {
  $record=AgentRecord;if(!$record){return}
- $rows=@(Get-CimInstance Win32_Process);$ids=@{};$known=@($record)+@($record.children|Where-Object {$_})
- foreach($k in $known){$match=$rows|Where-Object {$_.ProcessId -eq $k.pid}|Select-Object -First 1;if(ProcessMatches $k $match){$ids[[int]$match.ProcessId]=$true}}
- # A launcher may exit before the first poll. Recover only its direct Desktop child,
- # matching the exact executable and creation window, never a name-only process.
- if($record.launchUtc -and !$ids.ContainsKey([int]$record.pid)){
+ $rows=@(Get-CimInstance Win32_Process -ErrorAction Stop);$ids=@{}
+ $known=@($record)+@($record.children|Where-Object {$_})
+ foreach($k in $known){
+  $match=$rows|Where-Object {$_.ProcessId -eq $k.pid}|Select-Object -First 1
+  if(ProcessMatches $k $match){$ids[[int]$match.ProcessId]=$true}
+ }
+ # Desktop launchers may exit after handing off to the GUI process. Recover only
+ # a direct child with the recorded executable and a narrow creation-time window.
+ if($record.mode -eq 'Desktop' -and $record.launchUtc -and !$ids.ContainsKey([int]$record.pid)){
   $anchor=$rows|Where-Object {$_.ProcessId -eq $record.pid}|Select-Object -First 1
   if(!$anchor){
    $start=[DateTime]::Parse([string]$record.launchUtc).ToUniversalTime()
-   foreach($proc in $rows){if($proc.ParentProcessId -eq $record.pid -and $proc.ExecutablePath -eq $record.exe -and $proc.CommandLine -notmatch '--type=' -and $proc.CreationDate.ToUniversalTime() -ge $start.AddSeconds(-1) -and $proc.CreationDate.ToUniversalTime() -le $start.AddSeconds(30)){$ids[[int]$proc.ProcessId]=$true}}
+   foreach($proc in $rows){
+    if($proc.ParentProcessId -eq $record.pid -and $proc.ExecutablePath -eq $record.exe -and $proc.CommandLine -notmatch '--type=' -and $proc.CreationDate.ToUniversalTime() -ge $start.AddSeconds(-1) -and $proc.CreationDate.ToUniversalTime() -le $start.AddSeconds(30)){
+     $ids[[int]$proc.ProcessId]=$true
+    }
+   }
   }
  }
- do{$changed=$false;foreach($proc in $rows){if($ids.ContainsKey([int]$proc.ParentProcessId) -and !$ids.ContainsKey([int]$proc.ProcessId)){$parent=$rows|Where-Object {$_.ProcessId -eq $proc.ParentProcessId}|Select-Object -First 1;if($parent -and $proc.CreationDate -ge $parent.CreationDate -and $proc.ExecutablePath){$ids[[int]$proc.ProcessId]=$true;$changed=$true}}}}while($changed)
- $record.children=@($rows|Where-Object {$ids.ContainsKey([int]$_.ProcessId) -and $_.ProcessId -ne $record.pid}|ForEach-Object {@{pid=$_.ProcessId;created=$_.CreationDate.ToUniversalTime().Ticks.ToString();exe=$_.ExecutablePath}})
+ do{
+  $changed=$false
+  foreach($proc in $rows){
+   if($ids.ContainsKey([int]$proc.ParentProcessId) -and !$ids.ContainsKey([int]$proc.ProcessId)){
+    $parent=$rows|Where-Object {$_.ProcessId -eq $proc.ParentProcessId}|Select-Object -First 1
+    if($parent -and $proc.CreationDate -ge $parent.CreationDate -and $proc.ExecutablePath){
+     $ids[[int]$proc.ProcessId]=$true;$changed=$true
+    }
+   }
+  }
+ }while($changed)
+ $record.children=@($rows|Where-Object {$ids.ContainsKey([int]$_.ProcessId) -and $_.ProcessId -ne $record.pid}|ForEach-Object {@{pid=$_.ProcessId;created=$_.CreationDate.ToUniversalTime().Ticks.ToString();exe=$_.ExecutablePath;processName=$_.Name}})
  $record|ConvertTo-Json -Depth 6|Set-Content (OwnerPath) -Encoding UTF8
  return $record
 }
@@ -41,7 +59,7 @@ function StopAgent {
  do{ $alive=@(foreach($k in $known){$proc=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$k.pid);if(ProcessMatches $k $proc){$k.pid}});if(!$alive.Count){break};Start-Sleep -Milliseconds 250 }while((Get-Date) -lt $deadline)
  if($alive.Count){throw "Agent stop not verified: $($alive -join ',')"}
  $others=@(Get-Process -Name OpenCode,opencode-cli,opencode -ErrorAction SilentlyContinue);if($others.Count){throw 'An unowned or detached OpenCode remains; close it manually.'}
- Remove-Item (OwnerPath) -ErrorAction SilentlyContinue;Log 'Owned OpenCode desktop/backend stopped and verified.'
+ Remove-Item (OwnerPath) -ErrorAction SilentlyContinue;Log 'Owned OpenCode agent process tree stopped and verified.'
 }
 function RouterGuard {
  $s=$services[0];if(!(Owned $s) -or !(EndpointOwned $s @(Tree $s))){throw 'Start the owned Paiesta llama Router first. External servers are not controlled.'}
@@ -55,12 +73,52 @@ function PresetSections {
 function SaveContext($name,[int]$size){
  if((Owned $services[0]) -or (PortBusy $services[0])){throw 'Stop llama Router before changing context settings.'}
  if($size -lt 1024 -or $size -gt 262144){throw 'Context must be between 1024 and 262144.'}
- $file=Join-Path $root 'models\models.ini';$lines=[IO.File]::ReadAllLines($file);$section='';$count=0
- for($idx=0;$idx -lt $lines.Length;$idx++){if($lines[$idx] -match '^\s*\[([^\]]+)\]'){$section=$Matches[1]}elseif($section -ceq $name -and $lines[$idx] -match '^\s*ctx-size\s*='){$lines[$idx]='ctx-size = '+$size;$count++}}
- if($count -ne 1){throw 'Expected exactly one context setting; no change made.'}
- $backup=$file+'.backup-'+(Get-Date -Format 'yyyyMMdd-HHmmss-fff')+'.bak';Copy-Item -LiteralPath $file -Destination $backup -ErrorAction Stop
- $tmp=$file+'.tmp';[IO.File]::WriteAllLines($tmp,$lines,[Text.UTF8Encoding]::new($false));[IO.File]::Replace($tmp,$file,$null);Log "Context saved: $name = $size. Restart Router; backup: $backup"
+ $iniFile=Join-Path $root 'models\models.ini'
+ $configFile=Join-Path $root 'opencode.json'
+ if(!(Test-Path -LiteralPath $iniFile)){throw 'models.ini not found.'}
+ if(!(Test-Path -LiteralPath $configFile)){throw 'Paiesta opencode.json not found.'}
+
+ # Validate both target settings before writing either file.
+ $lines=[IO.File]::ReadAllLines($iniFile)
+ $section='';$count=0
+ for($idx=0;$idx -lt $lines.Length;$idx++){
+  if($lines[$idx] -match '^\s*\[([^\]]+)\]'){$section=$Matches[1]}
+  elseif($section -ceq $name -and $lines[$idx] -match '^\s*ctx-size\s*='){$lines[$idx]='ctx-size = '+$size;$count++}
+ }
+ if($count -ne 1){throw 'Expected exactly one context setting in models.ini; no change made.'}
+
+ $cfg=Get-Content -LiteralPath $configFile -Raw -Encoding UTF8 | ConvertFrom-Json
+ if(!$cfg.providers -or !$cfg.providers.'paiesta-local' -or !$cfg.providers.'paiesta-local'.models){throw 'Paiesta local model provider is missing from opencode.json.'}
+ $modelProperty=$cfg.providers.'paiesta-local'.models.PSObject.Properties[$name]
+ if(!$modelProperty){throw "Model '$name' is missing from opencode.json; no change made."}
+ if(!$modelProperty.Value.limit){throw "Model '$name' has no limit configuration in opencode.json; no change made."}
+ $modelProperty.Value.limit.context=$size
+
+ $stamp=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
+ $iniBackup=$iniFile+'.backup-'+$stamp+'.bak'
+ $jsonBackup=$configFile+'.backup-'+$stamp+'.bak'
+ $iniTemp=$iniFile+'.tmp-'+$stamp
+ $jsonTemp=$configFile+'.tmp-'+$stamp
+ Copy-Item -LiteralPath $iniFile -Destination $iniBackup -ErrorAction Stop
+ Copy-Item -LiteralPath $configFile -Destination $jsonBackup -ErrorAction Stop
+ $utf8=[System.Text.UTF8Encoding]::new($false)
+ $iniReplaced=$false;$jsonReplaced=$false
+ try{
+  [IO.File]::WriteAllLines($iniTemp,$lines,$utf8)
+  $jsonText=ConvertTo-Json -InputObject $cfg -Depth 100
+  [IO.File]::WriteAllText($jsonTemp,($jsonText+[Environment]::NewLine),$utf8)
+  [IO.File]::Replace($iniTemp,$iniFile,$null);$iniReplaced=$true
+  [IO.File]::Replace($jsonTemp,$configFile,$null);$jsonReplaced=$true
+ }catch{
+  if($iniReplaced){Copy-Item -LiteralPath $iniBackup -Destination $iniFile -Force -ErrorAction SilentlyContinue}
+  if($jsonReplaced){Copy-Item -LiteralPath $jsonBackup -Destination $configFile -Force -ErrorAction SilentlyContinue}
+  throw "Context update failed; original configuration was restored where necessary. $($_.Exception.Message)"
+ }finally{
+  Remove-Item -LiteralPath $iniTemp,$jsonTemp -Force -ErrorAction SilentlyContinue
+ }
+ Log "Context saved in models.ini and opencode.json: $name = $size. Restart Router and Agent; backups: $iniBackup ; $jsonBackup"
 }
+
 function InitializeModelManager($dlg) {
  try{if(-not ('PayestaProgressNative' -as [type])){Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public static class PayestaProgressNative { [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l); }'}}catch{}
  $script:model_mg=New-Object Windows.Forms.DataGridView;$script:model_mg.Dock='Top';$script:model_mg.Height=260;$script:model_mg.ReadOnly=$true;$script:model_mg.AllowUserToAddRows=$false;$script:model_mg.MultiSelect=$false;$script:model_mg.SelectionMode='FullRowSelect';$script:model_mg.AutoSizeColumnsMode='Fill';foreach($col in 'Model','State','Preset context'){[void]$script:model_mg.Columns.Add($col,$col)}
@@ -87,6 +145,6 @@ function InitializeModelManager($dlg) {
  $script:model_ctx=New-Object Windows.Forms.NumericUpDown;$script:model_ctx.Minimum=1024;$script:model_ctx.Maximum=262144;$script:model_ctx.Increment=1024;$script:model_ctx.Value=8192;$script:model_ctx.Width=85;$script:model_buttons.Controls.Add($script:model_ctx)
  $script:model_mg.Add_SelectionChanged({if($script:model_mg.SelectedRows.Count){$v=0;if([int]::TryParse([string]$script:model_mg.SelectedRows[0].Cells[2].Value,[ref]$v) -and $v -ge $script:model_ctx.Minimum -and $v -le $script:model_ctx.Maximum){$script:model_ctx.Value=$v}}})
  & $add 'Save selected context' {try{if(!$script:model_mg.SelectedRows.Count){throw 'Select model'};SaveContext ([string]$script:model_mg.SelectedRows[0].Cells[0].Value) ([int]$script:model_ctx.Value);& $script:model_refresh}catch{$script:model_note.Text=$_.Exception.Message}}
- $script:model_mt=New-Object Windows.Forms.Timer;$script:model_mt.Interval=8000;$script:model_mt.Add_Tick({if($form.Visible -and $tabs.SelectedTab -eq $modelsTab -and !$script:model_ctx.ContainsFocus -and !$script:model_limit.ContainsFocus){try{& $script:model_refresh}catch{$script:model_note.Text=$_.Exception.Message}}});$script:model_mt.Start()
+ $script:model_mt=New-Object Windows.Forms.Timer;$script:model_mt.Interval=30000;$script:model_mt.Add_Tick({if($form.Visible -and $tabs.SelectedTab -eq $modelsTab -and !$script:model_ctx.ContainsFocus -and !$script:model_limit.ContainsFocus){try{& $script:model_refresh}catch{$script:model_note.Text=$_.Exception.Message}}});$script:model_mt.Start()
 }
 function ShowModelManager {$tabs.SelectedTab=$modelsTab;try{& $script:model_refresh}catch{$script:model_note.Text=$_.Exception.Message}}
