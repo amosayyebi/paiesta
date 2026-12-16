@@ -4,7 +4,7 @@
 
 Paiesta is being developed to bring practical AI agents into engineering organizations and EPC environments: working with technical documents, supporting project workflows, connecting to approved tools and systems, and gradually extending into broader enterprise operations.
 
-> **Project commitment:** Paiesta and its domain-specific spins are intended to remain free and open source permanently. Revenue may come from installation, commissioning, support, integration, and customer-specific customization—not from charging for the framework itself.
+> **Project commitment:** Paiesta and its domain-specific spins remain free to use, and their source stays publicly available. No commercial edition of Paiesta is planned.
 
 🌐 **Website:** [paiesta.com](https://paiesta.com)  
 🏢 **ESTA:** [etsaco.ir](https://etsaco.ir)  
@@ -18,7 +18,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v0.1.0-beta.2 pre-release](https://github.com/amosayyebi/paiesta/releases/tag/v0.1.0-beta.2) |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v0.1.0](https://github.com/amosayyebi/paiesta/releases/tag/v0.1.0) |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
@@ -60,16 +60,9 @@ The model is replaceable: Paiesta's product behavior should not depend on one sp
 
 ## Open source and sustainability
 
-The long-term commitment is that the framework and its spins remain free to use and open source. Commercial services may include:
+The long-term commitment is that the framework and its spins remain free to use, with their source publicly available. Individuals and organizations may use, modify and extend Paiesta for their own internal operations without paying the project owner. Selling a modified edition as a product or offering it to customers as a paid service is not permitted. Attribution to Paiesta (https://paiesta.com) must be retained wherever redistribution is allowed. No commercial edition of the software is planned.
 
-- Installation and commissioning
-- Configuration and integration
-- Technical support and maintenance
-- Customer-specific development and customization
-
-The software itself is not intended to become a paid edition or subscription product.
-
-**Licensing and release note:** Paiesta Core v0.1.0-beta.1 is a source-available beta. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Clean Windows installation with Docker and Persian OCR on real scans are pending validation.
+**Licensing and release note:** Paiesta Core v0.1.0 is source-available. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation and Persian OCR on real scans still need validation on a target system.
 
 ## Development and contribution
 
