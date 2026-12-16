@@ -25,6 +25,15 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 The names above describe the intended product family. A branch or spin should be treated as available only when its own source, documentation, release notes, and licensing are published.
 
+## Latest release
+
+**Paiesta Core v0.1.0** is the current release.
+
+- Release page: [github.com/amosayyebi/paiesta/releases/tag/v0.1.0](https://github.com/amosayyebi/paiesta/releases/tag/v0.1.0)
+- Source archive (ZIP): [paiesta-0.1.0.zip](https://github.com/amosayyebi/paiesta/archive/refs/tags/v0.1.0.zip)
+- Source branch: [`Paiesta-core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core)
+- Installation and requirements: see the [`Paiesta-core` README](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/README.md)
+
 ## What Paiesta is being built to do
 
 - Run AI-agent workflows with a local-first approach and replaceable language models.
