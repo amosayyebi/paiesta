@@ -24,4 +24,4 @@ The `CNAME` file maps the site to `paiesta.com`.
 ## Project positioning
 Paiesta (Persian AI of ESTA) is an AI agent framework focused on local deployment, engineering and EPC workflows, industrial applications, and Persian-native language capability. Its planned spins include Paiesta Green. The project commitment is to remain free and open source; revenue is expected from installation, support, integration and customer-specific customization.
 
-The Core source reviewed for the website identifies RC2.7.1 as a private candidate with open public-release gates. The website therefore describes the long-term project commitment without claiming that the current Core candidate is already cleared for public release.
+The latest Paiesta Core release is v0.1.0: https://github.com/amosayyebi/paiesta/releases/tag/v0.1.0 (source ZIP: https://github.com/amosayyebi/paiesta/archive/refs/tags/v0.1.0.zip). The homepage links to this release and includes a short installation guide. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own licenses.
