@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.1.0 — Control Center hang fix and process-supervisor foundation, 2026-12-14
+- Fix Control Center freezing when opening the OpenCode agent: the click handler no longer runs a full-system process enumeration before launching; it reads the lightweight on-disk agent-ownership record instead, with liveness still verified via the existing per-PID check.
+- Reduce the periodic 15-second status refresh from up to 5 full-system process-table scans per tick to 1, shared across every tracked service and the agent tree.
+- Add `payload/core/supervisor/engine.py`: a new Python/`psutil`-based HTTP service intended to become the single owner of all managed-process lifecycle logic (services, agent, models, resources), replacing direct WMI/process-table access from the GUI. This is foundation work for multi-OS "spins" built on Core - it ships in this release but is **not yet called by the Control Center**, which still manages processes directly as before (aside from the two fixes above).
+- Add `psutil` to the `.venv-mcp1` dependency set (`requirements-mcp1.txt`) for the module above.
+- Ship the authored `models/models.ini` preset and `llama-start.bat` tuning as the installer default: the installer now preserves the `ctx-size`, `ngl`, `threads` and `[*]` KV-cache type written in the shipped preset instead of recomputing them from detected hardware, and the launcher always passes the preset thread counts and `--flash-attn auto`. Hardware sizing is only filled into preset sections that do not set their own values.
+- Known limitation: the Control Center's remaining synchronous work (per-service health checks, `nvidia-smi` calls on the Resources tab) is not yet moved off the UI thread; this release removes redundant/unnecessary process scanning, it does not yet make every refresh asynchronous.
+- Note: the hang fix and the new supervisor module have been exercised against synthetic/mocked services in a non-Windows development sandbox, but not yet against real llama.cpp/SearXNG/OpenCode processes on a Windows installation. Validate on a supported Windows system before relying on this build.
+
 ## v0.1.0-beta.2 — Control Center stability and release preparation, 2026-12-10
 - Reduce service-status polling frequency from 5 seconds to 15 seconds and skip periodic service polling while the Control Center window is hidden.
 - Prevent overlapping status refresh operations.

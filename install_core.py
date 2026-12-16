@@ -53,9 +53,10 @@ def apply_preset(preset, name, model_path, options):
     """Make one model section the single auto-loaded router entry."""
     if not preset.has_section(name): preset.add_section(name)
     preset.set(name, 'model', str(model_path))
-    preset.set(name, 'ctx-size', str(options['ctx_size']))
-    preset.set(name, 'ngl', str(options['ngl']))
-    preset.set(name, 'threads', str(options['threads']))
+    # Never recompute a value the shipped preset already authored.
+    if not preset.has_option(name, 'ctx-size'): preset.set(name, 'ctx-size', str(options['ctx_size']))
+    if not preset.has_option(name, 'ngl'): preset.set(name, 'ngl', str(options['ngl']))
+    if not preset.has_option(name, 'threads'): preset.set(name, 'threads', str(options['threads']))
     for section in preset.sections():
         if section != '*' and preset.has_option(section, 'load-on-startup'):
             preset.remove_option(section, 'load-on-startup')
@@ -63,14 +64,12 @@ def apply_preset(preset, name, model_path, options):
 
 
 def apply_hardware(preset, options):
-    """Clamp every preset section to what this machine can allocate."""
+    """Fill hardware sizing only into preset sections that do not state their own."""
     for section in preset.sections():
         if section == '*': continue
-        preset.set(section, 'ngl', str(options['ngl']))
-        preset.set(section, 'threads', str(options['threads']))
-        try: current = preset.getint(section, 'ctx-size')
-        except (ValueError, configparser.Error): current = options['ctx_size']
-        preset.set(section, 'ctx-size', str(min(current, options['ctx_size'])))
+        if not preset.has_option(section, 'ngl'): preset.set(section, 'ngl', str(options['ngl']))
+        if not preset.has_option(section, 'threads'): preset.set(section, 'threads', str(options['threads']))
+        if not preset.has_option(section, 'ctx-size'): preset.set(section, 'ctx-size', str(options['ctx_size']))
 
 
 def model_files(source):
@@ -178,9 +177,8 @@ def choose_backend(hw, choice, interactive):
 def write_launcher(root, options, backend_kind):
     args = ['--models-preset', '".\\models\\models.ini"', '--models-max', '1', '--jinja',
             '--host', '127.0.0.1', '--port', '9931',
-            '--threads', str(options['threads']), '--threads-batch', str(options['threads_batch'])]
-    if backend_kind in ('cuda', 'vulkan'):
-        args += ['--flash-attn', options['flash_attn']]
+            '--threads', str(options['threads']), '--threads-batch', str(options['threads_batch']),
+            '--flash-attn', options['flash_attn']]
     lines = [
         '@echo off',
         'cd /d "%~dp0"',

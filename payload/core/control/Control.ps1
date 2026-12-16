@@ -69,8 +69,8 @@ function PortBusy($s){$c=New-Object Net.Sockets.TcpClient;try{$r=$c.BeginConnect
 function Healthy($s){try{$r=Invoke-WebRequest -UseBasicParsing -Uri ('http://127.0.0.1:'+$s.Port+$s.Health) -TimeoutSec 1 -ErrorAction Stop;return ($r.StatusCode -eq 200)}catch{return $false}}
 function Owned($s){return ($null -ne $s.Process -and !$s.Process.HasExited)}
 # Capture process ancestry and creation time; do not identify a process by PID alone.
-function Tree($s){
- $rows=@(Get-CimInstance Win32_Process -ErrorAction Stop)
+function Tree($s,$rows=$null){
+ if($null -eq $rows){$rows=@(Get-CimInstance Win32_Process -ErrorAction Stop)}
  $ids=@{};if(Owned $s){$ids[[int]$s.Process.Id]=$true}
  do{$changed=$false;foreach($p in $rows){if($ids.ContainsKey([int]$p.ParentProcessId) -and !$ids.ContainsKey([int]$p.ProcessId)){$ids[[int]$p.ProcessId]=$true;$changed=$true}}}while($changed)
  return @($rows|Where-Object {$ids.ContainsKey([int]$_.ProcessId)})
@@ -108,11 +108,14 @@ function StopService($s){
 $tray=New-Object Windows.Forms.NotifyIcon;$tray.Icon=$trayIcons['starting'];$tray.Visible=$true;$tray.Text='Payesta Core'
 $menu=New-Object Windows.Forms.ContextMenuStrip;$tray.ContextMenuStrip=$menu
 function RefreshStatus {
+ # Single full-system process enumeration shared by every Tree()/UpdateAgentTree() call
+ # below, instead of each one re-scanning the whole process table on its own.
+ $allProcRows=@(Get-CimInstance Win32_Process -ErrorAction Stop)
  $states=@();for($i=0;$i -lt $services.Count;$i++){
   $s=$services[$i];$own=Owned $s;$busy=PortBusy $s;$ok=$false;$state='Stopped';$pidText='-';$uptime='-'
   if($s.Disabled){$state='Disabled'}elseif($own){
    $pidText=[string]$s.Process.Id;$elapsed=(Get-Date)-$s.Started;$uptime='{0:dd\.hh\:mm\:ss}' -f $elapsed
-   $s.LastTree=@(Tree $s)
+   $s.LastTree=@(Tree $s $allProcRows)
    if($busy -and (EndpointOwned $s $s.LastTree)){$ok=Healthy $s}
    if($ok){
     $state='Healthy'
@@ -134,7 +137,7 @@ function RefreshStatus {
  $grid.Rows[5].Cells[1].Value=if(Test-Path (Join-Path $root '.venv-mcp1\Scripts\python.exe')){'Installed; on demand'}else{'Missing'}
  $grid.Rows[6].Cells[1].Value=if(Test-Path (Join-Path $root '.venv\Scripts\python.exe')){'Installed; on demand'}else{'Missing'}
  $grid.Rows[7].Cells[1].Value=if(Test-Path (Join-Path $root 'mcp\mizito-connector\.venv\Scripts\python.exe')){'Installed; not probed'}else{'Not installed'}
- $ar=UpdateAgentTree;$agentState='Stopped / not owned';$agentPid='-';$agentEndpoint='On demand'
+ $ar=UpdateAgentTree $allProcRows;$agentState='Stopped / not owned';$agentPid='-';$agentEndpoint='On demand'
 if($ar){
  $expectedName=if($ar.mode -eq 'Web'){'opencode.exe'}else{'OpenCode.exe'}
  $known=@($ar)+@($ar.children|Where-Object {$_})
@@ -167,7 +170,13 @@ $script:agentLaunchStarted=$null
 function OpenAgent {
  try{
   if($script:agentLaunchProcess -and !$script:agentLaunchProcess.HasExited){Log 'OpenCode launch is already in progress.';return}
-  $existing=UpdateAgentTree
+  # AgentRecord is a cheap file read (logs\agent-owner.json); it avoids the full-system
+  # Win32_Process enumeration that UpdateAgentTree performs. Liveness is still verified
+  # below via a per-PID filtered CIM query, so this does not weaken the ownership check -
+  # it only removes the expensive, unnecessary full-table scan from the button-click path.
+  # The descendant tree itself is kept fresh by the periodic RefreshStatus cycle and by
+  # StopAgent (which calls UpdateAgentTree before it kills anything).
+  $existing=AgentRecord
   if($existing -and $existing.mode -eq 'Desktop'){
    $rootProc=Get-CimInstance Win32_Process -Filter ('ProcessId='+[int]$existing.pid) -ErrorAction SilentlyContinue
    if(ProcessMatches $existing $rootProc){Log 'OpenCode Desktop is already running under Paiesta control.';return}

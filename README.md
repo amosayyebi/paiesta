@@ -1,6 +1,6 @@
 # Paiesta Core
 
-**v0.1.0-beta.2 — Beta release. Includes Control Center load-reduction and stability safeguards.**
+**v0.1.0 — Fixes a Control Center hang; adds an inactive process-supervisor foundation. Not yet validated on Windows - see RELEASE-NOTES.md.**
 
 Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desktop is the interaction layer, llama.cpp hosts compatible local GGUF models, and 57 core MCP tools provide document, file, QAD memory, search and scheduling operations. The Control Center manages services, models, resources and tasks. Optional Mizito integration is disabled by default; read-only project retrieval was previously tested.
 
@@ -10,7 +10,7 @@ Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desk
 
 **Scanned PDF requirements:** By default the installer provisions the Tesseract OCR engine as a system dependency (not with pip), then verifies Persian (`fas`) and English (`eng`) language data. Use `-SkipOCR` to omit OCR setup. If winget is unavailable and Tesseract is not already installed, install the UB Mannheim engine manually first. The detected executable path is recorded in `ocr.json`; the pinned `tessdata_fast` language files are stored under `data/tessdata`, and `PAYESTA_TESSERACT` can override the executable.
 
-Prerequisites: Windows x64, official Python 3.14.10 x64, OpenCode Desktop, trusted existing GGUF models, internet access for dependencies/runtime. Microsoft Word desktop is needed for the verified Persian Word/PDF workflow; install B Mitra separately if desired. Neither fonts, Office, model weights, user databases, credentials nor runtime binaries are included. CUDA 12.4 / llama.cpp build 12708 was tested with GTX 1080 Ti. See `RC26-RUNTIME.md` for the tested runtime and installation procedure; its older phase labels are historical. The integrated RC2.7.1 payload includes the two subsequent file-policy patches and does not require applying them separately.
+Prerequisites: Windows x64, official Python 3.14.10 x64, OpenCode Desktop, trusted existing GGUF models, internet access for dependencies/runtime. Microsoft Word desktop is needed for the verified Persian Word/PDF workflow; install B Mitra separately if desired. Neither fonts, Office, model weights, user databases, credentials nor runtime binaries are included. CUDA 12.4 / llama.cpp build 12708 was tested with GTX 1080 Ti.
 
 Use a new empty target, stop other Paiesta installations first (shared local ports), and run from the source directory in Windows PowerShell:
 

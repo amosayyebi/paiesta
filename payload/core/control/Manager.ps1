@@ -13,9 +13,10 @@ function InvokeHiddenKill([int]$processId){[void](RunHidden (Join-Path $env:Syst
 function OwnerPath {Join-Path $root 'logs\agent-owner.json'}
 function AgentRecord {if(Test-Path (OwnerPath)){Get-Content (OwnerPath) -Raw|ConvertFrom-Json}}
 function ProcessMatches($record,$process){return ($null -ne $process -and [int]$record.pid -eq [int]$process.ProcessId -and [string]$record.created -eq $process.CreationDate.ToUniversalTime().Ticks.ToString() -and [string]$record.exe -eq [string]$process.ExecutablePath)}
-function UpdateAgentTree {
+function UpdateAgentTree($rows=$null) {
  $record=AgentRecord;if(!$record){return}
- $rows=@(Get-CimInstance Win32_Process -ErrorAction Stop);$ids=@{}
+ if($null -eq $rows){$rows=@(Get-CimInstance Win32_Process -ErrorAction Stop)}
+ $ids=@{}
  $known=@($record)+@($record.children|Where-Object {$_})
  foreach($k in $known){
   $match=$rows|Where-Object {$_.ProcessId -eq $k.pid}|Select-Object -First 1
