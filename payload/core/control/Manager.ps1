@@ -95,29 +95,14 @@ function SaveContext($name,[int]$size){
  if(!$modelProperty.Value.limit){throw "Model '$name' has no limit configuration in opencode.json; no change made."}
  $modelProperty.Value.limit.context=$size
 
- $stamp=Get-Date -Format 'yyyyMMdd-HHmmss-fff'
- $iniBackup=$iniFile+'.backup-'+$stamp+'.bak'
- $jsonBackup=$configFile+'.backup-'+$stamp+'.bak'
- $iniTemp=$iniFile+'.tmp-'+$stamp
- $jsonTemp=$configFile+'.tmp-'+$stamp
- Copy-Item -LiteralPath $iniFile -Destination $iniBackup -ErrorAction Stop
- Copy-Item -LiteralPath $configFile -Destination $jsonBackup -ErrorAction Stop
  $utf8=[System.Text.UTF8Encoding]::new($false)
- $iniReplaced=$false;$jsonReplaced=$false
- try{
-  [IO.File]::WriteAllLines($iniTemp,$lines,$utf8)
-  $jsonText=ConvertTo-Json -InputObject $cfg -Depth 100
-  [IO.File]::WriteAllText($jsonTemp,($jsonText+[Environment]::NewLine),$utf8)
-  [IO.File]::Replace($iniTemp,$iniFile,$null);$iniReplaced=$true
-  [IO.File]::Replace($jsonTemp,$configFile,$null);$jsonReplaced=$true
- }catch{
-  if($iniReplaced){Copy-Item -LiteralPath $iniBackup -Destination $iniFile -Force -ErrorAction SilentlyContinue}
-  if($jsonReplaced){Copy-Item -LiteralPath $jsonBackup -Destination $configFile -Force -ErrorAction SilentlyContinue}
-  throw "Context update failed; original configuration was restored where necessary. $($_.Exception.Message)"
- }finally{
-  Remove-Item -LiteralPath $iniTemp,$jsonTemp -Force -ErrorAction SilentlyContinue
- }
- Log "Context saved in models.ini and opencode.json: $name = $size. Restart Router and Agent; backups: $iniBackup ; $jsonBackup"
+ $jsonText=ConvertTo-Json -InputObject $cfg -Depth 100
+ $writes=@(
+  @{Path=$iniFile;Content=(($lines -join [Environment]::NewLine)+[Environment]::NewLine);Encoding=$utf8},
+  @{Path=$configFile;Content=($jsonText+[Environment]::NewLine);Encoding=$utf8}
+ )
+ $entries=Invoke-PaiestaConfigTransaction -Writes $writes
+ Log "Context saved in models.ini and opencode.json: $name = $size. Restart Router and Agent; backups: $($entries[0].backup) ; $($entries[1].backup)"
 }
 
 function InitializeModelManager($dlg) {
@@ -142,7 +127,7 @@ function InitializeModelManager($dlg) {
  & $add 'Unload All' {try{if([Windows.Forms.MessageBox]::Show('Stop owned Agent and unload all active models?','Confirm','YesNo') -ne 'Yes'){return};StopAgent;foreach($m in @(ReadModels)){if((ModelStatus $m) -in @('loaded','loading','sleeping')){ModelAction 'unload' $m.id}};& $script:model_refresh}catch{$script:model_note.Text=$_.Exception.Message;Log $_.Exception.Message}}
  & $add 'Emergency Stop' {try{if([Windows.Forms.MessageBox]::Show('Stop owned Agent and llama Router? All active generation will end.','Confirm','YesNo') -ne 'Yes'){return};try{StopAgent}catch{Log $_.Exception.Message};StopService $services[0];& $script:model_refresh}catch{$script:model_note.Text=$_.Exception.Message;Log $_.Exception.Message}}
  $script:model_limit=New-Object Windows.Forms.NumericUpDown;$script:model_limit.Minimum=1;$script:model_limit.Maximum=3;$script:model_limit.Value=GetModelLimit;$script:model_limit.Width=45;$script:model_buttons.Controls.Add($script:model_limit)
- & $add 'Save max models' {try{if((Owned $services[0]) -or (PortBusy $services[0])){throw 'Stop llama Router before changing max models.'};Set-Content (Join-Path $root 'control\model-limit.txt') ([string]$script:model_limit.Value) -Encoding ASCII;Log "Max models saved: $($script:model_limit.Value)";$script:model_note.Text='Saved; start Router to apply.'}catch{$script:model_note.Text=$_.Exception.Message}}
+ & $add 'Save max models' {try{Set-PaiestaModelLimit ([int]$script:model_limit.Value);$script:model_note.Text='Saved; start Router to apply.'}catch{$script:model_note.Text=$_.Exception.Message}}
  $script:model_ctx=New-Object Windows.Forms.NumericUpDown;$script:model_ctx.Minimum=1024;$script:model_ctx.Maximum=262144;$script:model_ctx.Increment=1024;$script:model_ctx.Value=8192;$script:model_ctx.Width=85;$script:model_buttons.Controls.Add($script:model_ctx)
  $script:model_mg.Add_SelectionChanged({if($script:model_mg.SelectedRows.Count){$v=0;if([int]::TryParse([string]$script:model_mg.SelectedRows[0].Cells[2].Value,[ref]$v) -and $v -ge $script:model_ctx.Minimum -and $v -le $script:model_ctx.Maximum){$script:model_ctx.Value=$v}}})
  & $add 'Save selected context' {try{if(!$script:model_mg.SelectedRows.Count){throw 'Select model'};SaveContext ([string]$script:model_mg.SelectedRows[0].Cells[0].Value) ([int]$script:model_ctx.Value);& $script:model_refresh}catch{$script:model_note.Text=$_.Exception.Message}}

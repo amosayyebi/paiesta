@@ -5,10 +5,10 @@ function InitializeResources($page){
  foreach($i in 1..2){[void]$layout.RowStyles.Add([Windows.Forms.RowStyle]::new('Percent',45))};[void]$layout.RowStyles.Add([Windows.Forms.RowStyle]::new('Percent',10))
  $script:resourceCards=@{}
  $i=0;foreach($name in 'CPU','RAM','GPU','VRAM'){
-  $g=New-Object Windows.Forms.GroupBox;$g.Text=$name;$g.Dock='Fill';$g.Padding=New-Object Windows.Forms.Padding(14);$g.Font=New-Object Drawing.Font('Segoe UI',12)
-  $value=New-Object Windows.Forms.Label;$value.Dock='Top';$value.Height=45;$value.Font=New-Object Drawing.Font('Segoe UI',20,[Drawing.FontStyle]::Bold);$value.Text='--'
+  $g=New-Object Windows.Forms.GroupBox;$g.Text=$name;$g.Dock='Fill';$g.Padding=New-Object Windows.Forms.Padding(14);$g.Font=New-PaiestaFont 'Segoe UI' 12
+  $value=New-Object Windows.Forms.Label;$value.Dock='Top';$value.Height=45;$value.Font=New-PaiestaFont 'Segoe UI' 20 ([Drawing.FontStyle]::Bold);$value.Text='--'
   $progress=New-Object Windows.Forms.ProgressBar;$progress.Dock='Top';$progress.Height=20;$progress.Maximum=100
-  $detail=New-Object Windows.Forms.Label;$detail.Dock='Fill';$detail.Text='Waiting for sample';$detail.Padding=New-Object Windows.Forms.Padding(0,12,0,0);$detail.Font=New-Object Drawing.Font('Segoe UI',10)
+  $detail=New-Object Windows.Forms.Label;$detail.Dock='Fill';$detail.Text='Waiting for sample';$detail.Padding=New-Object Windows.Forms.Padding(0,12,0,0);$detail.Font=New-PaiestaFont 'Segoe UI' 10
   $g.Controls.Add($detail);$g.Controls.Add($progress);$g.Controls.Add($value);$layout.Controls.Add($g,($i%2),[int][math]::Floor($i/2));$script:resourceCards[$name]=@{Value=$value;Bar=$progress;Detail=$detail};$i++
  }
  $script:resourceStamp=New-Object Windows.Forms.Label;$script:resourceStamp.Dock='Fill';$script:resourceStamp.Text='System totals, not Payesta-only usage. NVIDIA GPU telemetry.';$layout.Controls.Add($script:resourceStamp,0,2);$layout.SetColumnSpan($script:resourceStamp,2);$page.Controls.Add($layout)
@@ -17,6 +17,7 @@ function SetResource($name,$percent,$detail){
  $c=$script:resourceCards[$name];$c.Detail.Text=$detail
  if($null -eq $percent){$c.Value.Text='Unavailable';$c.Bar.Value=0;return}
  $v=[math]::Min(100,[math]::Max(0,[double]$percent));$c.Value.Text=('{0:0.0}%' -f $v);$c.Bar.Value=[int]$v
+ try{Set-PaiestaProgressColor $c.Bar $v}catch{}
 }
 function RefreshResources {
  if($script:resourcesRefreshBusy){return};$script:resourcesRefreshBusy=$true

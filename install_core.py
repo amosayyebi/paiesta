@@ -13,11 +13,15 @@ os.environ.setdefault('UV_HTTP_CONNECT_TIMEOUT', '30')
 os.environ.setdefault('UV_HTTP_RETRIES', '5')
 
 import hardware
+PACKAGE = Path(__file__).resolve().parent
+PAYLOAD = PACKAGE / 'payload'
+# runtime_download.py has one source of truth: payload/core/runtime_download.py.
+# The installed copy is that same file, so the installer and the installed app
+# can never drift apart.
+sys.path.append(str(PAYLOAD / 'core'))
 from runtime_download import runtime, TAG, download_model
 import search_install
 import ocr_install
-PACKAGE = Path(__file__).resolve().parent
-PAYLOAD = PACKAGE / 'payload'
 HOME = Path.home().resolve()
 TEXT = {'.py','.ps1','.bat','.cmd','.md','.txt','.json','.ini','.yml','.yaml'}
 
@@ -36,7 +40,7 @@ def expected_build(downloaded, tag, source):
 
 def version():
     try: return (PAYLOAD/'core'/'VERSION').read_text(encoding='utf-8-sig').strip() or '0.1.0'
-    except OSError: return '0.1.0'
+    except OSError: return '1.0.0'
 
 
 def link_or_copy(src, dest):
@@ -45,8 +49,24 @@ def link_or_copy(src, dest):
     if dest.is_file() and dest.stat().st_size == src.stat().st_size: return dest
     if dest.exists(): dest.unlink()
     try: os.link(src, dest)
-    except OSError: shutil.copy2(src, dest)
+    except OSError:
+        partial = dest.with_name(dest.name + '.partial')
+        shutil.copy2(src, partial)
+        partial.replace(dest)
     return dest
+
+
+def copy_model_file(source, target):
+    """Copy one GGUF atomically so an interruption never leaves a half file registered."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_file() and target.stat().st_size == source.stat().st_size:
+        return target
+    partial = target.with_name(target.name + '.partial')
+    if partial.exists(): partial.unlink()
+    with source.open('rb') as original, partial.open('xb') as copy:
+        shutil.copyfileobj(original, copy, length=1024**2)
+    partial.replace(target)
+    return target
 
 
 def apply_preset(preset, name, model_path, options):
@@ -100,9 +120,7 @@ def import_models(source, files, models, preset, config, options):
     imported = []
     for candidate in files:
         target = models / candidate.relative_to(source)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with candidate.open('rb') as original, target.open('xb') as copy:
-            shutil.copyfileobj(original, copy, length=1024**2)
+        copy_model_file(candidate, target)
         if not is_model_file(candidate):
             continue
         name = next((section for section in preset.sections()
@@ -146,18 +164,78 @@ def choose_model_source(profile, source, interactive):
     if not interactive:
         return 'skip', None
     while True:
-        choice = input('Trusted local GGUF folder (Enter to skip, :download to download): ').strip().strip('"')
-        if not choice:
+        print('How do you want to set up a local model?', flush=True)
+        print('  1) Use my model folder', flush=True)
+        print('  2) Recommend a model for this computer', flush=True)
+        print('  3) Set up later', flush=True)
+        choice = input('Choose 1, 2, or 3 [3]: ').strip().strip('"')
+        if not choice or choice == '3':
             return 'skip', None
-        if choice.lower() == ':download':
+        if choice == '2' or choice.lower() == ':download':
             return 'auto', None
-        source = Path(choice).expanduser().resolve()
+        if choice == '1':
+            while True:
+                folder = input('Path to your GGUF model folder (Enter to go back): ').strip().strip('"')
+                if not folder:
+                    break
+                candidate = Path(folder).expanduser().resolve()
+                try:
+                    model_files(candidate)
+                except ValueError as error:
+                    print(error, flush=True)
+                else:
+                    return 'existing', candidate
+            continue
+        # Backward-compatible: accept a folder path typed at the menu.
+        candidate = Path(choice).expanduser().resolve()
         try:
-            model_files(source)
+            model_files(candidate)
         except ValueError as error:
             print(error, flush=True)
         else:
-            return 'existing', source
+            return 'existing', candidate
+
+
+def provision_optional(label, provision, root):
+    """Run an optional provisioner; a failure never aborts the Core install."""
+    try:
+        provision(root)
+        return True, None
+    except Exception as error:
+        message = str(error)
+        print(f'{label} setup skipped (optional): {message}', flush=True)
+        print(f'{label} repair: rerun the installer for this root, or install the dependency manually and retry.', flush=True)
+        return False, message
+
+
+def print_install_plan(root, model_profile, requested, local_files, hw, backend_kind, skip_ocr, skip_search):
+    print('Installation plan:', flush=True)
+    print(f'  Destination: {root}', flush=True)
+    if local_files:
+        total = sum(f.stat().st_size for f in local_files)
+        print(f'  Model: use your folder {requested} ({len(local_files)} GGUF file(s), {total/1024**3:.2f} GiB; no download)', flush=True)
+    elif model_profile in ('auto', 'ultralight', 'light', 'balanced', 'large'):
+        if model_profile == 'auto':
+            tier, spec, reason = hardware.select_model(hw, backend_kind)
+        else:
+            tier, spec, reason = model_profile, hardware.MODELS[model_profile], 'requested profile'
+        print(f'  Model: recommend {spec["id"]} ({spec["file"]}, {spec["size"]/1024**3:.2f} GiB download; {reason})', flush=True)
+    else:
+        print('  Model: set up later (no download; add a model from Models before chatting)', flush=True)
+    if skip_ocr:
+        print('  OCR: skipped', flush=True)
+    elif ocr_install.locate_tesseract():
+        print('  OCR: Tesseract found; Persian and English data will be verified', flush=True)
+    else:
+        print('  OCR: Tesseract not found; installer will try winget (optional; Core installs without it)', flush=True)
+    if skip_search:
+        print('  Search: skipped', flush=True)
+    elif search_install.ready():
+        print('  Search: existing SearXNG detected on http://127.0.0.1:8888; it will be reused', flush=True)
+    elif search_install._port_busy():
+        print('  Search: port 8888 is occupied by another service; native SearXNG will be skipped', flush=True)
+    else:
+        print('  Search: native SearXNG will be installed (optional)', flush=True)
 
 
 def choose_backend(hw, choice, interactive):
@@ -231,15 +309,20 @@ def copy_tree(src, dest, root, models):
         target = dest / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         if target.exists(): raise FileExistsError(f'Refusing to overwrite {target}')
+        partial = target.with_name(target.name + '.paiesta-tmp')
+        if partial.exists(): partial.unlink()
         if file.suffix.lower() in TEXT:
             try: text = file.read_text(encoding='utf-8-sig')
-            except UnicodeError: shutil.copy2(file,target); continue
+            except UnicodeError:
+                shutil.copy2(file, partial); partial.replace(target); continue
             updated = rebase_text(text,root,models)
             if updated != text:
                 # Windows PowerShell 5.1 needs a BOM when source contains non-ASCII.
-                target.write_text(updated,encoding='utf-8-sig' if target.suffix.lower()=='.ps1' else 'utf-8')
+                partial.write_text(updated,encoding='utf-8-sig' if target.suffix.lower()=='.ps1' else 'utf-8')
+                partial.replace(target)
                 continue
-        shutil.copy2(file,target)
+        shutil.copy2(file, partial)
+        partial.replace(target)
 
 
 def venv(root, requirements):
@@ -345,7 +428,10 @@ def main():
     if not re.fullmatch(r'b\d+',a.llama_tag): raise ValueError('--llama-tag must look like b12708')
     root=a.root.expanduser().resolve()
     if not inside(root,HOME) or root==HOME: raise ValueError('Install root must be a subfolder of the current user profile')
-    if root.exists() and any(root.iterdir()): raise FileExistsError('Use a new empty install folder. Existing installation will not be overwritten: '+str(root))
+    if root.exists() and any(root.iterdir()):
+        if (root/'INSTALL-INCOMPLETE').is_file():
+            raise FileExistsError('An incomplete installation exists at '+str(root)+'. It was not modified. Retry into a new empty folder, or remove that folder yourself and run the installer again.')
+        raise FileExistsError('Use a new empty install folder. Existing installation will not be overwritten: '+str(root))
     if inside(root,PACKAGE) or inside(PACKAGE,root): raise ValueError('Install into a directory separate from the extracted package')
     interactive=sys.stdin.isatty() and not a.non_interactive
     if a.skip_search and a.install_search:
@@ -370,6 +456,7 @@ def main():
         runtime_kind='none';backend_kind='cpu'
     else:
         backend_kind=choose_backend(hw,a.runtime_kind,interactive);runtime_kind=backend_kind
+    print_install_plan(root,a.model_profile,requested,local_files,hw,backend_kind,a.skip_ocr,a.skip_search)
     source=a.runtime_source.expanduser().resolve() if a.runtime_source else None
     downloaded=False
     if runtime_kind!='none':
@@ -395,8 +482,9 @@ def main():
     copy_tree(PAYLOAD/'core',root,root,models)
     copy_tree(PAYLOAD/'opencode',root/'.opencode',root,models)
     for folder in ('outputs','data','logs','temp'):(root/folder).mkdir(exist_ok=True)
+    ocr_installed=False;ocr_error=None
     if not a.skip_ocr:
-        ocr_install.provision(root)
+        ocr_installed,ocr_error=provision_optional('OCR',ocr_install.provision,root)
     # Never copy user data or other programs from the old installation; only runtime files.
     if runtime_kind!='none':
         for f in source.iterdir():
@@ -410,7 +498,7 @@ def main():
         if proc.returncode or not build_matches(version_output,expected):
             raise RuntimeError('Runtime build verification failed; expected '+expected+'; see logs/runtime-version.txt')
         if backend_kind=='vulkan':
-            devices=subprocess.run([str(root/'llama-server.exe'),'--list-devices'],cwd=root,capture_output=True,text=True,errors='replace',timeout=30)
+            devices=subprocess.run([str(root/'llama-server.exe'),'--list-devices'],cwd=root,capture_output=True,text=True,errors='replace',timeout=120)
             device_output=devices.stdout+'\n'+devices.stderr
             (root/'logs'/'runtime-devices.txt').write_text(device_output,encoding='utf-8')
             if devices.returncode or not re.search(r'(?m)^\s*Vulkan\d+:',device_output):
@@ -462,8 +550,9 @@ def main():
         run(uv,'--directory',con,'lock','--python',sys.executable)
         run(uv,'--directory',con,'sync','--locked','--python',sys.executable)
         run(uv,'pip','check','--python',con/'.venv'/'Scripts'/'python.exe')
+    search_installed=False;search_error=None
     if not a.skip_search:
-        search_install.provision(root)
+        search_installed,search_error=provision_optional('Search',search_install.provision,root)
     environments=[py1,py2]
     if not a.skip_mizito: environments.append(con/'.venv'/'Scripts'/'python.exe')
     probe='import sys; assert sys.version_info[:3]==(%d,%d,%d),sys.version; assert sys.maxsize>2**32; print(sys.version)'%sys.version_info[:3]
@@ -472,7 +561,7 @@ def main():
         run(interpreter,'-m','pip','check') if interpreter!=con/'.venv'/'Scripts'/'python.exe' else None
     init_db(root)
     cfg,available=configure(root,models)
-    if a.skip_search:
+    if not search_installed:
         cfg['mcp']['servers']['searxng-search']['disabled']=True;dump_json(root/'opencode.json',cfg)
     run(py1,root/'scripts'/'core_smoke.py',cwd=root)
     run(py1,root/'scripts'/'VERIFY-OFFICE-RTL.py',cwd=root)
@@ -480,7 +569,7 @@ def main():
         raise RuntimeError('Selected model is not registered in models.ini: '+selected_id)
     write_launcher(root,options,backend_kind)
     if a.configure_global: global_config(root,cfg)
-    report={'version':version(),'python':sys.version.split()[0],'runtime_phase':('none' if runtime_kind=='none' else 'downloaded' if downloaded else 'reused'),'model_origin':model_origin,'model':{'tier':tier,'id':selected_id,'path':str(model_path) if model_path else None},'backend':backend_kind,'hardware':hw,'llama':options,'llama_tag_requested':a.llama_tag,'root':str(root),'runtime_kind':runtime_kind,'runtime_source':str(source) if runtime_kind!='none' else '', 'models_source':str(requested) if requested else None,'available_models':available,'search_installed':not a.skip_search,'ocr_installed':not a.skip_ocr,'mizito_dependencies_installed':not a.skip_mizito,'mizito_enabled':False,'global_configured':a.configure_global,'status':'installation checks passed; interactive services not yet tested'}
+    report={'version':version(),'python':sys.version.split()[0],'runtime_phase':('none' if runtime_kind=='none' else 'downloaded' if downloaded else 'reused'),'model_origin':model_origin,'model':{'tier':tier,'id':selected_id,'path':str(model_path) if model_path else None},'backend':backend_kind,'hardware':hw,'llama':options,'llama_tag_requested':a.llama_tag,'root':str(root),'runtime_kind':runtime_kind,'runtime_source':str(source) if runtime_kind!='none' else '', 'models_source':str(requested) if requested else None,'available_models':available,'search_installed':search_installed,'search_error':search_error,'ocr_installed':ocr_installed,'ocr_error':ocr_error,'mizito_dependencies_installed':not a.skip_mizito,'mizito_enabled':False,'global_configured':a.configure_global,'status':'installation checks passed; interactive services not yet tested'}
     dump_json(root/'installation.json',report)
     (root/'INSTALL-INCOMPLETE').unlink()
     print('Control Center: OPEN-CONTROL.vbs')

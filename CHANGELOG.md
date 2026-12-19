@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.0 — Qt 6 Control Center, adaptive modules, connections, workflows and release readiness, 2026-12-19
+- Replace the WinForms Control Center with a compiled Qt 6.8.3 Control Center (`paiesta-control.exe`) covering Home, Models, Agent, Tasks, Settings and Diagnostics (Services/Resources/Logs), with English/Persian RTL, keyboard dialog defaults and 100/125/150% scaling checks. The legacy WinForms Control Center remains available as a read-only fallback.
+- Stage 1 correctness fixes: F01–F03 (fresh download response, first model added after install, delayed Persian scheduler output) plus F04–F09 (status colors, download cancellation, interrupted configuration writes, and related defects) verified against a frozen fixture set.
+- Models and hardware: model library with stable IDs and ownership, three-choice recommendations, sequential CPU/Vulkan backend comparison, memory policy (one simultaneous model, zero/one startup selection, 32K context preserved), acquisition (copy/reference-in-place, resume, digest verification), and single-record configuration through `ConfigStore` with expected-hash checks, backup and rollback journal.
+- Agent layer: renamed the former Connections tab to Agent. Client adapters for OpenCode Desktop, OpenCode Web and a generic local OpenAI-compatible API with detection, preview, connect/disconnect, validation and independent verification states that invalidate when the client, model or engine changes.
+- Tool packages: manifest contract v1 (metadata-only reads, no code execution), five profiles (chat-only, documents/OCR, web research, QAD/scheduling, Mizito), independent enable/disable, read/write/outbound permission enforcement, operation log without document bodies, and a local Persian word-count MCP example.
+- Adaptive Module Controller: `module_controller.py` and `module-catalog.json` now ship in `payload/core/mcp`; Off/Auto/Resident policy, memory-band retention and worker lifecycle tests pass with MCP 1.30.0.
+- Stage 6 workflow verification script `payload/core/scripts/verify_workflows.py` covers local memory/documents, offline web research, scheduled actions and Mizito isolation. Persian OCR remains blocked without Tesseract; the agent-mediated 9/10 tool-selection gate is not met by the 1.5B test model.
+- Stage 7 release tooling: `backup_inventory.py` (inventory + SQLite-consistent backup), `rollback_rehearsal.py`, one version source (`payload/core/VERSION` = 1.0.0) used by About, window title, installer and package metadata, updated English/Persian guides and notices.
+
 ## v0.1.0 — Control Center hang fix and process-supervisor foundation, 2026-12-14
 - Fix Control Center freezing when opening the OpenCode agent: the click handler no longer runs a full-system process enumeration before launching; it reads the lightweight on-disk agent-ownership record instead, with liveness still verified via the existing per-PID check.
 - Reduce the periodic 15-second status refresh from up to 5 full-system process-table scans per tick to 1, shared across every tracked service and the agent tree.

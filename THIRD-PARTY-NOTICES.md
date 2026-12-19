@@ -10,3 +10,6 @@ This inventory is not complete and does not replace component licenses.
 
 - Native Windows SearXNG deployment scripts: `Kerberos255/searxng-windows`, MIT License. Downloaded at install time from the pinned `v0.2.7` tag; upstream SearXNG source is pinned to commit `41017942909eb759cf3f0ed820d7b8001582ef0a`; SearXNG itself remains AGPL-3.0-or-later. See https://github.com/Kerberos255/searxng-windows.
 - Tesseract language models (`eng.traineddata`, `fas.traineddata`): `tesseract-ocr/tessdata_fast`, Apache-2.0; downloaded to the local Paiesta data directory at install time.
+- Qt 6.8.3 (Qt Widgets, Qt Core, Qt Gui, Qt Network, Qt Sql and Qt platform plugins shipped with `paiesta-control.exe`): GNU Lesser General Public License v3 (LGPL-3.0). The Qt libraries are dynamically linked and remain replaceable; source is available from https://download.qt.io/ and https://code.qt.io/. Qt is a trademark of The Qt Company Ltd.
+- Python 3.14 runtime and standard library: Python Software Foundation License 2.0.
+- Python packages installed into the managed environments at install time: `psutil` (BSD-3-Clause), `mcp` (MIT), `python-docx` (MIT), `openpyxl` (MIT), `python-pptx` (MIT), `pypdfium2` (Apache-2.0/BSD-3-Clause), `reportlab` (BSD-3-Clause), `uv` (Apache-2.0/MIT). Their licenses and transitive notices apply to the installed environments.

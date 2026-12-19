@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 import ocr_install
 import search_install
+import install_core
 
 
 class InstallerTests(unittest.TestCase):
@@ -83,6 +84,71 @@ class InstallerTests(unittest.TestCase):
             with patch.object(search_install.urllib.request, "urlopen", return_value=Response(archive.getvalue())):
                 with self.assertRaises(RuntimeError):
                     search_install._download_deployment_source(Path(directory))
+
+
+class FirstUseInstallerTests(unittest.TestCase):
+    def _model_folder(self, directory):
+        folder = Path(directory) / "models"
+        folder.mkdir()
+        (folder / "tiny-Q4_K_M.gguf").write_bytes(b"GGUF" + b"\0" * 2048)
+        return folder
+
+    def test_model_source_menu_choices(self):
+        with patch("builtins.input", side_effect=["3"]):
+            self.assertEqual(install_core.choose_model_source("auto", None, True), ("skip", None))
+        with patch("builtins.input", side_effect=["2"]):
+            self.assertEqual(install_core.choose_model_source("auto", None, True), ("auto", None))
+        with patch("builtins.input", side_effect=[""]):
+            self.assertEqual(install_core.choose_model_source("auto", None, True), ("skip", None))
+
+    def test_model_source_menu_use_my_folder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = self._model_folder(directory)
+            with patch("builtins.input", side_effect=["1", str(folder)]):
+                profile, source = install_core.choose_model_source("auto", None, True)
+            self.assertEqual(profile, "existing")
+            self.assertEqual(source, folder.resolve())
+
+    def test_model_source_invalid_folder_reprompts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = self._model_folder(directory)
+            missing = Path(directory) / "missing"
+            with patch("builtins.input", side_effect=["1", str(missing), str(folder)]):
+                profile, source = install_core.choose_model_source("auto", None, True)
+            self.assertEqual(profile, "existing")
+            self.assertEqual(source, folder.resolve())
+
+    def test_model_source_accepts_typed_folder_and_noninteractive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = self._model_folder(directory)
+            with patch("builtins.input", side_effect=[str(folder)]):
+                self.assertEqual(install_core.choose_model_source("auto", None, True),
+                                 ("existing", folder.resolve()))
+        self.assertEqual(install_core.choose_model_source("auto", None, False), ("skip", None))
+        self.assertEqual(install_core.choose_model_source("existing", Path("x"), True), ("existing", Path("x")))
+
+    def test_copy_model_file_is_atomic_and_retries_partial(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.gguf"
+            source.write_bytes(b"GGUF" + b"x" * 4096)
+            target = root / "models" / "repo" / "source.gguf"
+            install_core.copy_model_file(source, target)
+            self.assertEqual(target.read_bytes(), source.read_bytes())
+            self.assertFalse((target.parent / "source.gguf.partial").exists())
+            target.write_bytes(b"GGUF")  # simulate an interrupted copy
+            install_core.copy_model_file(source, target)
+            self.assertEqual(target.read_bytes(), source.read_bytes())
+
+    def test_optional_provision_failure_does_not_raise(self):
+        ok, error = install_core.provision_optional("OCR", lambda root: None, Path("."))
+        self.assertTrue(ok)
+        self.assertIsNone(error)
+        def failing(root):
+            raise RuntimeError("missing dependency")
+        ok, error = install_core.provision_optional("OCR", failing, Path("."))
+        self.assertFalse(ok)
+        self.assertEqual(error, "missing dependency")
 
 
 if __name__ == "__main__":

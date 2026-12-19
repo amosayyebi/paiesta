@@ -5,6 +5,10 @@ Add-Type -AssemblyName System.Drawing
 $root=Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'Check-Model.ps1')
 . (Join-Path $PSScriptRoot 'Manager.ps1')
+. (Join-Path $PSScriptRoot 'Theme.ps1')
+. (Join-Path $PSScriptRoot 'ModelSettings.ps1')
+. (Join-Path $PSScriptRoot 'ModelHub.ps1')
+. (Join-Path $PSScriptRoot 'About.ps1')
 [void](New-Item -ItemType Directory -Force -Path (Join-Path $root 'logs'))
 $hash=[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($root.ToLowerInvariant()))).Replace('-','')
 $created=$false
@@ -18,14 +22,15 @@ $grid=New-Object Windows.Forms.DataGridView;$grid.Dock='Top';$grid.Height=235;$g
 foreach($col in 'Module','Status','Endpoint','PID','Uptime') {[void]$grid.Columns.Add($col,$col)}
 $log=New-Object Windows.Forms.TextBox;$log.Multiline=$true;$log.ReadOnly=$true;$log.ScrollBars='Vertical';$log.Dock='Fill';$log.Font=New-Object Drawing.Font('Consolas',10)
 $bar=New-Object Windows.Forms.FlowLayoutPanel;$bar.Dock='Top';$bar.Height=78
-$head=New-Object Windows.Forms.Label;$head.Dock='Top';$head.Height=45;$head.Text='  PAYESTA CORE   |   Control Center';$head.Font=New-Object Drawing.Font('Segoe UI',16,[Drawing.FontStyle]::Bold);$head.ForeColor=[Drawing.Color]::White;$head.BackColor=[Drawing.Color]::FromArgb(6,53,100)
+$head=New-Object Windows.Forms.Label;$head.Dock='Top';$head.Height=52;$head.Text='   PAIESTA   ·   Control Center';$head.TextAlign='MiddleLeft';$head.Font=$script:PaiestaFontTitle;$head.ForeColor=$script:Pal.Accent;$head.BackColor=$script:Pal.Bg0
+$headRule=New-Object Windows.Forms.Panel;$headRule.Dock='Top';$headRule.Height=2;$headRule.BackColor=$script:Pal.Border
 $tabs=New-Object Windows.Forms.TabControl;$tabs.Dock='Fill'
-$servicesTab=New-Object Windows.Forms.TabPage('Services');$modelsTab=New-Object Windows.Forms.TabPage('Models');$resourcesTab=New-Object Windows.Forms.TabPage('Resources');$logsTab=New-Object Windows.Forms.TabPage('Logs');$settingsTab=New-Object Windows.Forms.TabPage('Settings')
+$servicesTab=New-Object Windows.Forms.TabPage('Services');$modelsTab=New-Object Windows.Forms.TabPage('Models');$connectorsTab=New-Object Windows.Forms.TabPage('Connectors');$resourcesTab=New-Object Windows.Forms.TabPage('Resources');$logsTab=New-Object Windows.Forms.TabPage('Logs');$settingsTab=New-Object Windows.Forms.TabPage('Settings');$aboutTab=New-Object Windows.Forms.TabPage('About')
 $tasksTab=New-Object Windows.Forms.TabPage('Tasks')
-$tabs.TabPages.AddRange(@($servicesTab,$modelsTab,$resourcesTab,$tasksTab,$logsTab,$settingsTab))
+$tabs.TabPages.AddRange(@($servicesTab,$modelsTab,$connectorsTab,$resourcesTab,$tasksTab,$logsTab,$settingsTab,$aboutTab))
 . (Join-Path $PSScriptRoot 'Tasks.ps1')
 $servicesTab.Controls.Add($bar);$servicesTab.Controls.Add($grid);$logsTab.Controls.Add($log)
-$form.Controls.Add($tabs);$form.Controls.Add($head)
+$form.Controls.Add($tabs);$form.Controls.Add($headRule);$form.Controls.Add($head)
 . (Join-Path $PSScriptRoot 'Resources.ps1')
 InitializeResources $resourcesTab
 $settingsLabel=New-Object Windows.Forms.Label;$settingsLabel.Dock='Top';$settingsLabel.Height=105;$settingsLabel.Padding=New-Object Windows.Forms.Padding(10);$settingsLabel.Text="OpenCode launch preference:`r`nAuto prefers Desktop and falls back to CLI Web. Desktop and Web can also be selected manually.`r`nWeb mode starts a loopback-only server and opens the browser; the local login password is shown at startup.`r`nModel limits and context: Models tab. Resource polling: 5 seconds while visible. Logs: Logs tab or logs folder."
@@ -52,6 +57,7 @@ if(Test-Path -LiteralPath $settingsPath){
  }
 }
 $brokerDisabled=(-not $apiPoolEnabled)
+$externalSearch=$false
 $services=@(
  @{Name='llama.cpp';Exe=(Join-Path $root 'llama-server.exe');Args=@('--models-preset',(Join-Path $root 'models\models.ini'),'--models-max',(GetModelLimit),'--jinja','--host','127.0.0.1','--port','9931');Dir=$root;Port=9931;Health='/health';Env=@{};Required=$true;Process=$null;Started=$null},
  @{Name='SearXNG';Exe=$sp;Args=@((Join-Path $sr 'searxng\searx\webapp.py'));Dir=(Join-Path $sr 'searxng');Port=8888;Health='/';Env=@{SEARXNG_SETTINGS_PATH=(Join-Path $sr 'config\settings.yml');PYTHONUTF8='1'};Required=$true;Process=$null;Started=$null},
@@ -59,8 +65,9 @@ $services=@(
  @{Name='Scheduler Service';Exe=(Join-Path $root '.venv-mcp1\Scripts\python.exe');Args=@((Join-Path $root 'scheduler\engine.py'),'serve');Dir=$root;Port=8891;Health='/health';Env=@{PYTHONUTF8='1';PYTHONIOENCODING='utf-8'};Required=$true;Process=$null;Started=$null}
 )
 if (Test-Path -LiteralPath (Join-Path $root 'search-mode.json')) {
- try {$searchMode=Get-Content (Join-Path $root 'search-mode.json') -Raw|ConvertFrom-Json;if($searchMode.mode -eq 'external'){Write-Host 'SearXNG is externally managed; Paiesta will not start or stop it.'}} catch {Write-Warning 'Search mode metadata could not be read; external search service will not be managed.'}
+ try {$searchMode=Get-Content (Join-Path $root 'search-mode.json') -Raw|ConvertFrom-Json;if($searchMode.mode -eq 'external'){$externalSearch=$true;Write-Host 'SearXNG is externally managed; Paiesta will not start or stop it.'}} catch {Write-Warning 'Search mode metadata could not be read; external search service will not be managed.'}
 }
+if($externalSearch){foreach($s in $services){if($s.Name -eq 'SearXNG'){$s.External=$true}}}
 foreach($s in $services){[void]$grid.Rows.Add($s.Name,'Checking',('127.0.0.1:'+$s.Port),'-')}
 foreach($name in 'QAD SQLite','MCP 1.x','MCP 2.x','Mizito connector','OpenCode Agent') {[void]$grid.Rows.Add($name,'Not checked','On demand','-')}
 function Log($msg){$line=('{0:HH:mm:ss}  {1}' -f (Get-Date),$msg);try{if($log.IsHandleCreated){$log.AppendText($line+[Environment]::NewLine);if($log.Lines.Count -gt 1500){$keep=@($log.Lines|Select-Object -Last 1200);$log.Lines=$keep}}}catch{};try{Add-Content -LiteralPath (Join-Path $root 'logs\control.log') -Value $line -Encoding UTF8}catch{}}
@@ -85,13 +92,15 @@ function EndpointOwned($s,$tree){
 }
 function StartService($s){
  if(Test-Path (Join-Path $root 'INSTALL-INCOMPLETE')){throw 'Installation incomplete'}
+ if($s.External){throw "$($s.Name): externally managed; Paiesta will not start it"}
  if(Owned $s){return};if(@($s.LastTree|Where-Object {SameProcess $_}).Count -gt 0){throw "$($s.Name): previous child still alive; restart blocked"};if(PortBusy $s){throw "$($s.Name): port already in use; will not adopt or stop foreign process"}
  if(!(Test-Path -LiteralPath $s.Exe)){throw "$($s.Name) executable not installed"}
- if($s.Name -eq 'llama.cpp'){$s.Args[3]=[string](GetModelLimit);$cfg=Get-Content (Join-Path $root 'installation.json') -Raw|ConvertFrom-Json;if(@($cfg.available_models).Count -eq 0){throw 'No configured model'}}
+ if($s.Name -eq 'llama.cpp'){$s.Args[3]=[string](GetModelLimit);$inventory=@(Get-PaiestaModelInventory);if($inventory.Count -eq 0){throw 'No configured model'};Sync-PaiestaInstallationSnapshot $inventory}
  $old=@{};foreach($k in $s.Env.Keys){$old[$k]=[Environment]::GetEnvironmentVariable($k,'Process');[Environment]::SetEnvironmentVariable($k,$s.Env[$k],'Process')}
  try{$tag=$s.Name -replace '[^a-zA-Z0-9]','_';$stamp=Get-Date -Format 'yyyyMMdd-HHmmss-fff';$out=Join-Path $root "logs\$tag-$stamp.log";$err=Join-Path $root "logs\$tag-$stamp.err.log";$arguments=($s.Args|ForEach-Object {Quote $_}) -join ' ';$s.Process=Start-Process -FilePath $s.Exe -ArgumentList $arguments -WorkingDirectory $s.Dir -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err -PassThru;$s.Started=Get-Date;$s.LastTree=@(Tree $s);$s.ReadyLogged=$false;Log "Started $($s.Name), PID $($s.Process.Id); awaiting health check"}finally{foreach($k in $old.Keys){[Environment]::SetEnvironmentVariable($k,$old[$k],'Process')}}
 }
 function StopService($s){
+ if($s.External){Log "$($s.Name): externally managed; Paiesta leaves it alone";return}
  if(!(Owned $s)){
    if(@($s.LastTree|Where-Object {SameProcess $_}).Count -gt 0){throw "Previous child process still alive: $($s.Name); no foreign process will be stopped"}
    if(PortBusy $s){throw "External port owner: $($s.Name)"};Log "$($s.Name): no owned process to stop";return
@@ -112,25 +121,25 @@ function RefreshStatus {
  # below, instead of each one re-scanning the whole process table on its own.
  $allProcRows=@(Get-CimInstance Win32_Process -ErrorAction Stop)
  $states=@();for($i=0;$i -lt $services.Count;$i++){
-  $s=$services[$i];$own=Owned $s;$busy=PortBusy $s;$ok=$false;$state='Stopped';$pidText='-';$uptime='-'
-  if($s.Disabled){$state='Disabled'}elseif($own){
-   $pidText=[string]$s.Process.Id;$elapsed=(Get-Date)-$s.Started;$uptime='{0:dd\.hh\:mm\:ss}' -f $elapsed
+  $s=$services[$i];$own=Owned $s;$busy=PortBusy $s;$ok=$false;$pidText='-';$uptime='-'
+  $endpointOwned=$false;$exeExists=(Test-Path -LiteralPath $s.Exe);$modelState='';$elapsed=0.0
+  if($own){
+   $pidText=[string]$s.Process.Id;$elapsed=((Get-Date)-$s.Started).TotalSeconds;$uptime='{0:dd\.hh\:mm\:ss}' -f ((Get-Date)-$s.Started)
    $s.LastTree=@(Tree $s $allProcRows)
-   if($busy -and (EndpointOwned $s $s.LastTree)){$ok=Healthy $s}
-   if($ok){
-    $state='Healthy'
-    if($s.Name -eq 'llama.cpp'){
-     $modelState=GetModelState $s
-     switch($modelState){'Loaded'{$state='Healthy'};'Loading'{$state='Model loading'};'Not loaded'{$state='Router ready / no model loaded'};default{$state='Router ready / model unverified'}}
-    }
-   }elseif($busy -and !(EndpointOwned $s $s.LastTree)){$state='Port ownership unverified'}elseif($elapsed.TotalSeconds -lt 120){$state='Starting'}else{$state='Unhealthy'}
-   if($s.RestartPending -and $state -in @('Starting','Model loading')){$state='Restarting'}
+   $endpointOwned=($busy -and (EndpointOwned $s $s.LastTree))
+   if($endpointOwned){$ok=Healthy $s}
+   if($ok -and $s.Name -eq 'llama.cpp'){$modelState=GetModelState $s}
+  }
+  $identity=$false
+  if(!$own -and $busy -and $s.External){$identity=Test-PaiestaServiceIdentity $s}
+  $state=Get-PaiestaServiceState -Name $s.Name -Disabled ([bool]$s.Disabled) -External ([bool]$s.External) -Owned $own -PortBusy $busy -EndpointOwned $endpointOwned -Healthy $ok -ExeExists $exeExists -ModelState $modelState -ElapsedSeconds $elapsed -RestartPending ([bool]$s.RestartPending) -IdentityVerified $identity
+  if($own){
    if($state -in @('Healthy','Router ready / no model loaded') -and !$s.ReadyLogged){
     $s.ReadyLogged=$true
     if($s.RestartPending -and $s.OldPID -ne $s.Process.Id){Log "Restart verified: $($s.Name), old PID $($s.OldPID), new PID $pidText, router/model state: $state, ready after $([math]::Round(((Get-Date)-$s.RestartAt).TotalSeconds,1))s";$s.RestartPending=$false}
     else{Log "Ready: $($s.Name), PID $pidText, startup $([math]::Round($elapsed.TotalSeconds,1))s"}
    }
-  }elseif($busy){$state='External / port busy'}elseif($null -ne $s.Process){$state='Exited'}elseif(!(Test-Path -LiteralPath $s.Exe)){$state='Not installed'}
+  }elseif(!$busy -and $null -ne $s.Process){$state='Exited'}
   $grid.Rows[$i].Cells[1].Value=$state;$grid.Rows[$i].Cells[3].Value=$pidText;$grid.Rows[$i].Cells[4].Value=$uptime;$states+=$state
  }
  $grid.Rows[4].Cells[1].Value=if(Test-Path (Join-Path $root 'data\qad.sqlite')){'Local DB present; not probed'}else{'Missing'}
@@ -160,9 +169,10 @@ if($ar){
  }else{$agentState='Root exited / check backend'}
 }
 $grid.Rows[8].Cells[1].Value=$agentState;$grid.Rows[8].Cells[2].Value=$agentEndpoint;$grid.Rows[8].Cells[3].Value=$agentPid
- $kind='warning';if($states[3] -in @('Unhealthy','Exited')){$kind='error'}elseif($states[0] -in @('Unhealthy','Exited')){$kind='error'}elseif(@($states|Where-Object {$_ -in @('Starting','Restarting','Model loading')}).Count -gt 0){$kind='starting'}elseif($states[0] -eq 'Healthy' -and $states[1] -in @('Healthy','Not installed','External / port busy') -and $states[2] -in @('Healthy','Not installed','Disabled') -and $states[3] -eq 'Healthy'){$kind='healthy'}elseif(@($states|Where-Object {$_ -notin @('Stopped','Not installed')}).Count -eq 0){$kind='stopped'};$tray.Icon=$trayIcons[$kind];$form.Icon=$icons[$kind];$tray.Text="Payesta Core - $kind"
+if($script:connectorStatusLabels -and $script:connectorStatusLabels['opencode']){$script:connectorStatusLabels['opencode'].Text="Status: $agentState  |  Endpoint: $agentEndpoint  |  PID: $agentPid";$script:connectorStatusLabels['opencode'].ForeColor=Get-PaiestaStatusColor $agentState}
+ $kind='warning';if($states[3] -in @('Unhealthy','Exited')){$kind='error'}elseif($states[0] -in @('Unhealthy','Exited')){$kind='error'}elseif(@($states|Where-Object {$_ -in @('Starting','Restarting','Model loading')}).Count -gt 0){$kind='starting'}elseif($states[0] -eq 'Healthy' -and $states[1] -in @('Healthy','Not installed','External / verified','External / not running') -and $states[2] -in @('Healthy','Not installed','Disabled') -and $states[3] -eq 'Healthy'){$kind='healthy'}elseif(@($states|Where-Object {$_ -notin @('Stopped','Not installed')}).Count -eq 0){$kind='stopped'};$tray.Icon=$trayIcons[$kind];$form.Icon=$icons[$kind];$tray.Text="Payesta Core - $kind"
 }
-function Act([string]$action,[bool]$all=$false){try{if($all){$targets=$services}else{if($grid.SelectedRows.Count -ne 1 -or $grid.SelectedRows[0].Index -ge $services.Count){throw 'Select a managed server row'};$targets=@($services[$grid.SelectedRows[0].Index])};foreach($s in $targets){try{switch($action){'Start'{if($all -and ($s.Disabled -or !(Test-Path $s.Exe))){continue};if($s.Disabled){throw 'Search API broker is disabled in SearXNG config/settings.yml'};if(!(Owned $s)){$s.RestartPending=$false};StartService $s};'Stop'{StopService $s;$s.RestartPending=$false};'Restart'{if(!(Owned $s)){throw 'Restart requires an owned running server; use Start'};$s.OldPID=$s.Process.Id;$s.RestartAt=Get-Date;$s.RestartPending=$true;$tray.Icon=$trayIcons['starting'];$tray.Text='Payesta Core - Restarting';$grid.Rows[$grid.SelectedRows[0].Index].Cells[1].Value='Restarting';$form.Refresh();StopService $s;StartService $s;if($s.Process.Id -eq $s.OldPID){$s.RestartPending=$false;throw 'New PID is identical; restart not verified'}}}}catch{Log $_.Exception.Message}}}catch{Log $_.Exception.Message};RefreshStatus}
+function Act([string]$action,[bool]$all=$false){try{if($all){$targets=$services}else{if($grid.SelectedRows.Count -ne 1 -or $grid.SelectedRows[0].Index -ge $services.Count){throw 'Select a managed server row'};$targets=@($services[$grid.SelectedRows[0].Index])};foreach($s in $targets){try{switch($action){'Start'{if($all -and ($s.Disabled -or $s.External -or !(Test-Path $s.Exe))){continue};if($s.Disabled){throw 'Search API broker is disabled in SearXNG config/settings.yml'};if(!(Owned $s)){$s.RestartPending=$false};StartService $s};'Stop'{if($all -and $s.External){continue};StopService $s;$s.RestartPending=$false};'Restart'{if($s.External){throw "$($s.Name): externally managed; Paiesta will not restart it"};if(!(Owned $s)){throw 'Restart requires an owned running server; use Start'};$s.OldPID=$s.Process.Id;$s.RestartAt=Get-Date;$s.RestartPending=$true;$tray.Icon=$trayIcons['starting'];$tray.Text='Payesta Core - Restarting';$grid.Rows[$grid.SelectedRows[0].Index].Cells[1].Value='Restarting';$form.Refresh();StopService $s;StartService $s;if($s.Process.Id -eq $s.OldPID){$s.RestartPending=$false;throw 'New PID is identical; restart not verified'}}}}catch{Log $_.Exception.Message}}}catch{Log $_.Exception.Message};RefreshStatus}
 $script:agentLaunchProcess=$null
 $script:agentLaunchStdout=$null
 $script:agentLaunchStderr=$null
@@ -219,7 +229,11 @@ $open=$menu.Items.Add('Open Control Center');$open.Add_Click({$form.Show();$form
 $agentItem=$menu.Items.Add('Open Payesta Agent');$agentItem.Add_Click({OpenAgent});$stopAgentItem=$menu.Items.Add('Stop Payesta Agent');$stopAgentItem.Add_Click({try{StopAgent}catch{Log $_.Exception.Message}});$restartAgentItem=$menu.Items.Add('Restart Payesta Agent');$restartAgentItem.Add_Click({try{StopAgent;OpenAgent}catch{Log $_.Exception.Message}});$modelItem=$menu.Items.Add('Models / VRAM');$modelItem.Add_Click({$form.Show();$form.WindowState='Normal';ShowModelManager});$start=$menu.Items.Add('Start All');$start.Add_Click({Act 'Start' $true});$stop=$menu.Items.Add('Stop All');$stop.Add_Click({Act 'Stop' $true});$exit=$menu.Items.Add('Exit (stop owned services)');$script:quitting=$false;$exit.Add_Click({try{StopAgent}catch{Log $_.Exception.Message;return};Act 'Stop' $true;if(@($services|Where-Object {(Owned $_) -or @($_.LastTree|Where-Object {SameProcess $_}).Count -gt 0}).Count -gt 0){Log 'Exit blocked: owned service remains running';return};$script:quitting=$true;$form.Close()})
 $form.Add_FormClosing({if(!$script:quitting -and $_.CloseReason -eq 'UserClosing'){$_.Cancel=$true;$form.Hide()}})
 InitializeModelManager $modelsTab
+Initialize-ModelHubButtons
+Initialize-PaiestaConnectors $connectorsTab
+Initialize-PaiestaAbout $aboutTab
 InitializeTasks $tasksTab
 $tabs.Add_SelectedIndexChanged({if($tabs.SelectedTab -eq $modelsTab){try{& $script:model_refresh}catch{Log $_.Exception.Message}}elseif($tabs.SelectedTab -eq $resourcesTab){RefreshResources}elseif($tabs.SelectedTab -eq $tasksTab){try{RefreshTasks}catch{$script:taskNote.Text=$_.Exception.Message}}})
 $timer=New-Object Windows.Forms.Timer;$timer.Interval=15000;$script:statusRefreshBusy=$false;$timer.Add_Tick({try{if($script:agentLaunchProcess -and $script:agentLaunchProcess.HasExited){$exitCode=$script:agentLaunchProcess.ExitCode;$script:agentLaunchProcess.Dispose();$script:agentLaunchProcess=$null;if($exitCode -eq 0){Log 'OpenCode launch helper completed.'}else{$detail='';if(Test-Path -LiteralPath $script:agentLaunchStderr){$detail=Get-Content -LiteralPath $script:agentLaunchStderr -Raw -ErrorAction SilentlyContinue};if(!$detail -and (Test-Path -LiteralPath $script:agentLaunchStdout)){$detail=Get-Content -LiteralPath $script:agentLaunchStdout -Raw -ErrorAction SilentlyContinue};Log "OpenCode launch helper failed (exit $exitCode): $detail";[void][Windows.Forms.MessageBox]::Show(("OpenCode could not be started. See logs:`r`n$($script:agentLaunchStderr)`r`n`r`n$detail"),'Paiesta - OpenCode launch failed','OK','Error')}};if($form.Visible -and !$script:statusRefreshBusy){$script:statusRefreshBusy=$true;try{RefreshStatus}finally{$script:statusRefreshBusy=$false}};if($tabs.SelectedTab -eq $resourcesTab -and $form.Visible){RefreshResources};if($tabs.SelectedTab -eq $tasksTab -and $form.Visible){try{RefreshTasks}catch{$script:taskNote.Text=$_.Exception.Message}}}catch{Log $_.Exception.Message}});$timer.Start()
-try{Log 'Ready. External services are never stopped.';RefreshStatus;[Windows.Forms.Application]::Run($form)}finally{$timer.Stop();$script:model_mt.Stop();$script:model_mt.Dispose();$tray.Visible=$false;$tray.Dispose();foreach($i in $icons.Values){$i.Dispose()};foreach($i in $trayIcons.Values){$i.Dispose()};$mutex.ReleaseMutex();$mutex.Dispose()}
+try{Invoke-PaiestaTheme $form}catch{Log "Theme not fully applied: $($_.Exception.Message)"}
+try{Log 'Ready. External services are never stopped.';try{Repair-PaiestaConfigJournal|Out-Null}catch{Log "Config journal recovery: $($_.Exception.Message)"};RefreshStatus;[Windows.Forms.Application]::Run($form)}finally{$timer.Stop();$timer.Dispose();$script:model_mt.Stop();$script:model_mt.Dispose();if($script:hubTimer){$script:hubTimer.Stop();$script:hubTimer.Dispose()};if($script:taskTimer){$script:taskTimer.Stop();$script:taskTimer.Dispose()};Dispose-PaiestaFonts;$tray.Visible=$false;$tray.Dispose();foreach($i in $icons.Values){$i.Dispose()};foreach($i in $trayIcons.Values){$i.Dispose()};$mutex.ReleaseMutex();$mutex.Dispose()}

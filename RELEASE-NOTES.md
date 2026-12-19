@@ -1,4 +1,63 @@
-# Paiesta 0.1.0 Release Notes
+# Paiesta 1.0.0 Release Notes
+
+This release delivers the Qt 6 Control Center, the adaptive module controller,
+client adapters, tool packages, verified workflows and release tooling. The
+0.1.0 release remains available as the previous version and recovery route.
+
+## Control Center (Qt 6.8.3)
+- Compiled Qt Control Center (`paiesta-control.exe`) with Home, Models, Agent,
+  Tasks, Settings and Diagnostics (Services, Resources, Logs).
+- English/Persian RTL, keyboard focus, Enter/Escape dialog defaults and
+  100/125/150% scaling checks. Legacy WinForms Control Center stays as a
+  read-only fallback.
+- Window title, About, installer and package metadata read one version source
+  (`payload/core/VERSION` = 1.0.0).
+
+## Models, hardware and configuration
+- Model library with stable IDs, ownership (managed copy or external
+  reference), recommendations, CPU/Vulkan comparison, memory policy and
+  acquisition (copy, reference-in-place, resume, digest verification).
+- `ConfigStore` transactions validate, back up, verify and roll back model
+  settings across `models.ini`, `opencode.json`, `llama-start.bat` and
+  `installation.json`.
+
+## Agent, tool packages and adaptive modules
+- Agent tab: OpenCode Desktop, OpenCode Web and generic local API adapters;
+  detection, preview, connect/disconnect, validation and per-client
+  verification states that invalidate on change.
+- Tool packages: contract v1 manifests, five profiles, independent
+  enable/disable, read/write/outbound permissions, operation log and the local
+  Persian `word_count` MCP example.
+- Adaptive Module Controller (`module_controller.py`, `module-catalog.json`)
+  ships in `payload/core/mcp`.
+
+## Workflows and release readiness
+- `verify_workflows.py` exercises local memory/documents, offline web
+  research, scheduled actions and Mizito isolation.
+- `backup_inventory.py` records installed version, free space, database
+  integrity/row counts, external model references, client profiles and task
+  state, and creates a SQLite-consistent backup without copying model weights.
+- `rollback_rehearsal.py` stages the candidate beside the previous install,
+  validates copied data, simulates an interrupted migration, restores
+  application and matching data together, and discloses schema differences
+  before preserving post-upgrade writes separately.
+
+## Known limitations (unchanged or environment-dependent)
+- Persian OCR (W01) is blocked in this test environment: Tesseract and Persian
+  `tessdata` are not installed. Ten reference scans and manual CER review are
+  still required.
+- The beta gate's agent-mediated 9/10 Persian tool-selection check is not met
+  by the 1.5B Q4_K_M test model; direct MCP invocation passes. A tool-capable
+  model and an authenticated OpenCode session are required.
+- Managed/external SearXNG and the Mizito isolated test account were not
+  available; network-loss behavior and disabled-by-default isolation were
+  verified.
+- NVIDIA CUDA and the oldest supported Windows version were not tested on this
+  machine (Windows 11 CPU + Intel Vulkan only).
+
+---
+
+# Paiesta 0.1.0 Release Notes (previous)
 
 This release fixes a Control Center responsiveness bug and lays the
 foundation for a multi-OS process supervisor.

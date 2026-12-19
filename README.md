@@ -1,6 +1,6 @@
 # Paiesta Core
 
-**v0.1.0 — Fixes a Control Center hang; adds an inactive process-supervisor foundation. Not yet validated on Windows - see RELEASE-NOTES.md.**
+**v1.0.0 — Qt 6 Control Center, adaptive module controller, client adapters, tool packages and verified workflows. See RELEASE-NOTES.md for verified scope and known limitations.**
 
 Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desktop is the interaction layer, llama.cpp hosts compatible local GGUF models, and 57 core MCP tools provide document, file, QAD memory, search and scheduling operations. The Control Center manages services, models, resources and tasks. Optional Mizito integration is disabled by default; read-only project retrieval was previously tested.
 

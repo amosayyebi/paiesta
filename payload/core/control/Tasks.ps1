@@ -7,26 +7,41 @@ function StartTaskCommand([string]$command,[string]$id,[string]$file,[scriptbloc
  if($id){if($id -notmatch '^[a-f0-9]{32}$'){throw 'Invalid task ID'};$args+=' '+$id}
  if($file){$args+=' --input-file '+(Quote $file)}
  $tag=[guid]::NewGuid().ToString('N');$out=Join-Path $root ('logs\task-'+$tag+'.out');$err=Join-Path $root ('logs\task-'+$tag+'.err')
+ # Task names/queries are free text and often non-ASCII (e.g. Persian). Without
+ # forcing UTF-8 here, Python's stdout falls back to the console code page when
+ # redirected to a file, and 'list' (which prints task names/queries) can throw
+ # a UnicodeEncodeError and exit non-zero while 'create' (ASCII-only reply) and
+ # the always-running Scheduler Service (which sets these same two variables
+ # itself) both keep working — exactly the "runs fine but tab shows nothing"
+ # split this guards against.
+ $envOverride=@{PYTHONUTF8='1';PYTHONIOENCODING='utf-8'}
+ $old=@{};foreach($k in $envOverride.Keys){$old[$k]=[Environment]::GetEnvironmentVariable($k,'Process');[Environment]::SetEnvironmentVariable($k,$envOverride[$k],'Process')}
  try{
   $proc=Start-Process -FilePath $py -ArgumentList $args -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err -PassThru -ErrorAction Stop
-  $script:taskPending=@{process=$proc;out=$out;err=$err;completion=$completion}
+  # Cache the process handle so ExitCode is readable after exit (PS 5.1).
+  $null=$proc.Handle
+  $script:taskPending=@{process=$proc;out=$out;err=$err;completion=$completion;input=$file}
   $script:taskNote.Text='Scheduler request running…'
- }catch{Remove-Item $out,$err -Force -ErrorAction SilentlyContinue;throw}
+ }catch{Remove-Item $out,$err -Force -ErrorAction SilentlyContinue;if($file){Remove-Item -LiteralPath $file -Force -ErrorAction SilentlyContinue};throw}
+ finally{foreach($k in $old.Keys){[Environment]::SetEnvironmentVariable($k,$old[$k],'Process')}}
 }
 function CompleteTaskCommand {
  $pending=$script:taskPending;if(!$pending){return}
+ # Check completion before touching any resource: the cleanup below runs in
+ # finally, and an early return from inside try would dispose the process and
+ # delete its output files while the scheduler request is still running.
+ if(!$pending.process.HasExited){return}
  try{
-  if(!$pending.process.HasExited){return}
   $exit=$pending.process.ExitCode
-  $raw=if(Test-Path $pending.out){Get-Content $pending.out -Raw -ErrorAction SilentlyContinue}else{''}
-  $stderr=if(Test-Path $pending.err){Get-Content $pending.err -Raw -ErrorAction SilentlyContinue}else{''}
+  $raw=if(Test-Path $pending.out){Get-Content $pending.out -Raw -Encoding UTF8 -ErrorAction SilentlyContinue}else{''}
+  $stderr=if(Test-Path $pending.err){Get-Content $pending.err -Raw -Encoding UTF8 -ErrorAction SilentlyContinue}else{''}
   if($exit -ne 0){throw ('Scheduler command failed (exit '+$exit+'): '+$stderr)}
   $result=$raw|ConvertFrom-Json -ErrorAction Stop
   $callback=$pending.completion
   $script:taskPending=$null
   if($callback){& $callback $result}
  }catch{$script:taskPending=$null;$script:taskNote.Text=$_.Exception.Message;Log $_.Exception.Message}
- finally{$pending.process.Dispose();Remove-Item $pending.out,$pending.err -Force -ErrorAction SilentlyContinue}
+ finally{$pending.process.Dispose();Remove-Item $pending.out,$pending.err -Force -ErrorAction SilentlyContinue;if($pending.input){Remove-Item -LiteralPath $pending.input -Force -ErrorAction SilentlyContinue}}
 }
 function GetTaskActionLabel($action){
  switch([string]$action){
@@ -67,13 +82,18 @@ function RenderTasks($items){
   $script:taskGrid.Rows[$i].Cells[2].ToolTipText=$description
   if($id -eq $t.id){$script:taskGrid.ClearSelection();$script:taskGrid.Rows[$i].Selected=$true}
  }
- $script:taskNote.Text='Description shows the task parameters/query. Hover over a description to read its full text. Results in History and QAD latest_jobs.'
+ $dbFile=Join-Path $root 'data\qad.sqlite'
+ $dbInfo=if(Test-Path -LiteralPath $dbFile){$fi=Get-Item -LiteralPath $dbFile;('{0} ({1:N0} KB, modified {2:yyyy-MM-dd HH:mm:ss})' -f $fi.FullName,($fi.Length/1KB),$fi.LastWriteTime)}else{'data\qad.sqlite not found under '+$root}
+ $script:taskNote.Text="Description shows the task parameters/query. Hover over a description to read its full text. Results in History and QAD latest_jobs. DB: $dbInfo"
 }
 function RefreshTasks {StartTaskCommand 'list' '' '' {param($items)RenderTasks $items}}
 function SelectedTask {if(!$script:taskGrid.SelectedRows.Count){throw 'Select a task first'};return [string]$script:taskGrid.SelectedRows[0].Cells[0].Value}
 function ShowTaskHistory {$id=SelectedTask;StartTaskCommand 'history' $id '' {param($rows)$script:taskHistory.Text=($rows|ConvertTo-Json -Depth 8)}}
 function NewSchedulerTask {
- $d=New-Object Windows.Forms.Form;$d.Text='New Payesta task';$d.Size=New-Object Drawing.Size(550,420);$d.StartPosition='CenterParent';$d.FormBorderStyle='FixedDialog';$d.MaximizeBox=$false;$d.MinimizeBox=$false
+ $d=New-Object Windows.Forms.Form;$d.Text='New Payesta task';$d.Size=New-Object Drawing.Size(550,460);$d.StartPosition='CenterParent';$d.FormBorderStyle='FixedDialog';$d.MaximizeBox=$false;$d.MinimizeBox=$false
+ $hint=New-Object Windows.Forms.Label;$hint.Dock='Top';$hint.Height=48
+ $hint.Text="Action is the OPERATION the task performs, not its topic — the subject/query text below can be about anything, in any language. Only these three bounded operations are supported by design (no arbitrary code/shell/LLM jobs); ask to add a new specific operation if one of these three truly doesn't fit."
+ $d.Controls.Add($hint)
  $layout=New-Object Windows.Forms.TableLayoutPanel;$layout.Dock='Fill';$layout.ColumnCount=2;$layout.RowCount=7;$layout.Padding=New-Object Windows.Forms.Padding(10);[void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',30));[void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',70));$d.Controls.Add($layout)
  $name=New-Object Windows.Forms.TextBox;$action=New-Object Windows.Forms.ComboBox;$action.DropDownStyle='DropDownList';$action.Items.AddRange(@('memory_search','memory_add','web_search'));$action.SelectedIndex=0
  $subject=New-Object Windows.Forms.TextBox;$content=New-Object Windows.Forms.TextBox;$content.Multiline=$true;$content.Height=75
@@ -82,12 +102,13 @@ function NewSchedulerTask {
  $fields=@($name,$action,$subject,$content,$interval,$max);$labels=@('Name','Action','Subject (write only)','Content / query','Delay / interval (sec)','Max runs (1-100)')
  for($i=0;$i -lt $fields.Count;$i++){ $l=New-Object Windows.Forms.Label;$l.Text=$labels[$i];$l.AutoSize=$true;$fields[$i].Dock='Top';$layout.Controls.Add($l,0,$i);$layout.Controls.Add($fields[$i],1,$i) }
  $ok=New-Object Windows.Forms.Button;$ok.Text='Register task';$ok.DialogResult='OK';$layout.Controls.Add($ok,1,6);$d.AcceptButton=$ok
+ try{Invoke-PaiestaTheme $d}catch{}
  if($d.ShowDialog($form) -ne 'OK'){$d.Dispose();return}
  $kind=[string]$action.SelectedItem;$args=if($kind -eq 'memory_add'){@{subject=$subject.Text;content=$content.Text}}else{@{query=$content.Text}}
  $obj=@{name=$name.Text;action=$kind;args=$args;interval_seconds=[int]$interval.Value;max_runs=[int]$max.Value};$d.Dispose()
  if($kind -eq 'memory_add'){if([Windows.Forms.MessageBox]::Show('Authorize this scheduled action and cadence? Repeated memory writes create repeated records.','Confirm','YesNo') -ne 'Yes'){return}}
  $f=Join-Path $root ('logs\task-create-'+[guid]::NewGuid().ToString('N')+'.json')
- [IO.File]::WriteAllText($f,($obj|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false));StartTaskCommand 'create' '' $f {param($result)Remove-Item -LiteralPath $f -ErrorAction SilentlyContinue;Log ('Task registered: '+$result.id);RefreshTasks}
+ [IO.File]::WriteAllText($f,($obj|ConvertTo-Json -Depth 5),[Text.UTF8Encoding]::new($false));StartTaskCommand 'create' '' $f {param($result)Log ('Task registered: '+$result.id);RefreshTasks}
 }
 function InitializeTasks($page){
  $script:taskGrid=New-Object Windows.Forms.DataGridView;$script:taskGrid.Dock='Top';$script:taskGrid.Height=230;$script:taskGrid.ReadOnly=$true;$script:taskGrid.AllowUserToAddRows=$false;$script:taskGrid.AllowUserToDeleteRows=$false;$script:taskGrid.SelectionMode='FullRowSelect';$script:taskGrid.MultiSelect=$false;$script:taskGrid.AutoSizeColumnsMode='Fill';$script:taskGrid.RowHeadersVisible=$false

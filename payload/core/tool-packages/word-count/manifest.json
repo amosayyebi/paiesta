@@ -1,0 +1,22 @@
+{
+  "package_id": "paiesta.word-count",
+  "contract_version": 1,
+  "labels": {
+    "en": "Persian word count",
+    "fa": "شمارش کلمات فارسی"
+  },
+  "mcp": {
+    "entry": "server.py",
+    "transport": "stdio"
+  },
+  "dependencies": [],
+  "permissions": {
+    "read": true,
+    "write": false,
+    "outbound": false
+  },
+  "network": false,
+  "timeout_seconds": 10,
+  "health_check": "tools/list",
+  "disable_behavior": "No resident worker; disable removes the package from the active profile and stops any session-owned child."
+}
