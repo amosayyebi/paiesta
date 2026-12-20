@@ -1,4 +1,4 @@
-# Paiesta — Persian AI of ESTA
+# Paiesta — Persistent AI of ESTA
 
 **Paiesta** is a local-first, modular AI-agent framework initiated by **ESTA**, an Iranian knowledge-based company working across clean and renewable energy, engineering, design, and construction.
 
@@ -95,5 +95,5 @@ For questions about installation, support, integration, or customization, contac
 
 ---
 
-**Paiesta — Persian AI of ESTA**  
+**Paiesta — Persistent AI of ESTA**  
 *Local intelligence for engineering, energy, and industry.*
