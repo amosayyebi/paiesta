@@ -5,7 +5,8 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 ROOT=Path(__file__).resolve().parents[1]
 REQUIRED={
- 'general.py':set(), 'qad.py':{'memory_add','memory_search'},
+ 'general.py':set(), 'qad.py':{'memory_add','memory_search','memory_recall'},
+ 'mind.py':{'chronicle_log','skill_search','skill_save','skill_feedback'},
  'office.py':{'create_docx'},'searxng_mcp.py':set(),
  'user_documents.py':{'home_location','home_mkdir','documents_create_word_pdf'},
 }
@@ -26,7 +27,7 @@ async def check(name, required):
     print('Windows known-folder tool responded')
 async def main():
  for name,required in REQUIRED.items(): await asyncio.wait_for(check(name,required),45)
- for name in ('qad.sqlite','mizito-buffer.sqlite'):
+ for name in ('qad.sqlite','chronicle.sqlite','skillbook.sqlite','mizito-buffer.sqlite'):
   with sqlite3.connect(ROOT/'data'/name) as db:
    assert db.execute('pragma integrity_check').fetchone()==('ok',),name
  print('Offline MCP1 catalog and database checks passed.')

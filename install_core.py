@@ -40,7 +40,7 @@ def expected_build(downloaded, tag, source):
 
 def version():
     try: return (PAYLOAD/'core'/'VERSION').read_text(encoding='utf-8-sig').strip() or '0.1.0'
-    except OSError: return '1.0.0'
+    except OSError: return '2.0.0-beta.1'
 
 
 def link_or_copy(src, dest):
@@ -373,10 +373,11 @@ def configure(root, models, enable_mizito=False):
 
 def init_db(root):
     data=root/'data';data.mkdir(exist_ok=True)
-    # The original tool creates registry tables lazily. Initialize the two base databases without importing private data.
-    with sqlite3.connect(data/'qad.sqlite') as c:
-        c.execute('CREATE TABLE IF NOT EXISTS memories (id INTEGER PRIMARY KEY, subject TEXT NOT NULL, content TEXT NOT NULL, source TEXT, created_utc TEXT NOT NULL, updated_utc TEXT NOT NULL)')
-        c.execute('CREATE TABLE IF NOT EXISTS job_runs (id INTEGER PRIMARY KEY, job_name TEXT, status TEXT, details TEXT, started_utc TEXT, completed_utc TEXT)')
+    # Paiesta Mind: qad.sqlite (schema 2), chronicle.sqlite and skillbook.sqlite via the versioned migration.
+    scripts=str(root/'scripts')
+    if scripts not in sys.path: sys.path.insert(0,scripts)
+    import mind_migrate
+    mind_migrate.migrate(root,apply=True)
     with sqlite3.connect(data/'mizito-buffer.sqlite') as c:
         c.execute('CREATE TABLE IF NOT EXISTS responses (id TEXT PRIMARY KEY, time TEXT NOT NULL, tool TEXT NOT NULL, length INTEGER NOT NULL, sha256 TEXT NOT NULL, payload TEXT NOT NULL)')
 

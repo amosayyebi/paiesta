@@ -147,6 +147,23 @@
           "PYTHONIOENCODING": "utf-8"
         }
       },
+      "paiesta-mind": {
+        "type": "local",
+        "command": [
+          "__PAYESTA_ROOT___JSON\\.venv-mcp1\\Scripts\\python.exe",
+          "__PAYESTA_ROOT___JSON\\mcp\\mind.py"
+        ],
+        "cwd": "__PAYESTA_ROOT___JSON",
+        "codemode": true,
+        "environment": {
+          "PAYESTA_ROOT": "__PAYESTA_ROOT___JSON",
+          "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
+          "PAYESTA_CHRONICLE_DB": "__PAYESTA_ROOT___JSON\\data\\chronicle.sqlite",
+          "PAYESTA_SKILLBOOK_DB": "__PAYESTA_ROOT___JSON\\data\\skillbook.sqlite",
+          "PYTHONUTF8": "1",
+          "PYTHONIOENCODING": "utf-8"
+        }
+      },
       "office-documents": {
         "type": "local",
         "command": [

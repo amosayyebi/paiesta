@@ -1,0 +1,47 @@
+# Paiesta self-test and release test evidence
+
+This folder ships inside the Paiesta 2.0.0-beta.1 package. It contains the
+pre-release test plan, the detailed results from the reference machine, and a
+structured self-test report.
+
+| File | Purpose |
+|---|---|
+| `TEST-PLAN.md` | Full pre-release test plan: components, settings, behaviours, 187 test rows and 19 matrices (A–S). |
+| `RESULTS.md` | Detailed results of the reference-machine run, including the exact hardware and per-check outcomes. |
+| `results-selftest-20261222.json` | Structured JSON report from the automated self-test (schema `paiesta-selftest/1`). |
+
+## Running the self-test on your machine
+
+Open the Control Center, go to **Diagnostics → Self-test**, tick the voluntary
+consent box, optionally enable **deep checks**, and press **Run self-test**.
+The run is local and asynchronous. It writes:
+
+- `data/selftest/selftest-<timestamp>.json` and `data/selftest/latest.json`
+- `outputs/selftest/latest.json` (the copy Paiesta can read)
+
+Nothing is uploaded. You can also run the script directly:
+
+```powershell
+& .\.venv-mcp1\Scripts\python.exe -X utf8 scripts\selftest.py --deep --json
+```
+
+Exit code `0` means no check failed; exit code `2` means the report was written
+but at least one check failed. `skip` means a service was not running or an
+upstream dependency was unavailable; it is not a failure.
+
+## Report schema
+
+```json
+{
+  "schema": "paiesta-selftest/1",
+  "version": "2.0.0-beta.1",
+  "mode": "standard | deep",
+  "hardware": { "detected": { }, "backend": "cpu | vulkan | cuda" },
+  "environment": { "python": "", "sqlite": "", "platform": "", "root": "", "free_mib": 0 },
+  "summary": { "total": 0, "pass": 0, "fail": 0, "skip": 0, "blocked": 0, "by_category": { } },
+  "checks": [
+    { "id": "ENV-01", "category": "environment", "name": "", "status": "pass",
+      "detail": "", "priority": "P0", "duration_ms": 0.0 }
+  ]
+}
+```

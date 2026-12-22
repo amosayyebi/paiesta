@@ -1,4 +1,98 @@
-# Paiesta 1.0.0 Release Notes
+# Paiesta 2.0.0-beta.1 Release Notes
+
+This beta introduces **Paiesta Mind**, the persistent learning layer: a
+three-layer memory, offline consolidation, learned skills with a regression
+gate, bounded recall and a Mind tab in the Qt 6 Control Center. It is a beta:
+the tool-level checks pass, while the agent-level benchmark and the OpenCode
+hook check remain open and are listed under known limitations. Version 1.0.0
+remains the recovery route if you need to roll back.
+
+## Paiesta Mind: three memory layers
+- **Chronicle** (رویدادنامه): append-only episodic events in
+  `data/chronicle.sqlite`, with no update or delete trigger. It records what
+  happened; it is not read wholesale into the model context.
+- **QAD**: semantic memory in `data/qad.sqlite`, schema version 2, with
+  supersede history, confidence/importance, evidence links, FTS5 and Persian
+  normalization. "Quick access database" now refers only to this outer layer.
+- **Skillbook** (مهارت‌نامه): procedural skills in `data/skillbook.sqlite`,
+  with versions, trial/active/retired states and run history.
+- Migration from 1.0.0 is versioned and idempotent: it takes a consistent
+  SQLite backup first and can restore all three files together.
+
+## Learning and self-development
+- Offline consolidation ("sleep") runs as the bounded `consolidate` action:
+  idle gate, deterministic extraction, daily/weekly digests, lessons from
+  failures, one atomic transaction and a kill switch. An interrupted run is
+  marked uncertain and is not retried automatically.
+- The skill engine compiles a draft after at least three successful episodes.
+  The regression gate activates a skill only with 100% pass, fewer steps or
+  tokens, and no permission violation. Active skills export to the OpenCode
+  skills folder and can be rolled back in one command.
+- Skills are instruction text only; fenced code and shebang scripts are
+  rejected. Progressive disclosure keeps the index within 200 estimated tokens
+  and a skill body within 800.
+- Weekly reflection builds a competence map and queues proposals. Proposals
+  are never applied automatically: the user approves or rejects them, and an
+  approved override can be rolled back.
+
+## Budgets and context
+- Recall is capped at 5 results and 600 estimated tokens; active memories per
+  subject are capped at 10; recency uses a 30-day half-life; low-score
+  memories are archived.
+- Per-session tool profiles (`memory-documents`, `search`, `scheduler`,
+  `full`) keep the tool schema within budget. The full catalog is 52 tools;
+  the default memory/documents profile is 15 tools and about 2,413 estimated
+  tokens.
+
+## Control Center and operations
+- New **Mind** tab with QAD, Skillbook, Chronicle, Proposals and Learning
+  sub-tabs: search, edit, delete, activate, retire, roll back, approve/reject,
+  backup, export and wipe.
+- `scripts/mind_cli.py` provides the same operations as JSON for automation
+  and tests. Backup uses the SQLite backup API; restore is explicit.
+- Version `2.0.0-beta.1` is read from `payload/core/VERSION` by About, the
+  window title, the installer and package metadata.
+- **Diagnostics → Self-test** sub-tab: the user can voluntarily run the full
+  local self-test on their machine (optional deep checks for live web,
+  document round-trip and model health). A structured JSON report is written
+  to `data/selftest/latest.json` and `outputs/selftest/latest.json` for
+  Paiesta to read; nothing is uploaded.
+- The package ships `selftest/TEST-PLAN.md`, `selftest/RESULTS.md` (detailed
+  per-check results with the reference hardware) and a structured self-test
+  report, so operational test feedback can drive improvements.
+
+## Known limitations and open items
+- **A tool-capable reference model is required.** In the sandbox, Qwen3-0.6B,
+  Qwen3-1.7B Q5_K_M and Qwen3-4B-Instruct-2507 Q3_K_S load on this machine.
+  With a real loaded model and a session tool profile, Qwen3-1.7B Q5_K_M
+  passed 17/30 agent-level tasks and Qwen3-4B-Instruct-2507 Q3_K_S passed
+  9/30; both pass the 3-tool probe 4/4. The 9/10 Persian tool-selection gate
+  is not met by these small models; a larger or higher-bit tool-capable model
+  is recommended. Learning quality is lower with a weak model.
+- **Agent-level benchmark is partial (V2-B03b, V2-E04).** The 30-task direct
+  benchmark passes 30/30 on `tasks-v2.3.json` with a local SearXNG; the
+  agent-level runner is measured for 1.7B and 4B Q3_K_S above, and the
+  three-point efficiency curve was not captured. Numbers are from one machine
+  and are not product guarantees.
+- **Web search validated locally.** A clean native SearXNG
+  (`searxng-windows` v0.2.7) was provisioned on `127.0.0.1:8888` and the 5 web
+  tasks pass. `web_read` now trusts the Windows store via `truststore`, else
+  the `certifi` CA bundle, else the interpreter default, with validation still
+  enabled. Without SearXNG running the web tasks are blocked, not failed.
+- **OpenCode hook check is partial (V2-B04).** The skills path is known, but
+  automatic episode capture and compaction behavior were not verified against
+  the installed OpenCode version.
+- **Persian OCR** remains blocked in this test environment (Tesseract and
+  Persian `tessdata` are not installed).
+- **No automatic changes to core code, `AGENTS.md` or `opencode.json`.**
+  Learning writes only to the Mind databases and the learned-skills folder;
+  changes to operating files require user approval through the proposal queue.
+- **Pre-release status.** This is an experimental beta published for testing;
+  Paiesta Core 1.0.0 remains the stable release and the recovery route.
+
+---
+
+# Paiesta 1.0.0 Release Notes (previous)
 
 This release delivers the Qt 6 Control Center, the adaptive module controller,
 client adapters, tool packages, verified workflows and release tooling. The
