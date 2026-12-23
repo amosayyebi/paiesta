@@ -8,9 +8,20 @@ import sys
 import threading
 import time
 
-MODULES = ("general", "qad", "office", "user_documents", "scheduler_mcp")
+MODULES = ("general", "qad", "mind", "office", "user_documents", "scheduler_mcp")
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE / "module-catalog.json"
+
+
+def trace(event, **fields):
+    path = os.getenv("PAIESTA_CONTROLLER_TRACE", "").strip()
+    if not path:
+        return
+    try:
+        with open(path, "a", encoding="utf-8") as stream:
+            stream.write(json.dumps(dict(event=event, **fields), ensure_ascii=False) + "\n")
+    except OSError:
+        pass
 
 
 def fingerprint():
@@ -89,6 +100,7 @@ class Controller:
         self.recent = False
 
     def start(self):
+        trace("worker_started", module=self.entry.get("name", ""))
         self.worker = subprocess.Popen(
             [sys.executable, self.script, "--paiesta-worker"],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -197,11 +209,27 @@ def manage(script):
         data = json.loads(CATALOG.read_text(encoding="utf-8"))
         if data["digest"] != fingerprint():
             return
-        entry = data["modules"][module]
+        entry = apply_profile(data["modules"][module])
     except (OSError, ValueError, KeyError, TypeError):
         return
+    trace("controller_run", module=module, tools=len(entry.get("tools", [])))
     Controller(script, entry).run()
     raise SystemExit(0)
+
+
+def apply_profile(entry):
+    """Filter a module's tools to the session profile named by PAIESTA_TOOL_PROFILE."""
+    name = os.getenv("PAIESTA_TOOL_PROFILE", "").strip()
+    if not name or name == "full":
+        return entry
+    try:
+        data = json.loads((HERE / "tool-profiles.json").read_text(encoding="utf-8"))
+        allowed = set(data["profiles"][name]["tools"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return entry
+    filtered = dict(entry)
+    filtered["tools"] = [tool for tool in entry["tools"] if tool["name"] in allowed]
+    return filtered
 
 
 if __name__ == "__main__":

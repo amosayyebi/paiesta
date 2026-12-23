@@ -159,7 +159,9 @@ function Set-PaiestaModelConfig {
         [Parameter(Mandatory)][int]$Threads,
         [bool]$LoadOnStartup,
         [bool]$ToolsCapable,
-        [Parameter(Mandatory)][int]$OutputLimit
+        [Parameter(Mandatory)][int]$OutputLimit,
+        [string]$Mmproj = '',
+        [bool]$VisionEnabled = $false
     )
     if ((Owned $services[0]) -or (PortBusy $services[0])) { throw 'Stop llama Router before changing model settings.' }
     if ($Name -notmatch '^[A-Za-z0-9._-]+$') { throw 'Model name may only contain letters, digits, dot, underscore and hyphen.' }
@@ -188,12 +190,14 @@ function Set-PaiestaModelConfig {
         $iniLines.Add("ngl = $Ngl")
         $iniLines.Add("threads = $Threads")
         if ($LoadOnStartup) { $iniLines.Add('load-on-startup = 1') }
+        if ($VisionEnabled -and $Mmproj) { $iniLines.Add("mmproj = $Mmproj") }
     } else {
         $s = $section.Start; $e = $section.End
         $e = Set-IniKey $iniLines $s $e 'ctx-size' $CtxSize
         $e = Set-IniKey $iniLines $s $e 'ngl' $Ngl
         $e = Set-IniKey $iniLines $s $e 'threads' $Threads
         $e = Set-IniKey $iniLines $s $e 'load-on-startup' $(if ($LoadOnStartup) { '1' } else { $null })
+        $e = Set-IniKey $iniLines $s $e 'mmproj' $(if ($VisionEnabled -and $Mmproj) { $Mmproj } else { $null })
     }
     if ($LoadOnStartup) {
         # Exactly one model may auto-load: clear load-on-startup from every other section.
@@ -212,9 +216,10 @@ function Set-PaiestaModelConfig {
     $existingProp = $catalog.PSObject.Properties[$Name]
     if ($IsNew) {
         if ($existingProp) { throw "Model already present in opencode.json: $Name" }
+        $inputList = if ($VisionEnabled -and $Mmproj) { @('text','image') } else { @('text') }
         $entry = [pscustomobject]@{
             name = $Name
-            capabilities = [pscustomobject]@{ tools = [bool]$ToolsCapable; input = @('text'); output = @('text') }
+            capabilities = [pscustomobject]@{ tools = [bool]$ToolsCapable; input = $inputList; output = @('text') }
             limit = [pscustomobject]@{ context = $CtxSize; output = $OutputLimit }
         }
         $catalog | Add-Member -NotePropertyName $Name -NotePropertyValue $entry
@@ -223,6 +228,12 @@ function Set-PaiestaModelConfig {
         $existingProp.Value.capabilities.tools = [bool]$ToolsCapable
         $existingProp.Value.limit.context = $CtxSize
         $existingProp.Value.limit.output = $OutputLimit
+        $inputList = if ($VisionEnabled -and $Mmproj) { @('text','image') } else { @('text') }
+        if ($existingProp.Value.capabilities.PSObject.Properties['input']) {
+            $existingProp.Value.capabilities.input = $inputList
+        } else {
+            $existingProp.Value.capabilities | Add-Member -NotePropertyName input -NotePropertyValue $inputList
+        }
     }
 
     # After a model-free install the agent default can still point at a template
@@ -251,4 +262,108 @@ function Set-PaiestaModelConfig {
     $iniBackup = $entries[0].backup; $jsonBackup = $entries[1].backup; $batBackup = $entries[2].backup
     Log "Model '$Name' saved across models.ini, opencode.json and llama-start.bat (--models-max $limit). Restart Router and Agent to apply. Backups: $iniBackup ; $jsonBackup ; $batBackup"
     if (Get-Command Sync-PaiestaInstallationSnapshot -ErrorAction SilentlyContinue) { Sync-PaiestaInstallationSnapshot }
+}
+
+# ---- Vision / mmproj management (Paiesta 2.0.0, roadmap stage 6) ----
+# A vision-capable model (Gemma 4, Bonsai) needs an image projector (mmproj).
+# The settings page shows whether it is downloaded, offers a download button,
+# and a checkbox that enables/disables it. Disabling removes the mmproj key so
+# the router restarts without the projector and frees memory.
+
+function Get-PaiestaModelCompatibility {
+    $path = Join-Path $root 'models\model-compatibility.json'
+    if (!(Test-Path -LiteralPath $path)) { return $null }
+    try { return (Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json) } catch { return $null }
+}
+
+function Get-PaiestaModelVision {
+    param([Parameter(Mandatory)][string]$Name)
+    $iniFile = Join-Path $root 'models\models.ini'
+    $lines = [Collections.Generic.List[string]]::new([IO.File]::ReadAllLines($iniFile))
+    $section = Find-IniSection $lines $Name
+    if (!$section) { throw "Model not found in models.ini: $Name" }
+    $declared = ''
+    for ($i = $section.Start + 1; $i -lt $section.End; $i++) {
+        if ($lines[$i] -match '^\s*mmproj\s*=\s*(.+?)\s*$') { $declared = $Matches[1] }
+    }
+    $compat = Get-PaiestaModelCompatibility
+    $entry = $null
+    if ($compat -and $compat.models -and $compat.models.PSObject.Properties[$Name]) {
+        $entry = $compat.models.PSObject.Properties[$Name].Value
+    }
+    $visionCapable = $false; $expected = ''; $repo = ''
+    if ($entry) {
+        $visionCapable = [bool]$entry.vision
+        $expected = [string]$entry.mmproj
+        $repo = [string]$entry.repo
+    }
+    if ($expected) {
+        $modelsDir = Join-Path $root 'models'
+        $expected = $expected.Replace('__PAYESTA_MODELS___JSON', $modelsDir).Replace('__PAYESTA_MODELS__', $modelsDir)
+    }
+    $exists = ($declared -and (Test-Path -LiteralPath $declared -PathType Leaf))
+    $enabled = [bool]($declared -and $exists)
+    $expectedExists = [bool]($expected -and (Test-Path -LiteralPath $expected -PathType Leaf))
+    $status = if ($enabled) { 'enabled' } elseif ($declared) { 'missing' } elseif ($visionCapable -and $expectedExists) { 'disabled' } elseif ($visionCapable) { 'not_downloaded' } else { 'not_supported' }
+    return @{
+        Name = $Name; VisionCapable = $visionCapable; Declared = $declared
+        Mmproj = $(if ($declared) { $declared } else { $expected })
+        Exists = [bool]$exists; Enabled = $enabled; Status = $status
+        Repo = $repo; Expected = $expected
+    }
+}
+
+function Set-PaiestaModelVision {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][bool]$Enable, [string]$Mmproj = '')
+    $cur = Get-PaiestaModelCurrentSettings $Name
+    $vision = Get-PaiestaModelVision $Name
+    $path = if ($Mmproj) { $Mmproj } elseif ($vision.Declared) { $vision.Declared } else { $vision.Expected }
+    if ($Enable -and (!$path -or !(Test-Path -LiteralPath $path -PathType Leaf))) {
+        throw "Vision file not found; download the mmproj first. Expected: $path"
+    }
+    Set-PaiestaModelConfig -Name $Name -CtxSize ([int]$cur.CtxSize) -Ngl ([int]$cur.Ngl) `
+        -Threads ([int]$cur.Threads) -LoadOnStartup ([bool]$cur.LoadOnStartup) `
+        -ToolsCapable ([bool]$cur.ToolsCapable) -OutputLimit ([int]$cur.OutputLimit) `
+        -Mmproj $path -VisionEnabled $Enable
+    return (Get-PaiestaModelVision $Name)
+}
+
+function Add-PaiestaModelMmproj {
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [Parameter(Mandatory)][string]$Repo,
+        [Parameter(Mandatory)][string]$File,
+        [string]$Revision = '', [long]$Size = 0, [string]$Sha256 = '', [string]$CacheDir = ''
+    )
+    if (!$CacheDir) { $CacheDir = Join-Path $root ('models\' + ($Repo -replace '/','\')) }
+    $py = Join-Path $root '.venv-mcp1\Scripts\python.exe'
+    $script = Join-Path $PSScriptRoot 'model_ops.py'
+    if (!(Test-Path -LiteralPath $py)) { throw 'Python runtime not found: .venv-mcp1' }
+    $cmdArgs = @('download', $Repo, $File, $CacheDir)
+    if ($Revision) { $cmdArgs += @('--revision', $Revision) }
+    if ($Size -gt 0) { $cmdArgs += @('--size', [string]$Size) }
+    if ($Sha256) { $cmdArgs += @('--sha256', $Sha256) }
+    $raw = & $py $script @cmdArgs 2>&1
+    if ($LASTEXITCODE -ne 0) { throw ('mmproj download failed: ' + (($raw | ForEach-Object { [string]$_ }) -join ' ')) }
+    $result = ((($raw | ForEach-Object { [string]$_ }) -join "`n") | ConvertFrom-Json)
+    return [string]$result.path
+}
+
+function Install-PaiestaModelMmproj {
+    param([Parameter(Mandatory)][string]$Name)
+    $vision = Get-PaiestaModelVision $Name
+    if (!$vision.VisionCapable) { throw "Model $Name is not declared vision-capable in model-compatibility.json." }
+    if (!$vision.Repo) { throw "No Hugging Face repo is recorded for $Name; set it in model-compatibility.json." }
+    $py = Join-Path $root '.venv-mcp1\Scripts\python.exe'
+    $script = Join-Path $PSScriptRoot 'model_ops.py'
+    $listing = & $py $script 'list-mmproj' $vision.Repo 2>&1
+    if ($LASTEXITCODE -ne 0) { throw ('mmproj listing failed: ' + (($listing | ForEach-Object { [string]$_ }) -join ' ')) }
+    $data = ((($listing | ForEach-Object { [string]$_ }) -join "`n") | ConvertFrom-Json)
+    $wanted = Split-Path -Leaf $vision.Expected
+    $match = $data.files | Where-Object { (Split-Path -Leaf $_.file) -eq $wanted } | Select-Object -First 1
+    if (!$match) { $match = $data.files | Select-Object -First 1 }
+    if (!$match) { throw "No mmproj file found in $($vision.Repo)." }
+    $path = Add-PaiestaModelMmproj -Name $Name -Repo $vision.Repo -File $match.file `
+        -Revision $data.revision -Size ([long]$match.bytes) -Sha256 ([string]$match.sha256)
+    return (Set-PaiestaModelVision -Name $Name -Enable $true -Mmproj $path)
 }

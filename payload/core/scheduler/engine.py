@@ -26,8 +26,16 @@ def db():
     finally: c.close()
 
 def validate(action,args):
+    if action=='consolidate':
+        if not isinstance(args,dict) or set(args)!={'max_episodes'}: raise ValueError('consolidate takes only max_episodes')
+        v=args['max_episodes']
+        if type(v) is not int or not 1<=v<=100: raise ValueError('max_episodes must be an integer 1..100')
+        return
+    if action=='reflect':
+        if not isinstance(args,dict) or set(args)!={'period'} or args['period'] not in ('week',): raise ValueError('reflect takes only period=week')
+        return
     fields={'memory_add':{'subject','content'},'memory_search':{'query'},'web_search':{'query'}}
-    if action not in fields or not isinstance(args,dict) or set(args)!=fields[action]: raise ValueError('Allowed actions: memory_add(subject, content), memory_search(query), web_search(query)')
+    if action not in fields or not isinstance(args,dict) or set(args)!=fields[action]: raise ValueError('Allowed actions: memory_add(subject, content), memory_search(query), web_search(query), consolidate(max_episodes), reflect(period)')
     for field,v in args.items():
         limit=500 if action=='web_search' else 4000
         if not isinstance(v,str) or not v.strip() or len(v)>limit: raise ValueError(f'{field}: nonempty text, max {limit} characters')
@@ -86,7 +94,20 @@ def tick():
         c.execute('INSERT INTO scheduler_runs(id,task_id,started,status) VALUES(?,?,?,?)',(rid,t['id'],started,'running'))
         c.execute('UPDATE scheduler_tasks SET attempts=attempts+1 WHERE id=?',(t['id'],))
     try:
-        if t['action']=='web_search':
+        if t['action'] in ('consolidate','reflect'):
+            worker='consolidate_worker.py' if t['action']=='consolidate' else 'reflect_worker.py'
+            p=subprocess.run([sys.executable,str(ROOT/'scheduler'/worker)],input=dump(args),encoding='utf-8',capture_output=True,timeout=300,cwd=ROOT,env=dict(os.environ,PYTHONUTF8='1',PAYESTA_ROOT=str(ROOT)),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+            if p.returncode: raise RuntimeError('Mind worker failed: '+p.stderr[-1000:])
+            result=json.loads(p.stdout)
+            if result.get('postponed'):
+                with db() as c:
+                    ended=utc()
+                    c.execute("UPDATE scheduler_runs SET finished=?,status=?,detail=? WHERE id=?",(ended,'success',dump(result),rid))
+                    c.execute("UPDATE scheduler_tasks SET attempts=MAX(attempts-1,0),next_due=?,last_status=?,last_detail=? WHERE id=?",(time.time()+t['interval'],'postponed','chat model active',t['id']))
+                    c.execute('INSERT INTO job_runs(job_name,status,details,started_utc,completed_utc) VALUES(?,?,?,?,?)',(t['name'],'postponed',dump({'run_id':rid,'detail':result}),started,ended))
+            else:
+                with db() as c: finish(c,t,rid,started,'success',dump(result))
+        elif t['action']=='web_search':
             p=subprocess.run([sys.executable,str(ROOT/'scheduler'/'search_worker.py')],input=dump(args),encoding='utf-8',capture_output=True,timeout=60,cwd=ROOT,env=dict(os.environ,PYTHONUTF8='1',PAYESTA_ROOT=str(ROOT),PAYESTA_RESEARCH_AUDIT_DB=str(ROOT/'outputs'/'searxng-research-audit.sqlite'),PAYESTA_SEARXNG_URL='http://127.0.0.1:8888'),creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
             if p.returncode: raise RuntimeError('Search worker failed: '+p.stderr[-1000:])
             result=json.loads(p.stdout)

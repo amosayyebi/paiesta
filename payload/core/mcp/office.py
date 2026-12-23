@@ -547,4 +547,6 @@ finally {
 
 
 if __name__ == '__main__':
+    import module_controller
+    module_controller.manage(__file__)
     mcp.run(transport='stdio')

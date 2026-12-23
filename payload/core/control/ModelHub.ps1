@@ -136,28 +136,60 @@ function Show-PaiestaModelSettings {
     if (!$script:model_mg.SelectedRows.Count) { throw 'یک مدل را از جدول انتخاب کنید.' }
     $name = [string]$script:model_mg.SelectedRows[0].Cells[0].Value
     $current = Get-PaiestaModelCurrentSettings $name
+    $vision = Get-PaiestaModelVision $name
 
-    $d = New-Object Windows.Forms.Form; $d.Text = "تنظیمات مدل — $name"; $d.Size = New-Object Drawing.Size(480,420)
+    $d = New-Object Windows.Forms.Form; $d.Text = "تنظیمات مدل — $name"; $d.Size = New-Object Drawing.Size(540,540)
     $d.StartPosition = 'CenterParent'; $d.FormBorderStyle = 'FixedDialog'; $d.MaximizeBox = $false; $d.MinimizeBox = $false
-    $layout = New-Object Windows.Forms.TableLayoutPanel; $layout.Dock = 'Fill'; $layout.ColumnCount = 2; $layout.RowCount = 8
+    $layout = New-Object Windows.Forms.TableLayoutPanel; $layout.Dock = 'Fill'; $layout.ColumnCount = 2; $layout.RowCount = 10
     $layout.Padding = New-Object Windows.Forms.Padding(12)
     [void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',45))
     [void]$layout.ColumnStyles.Add([Windows.Forms.ColumnStyle]::new('Percent',55))
     $d.Controls.Add($layout)
     $fields = Add-PaiestaModelFieldGrid $layout 0 $current
+
+    $visionLabel = New-Object Windows.Forms.Label; $visionLabel.AutoSize = $true; $visionLabel.Text = 'پردازش تصویر (mmproj)'
+    $visionStatus = New-Object Windows.Forms.Label; $visionStatus.AutoSize = $true
+    $visionStatus.Text = switch ($vision.Status) {
+        'enabled' { "فعال — $($vision.Declared)" }
+        'missing' { "فایل اعلام‌شده پیدا نشد — $($vision.Declared)" }
+        'not_downloaded' { "دانلود نشده — انتظار: $($vision.Expected)" }
+        default { 'این مدل پردازش تصویر ندارد.' }
+    }
+    $visionCheck = New-Object Windows.Forms.CheckBox; $visionCheck.AutoSize = $true
+    $visionCheck.Text = 'فعال بودن پردازش تصویر (خاموش = ریستارت لاما سرور بدون تصویر)'
+    $visionCheck.Checked = [bool]$vision.Enabled
+    $visionCheck.Enabled = [bool]$vision.Exists
+    $visionDl = New-Object Windows.Forms.Button; $visionDl.AutoSize = $true
+    $visionDl.Text = 'دانلود فایل پردازش تصویر (mmproj)'
+    $visionDl.Enabled = [bool]($vision.VisionCapable -and !$vision.Exists)
+    $layout.Controls.Add($visionLabel, 0, 6); $layout.Controls.Add($visionStatus, 1, 6)
+    $layout.Controls.Add($visionDl, 0, 7); $layout.Controls.Add($visionCheck, 1, 7)
+
     $status = New-Object Windows.Forms.Label; $status.Dock = 'Top'; $status.Height = 40; $status.Text = 'تغییرات روی models.ini + opencode.json + llama-start.bat با هم اعمال می‌شود.'
-    $layout.Controls.Add($status,0,6); $layout.SetColumnSpan($status,2)
+    $layout.Controls.Add($status,0,8); $layout.SetColumnSpan($status,2)
     $save = New-Object Windows.Forms.Button; $save.Text = 'ذخیرهٔ تنظیمات مدل'
     $modelRefresh = $script:model_refresh
+    $visionDl.Add_Click({
+        try {
+            $visionStatus.Text = 'در حال دریافت فهرست فایل‌های mmproj…'
+            $result = Install-PaiestaModelMmproj -Name $name
+            $visionCheck.Checked = [bool]$result.Enabled
+            $visionCheck.Enabled = [bool]$result.Exists
+            $visionDl.Enabled = $false
+            $visionStatus.Text = "فعال — $($result.Declared)"
+            & $modelRefresh
+        } catch { $visionStatus.Text = $_.Exception.Message }
+    }.GetNewClosure())
     $save.Add_Click({
         try {
             Set-PaiestaModelConfig -Name $name -CtxSize ([int]$fields.Ctx.Value) -Ngl ([int]$fields.Ngl.Value) -Threads ([int]$fields.Threads.Value) `
-                -LoadOnStartup $fields.Startup.Checked -ToolsCapable $fields.Tools.Checked -OutputLimit ([int]$fields.Output.Value)
+                -LoadOnStartup $fields.Startup.Checked -ToolsCapable $fields.Tools.Checked -OutputLimit ([int]$fields.Output.Value) `
+                -Mmproj ([string]$vision.Mmproj) -VisionEnabled ([bool]$visionCheck.Checked)
             & $modelRefresh
             $d.DialogResult = 'OK'; $d.Close()
         } catch { $status.Text = $_.Exception.Message }
     }.GetNewClosure())
-    $layout.Controls.Add($save,1,7)
+    $layout.Controls.Add($save,1,9)
     try { Invoke-PaiestaTheme $d } catch {}
     [void]$d.ShowDialog($form); $d.Dispose()
 }

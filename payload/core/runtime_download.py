@@ -125,6 +125,12 @@ def list_model_files(repo):
     return rev, out
 
 
+def find_mmproj_files(repo):
+    """Return (revision, auxiliary mmproj files) for a HuggingFace repo."""
+    revision, files = list_model_files(repo)
+    return revision, [f for f in files if f['kind'] == 'auxiliary']
+
+
 def download_model(cache, repo, filename, revision=None, size=None, digest=None):
     """Fetch one GGUF file from HuggingFace and verify it before publishing.
 

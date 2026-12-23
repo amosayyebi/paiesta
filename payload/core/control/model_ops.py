@@ -12,11 +12,16 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # installed root ($root)
-from runtime_download import list_model_files, download_model  # noqa: E402
+from runtime_download import list_model_files, find_mmproj_files, download_model  # noqa: E402
 
 
 def cmd_list_files(args):
     revision, files = list_model_files(args.repo)
+    print(json.dumps({'repo': args.repo, 'revision': revision, 'files': files}))
+
+
+def cmd_list_mmproj(args):
+    revision, files = find_mmproj_files(args.repo)
     print(json.dumps({'repo': args.repo, 'revision': revision, 'files': files}))
 
 
@@ -33,6 +38,10 @@ def main():
     p_list = sub.add_parser('list-files')
     p_list.add_argument('repo')
     p_list.set_defaults(func=cmd_list_files)
+
+    p_mmproj = sub.add_parser('list-mmproj')
+    p_mmproj.add_argument('repo')
+    p_mmproj.set_defaults(func=cmd_list_mmproj)
 
     p_dl = sub.add_parser('download')
     p_dl.add_argument('repo')

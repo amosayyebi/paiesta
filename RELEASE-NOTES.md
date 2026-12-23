@@ -1,4 +1,182 @@
-# Paiesta 1.0.0 Release Notes
+# Paiesta 2.0.0 Release Notes
+
+Paiesta 2.0.0 is the stable release of the client-neutral Core. It builds on
+Paiesta Mind (beta 1) and the integration contract, adapters, governance and
+durable tasks (beta 2) and adds the runtime control plane, a durable task
+worker, bounded context assembly, Gemma 4 and Bonsai 2/2.5 model support, and
+vision (mmproj) management in the Control Center.
+
+## Runtime control plane
+- **Cancellation**: in-flight tool calls can be cancelled before or during
+  execution through the Core API, the MCP bridge and tool governance. A
+  cancelled call terminates its MCP subprocess and returns a permanent
+  `cancelled` error.
+- **Approvals**: high-impact operations (file writes, Office/PDF creation,
+  copies and publish steps) require approval when the session policy asks for
+  it. A pending approval is created and returned as `approval_required`; the
+  decision verifies the session, tool and argument digest, and rejects with
+  `approval_rejected` or `approval_mismatch`.
+- **Retry policy**: only `recoverable` errors are retried, with bounded
+  attempts (1-5) and exponential backoff plus jitter. `uncertain` results are
+  never retried. Every attempt is recorded in `operation_attempts`.
+- **Core API additions**: `POST /v1/tools/cancel`, `POST /v1/context/assemble`,
+  `GET /v1/approvals`, `POST /v1/approvals/{id}/decision`, `GET /v1/audit`,
+  `GET /v1/metrics`, `POST /v1/operations/{id}/cancel`, `POST /v1/tasks/{id}/run`
+  and `POST /v1/tasks/{id}/cancel`.
+
+## Durable task worker
+- `tasks/worker.py` claims a task lease, resumes from the last completed step,
+  uses per-step idempotency keys, heartbeats the lease, checkpoints
+  `step_done`/`step_failed`, verifies completion and releases the lease.
+- Stale leases are reclaimed on serve; a cancelled task is interrupted and
+  released cleanly.
+
+## Context assembly and tool profiles
+- `POST /v1/context/assemble` builds a bounded context from QAD memory recall,
+  the Skillbook index and session state.
+- A new `agent` tool profile keeps the tool schema within budget for agent
+  sessions.
+
+## Model layer: Gemma 4 and Bonsai 2 / 2.5
+- `payload/core/models/model-compatibility.json` is the capability registry.
+  Gemma 4 entries declare tools, parallel tool calls, JSON schema and vision.
+  Bonsai 2 and Bonsai 2.5 are supported on the bundled standard `llama-server`
+  (PrismML provenance). PrismML-fork-only variants are listed as
+  `unsupported-fork-required` and are never attempted silently.
+- `opencode.json` and `models.ini` add Gemma 4 tool/vision capabilities and
+  Bonsai 2 / 2.5 entries.
+
+## Vision / mmproj management
+- Model settings show whether the mmproj file is downloaded, offer a Download
+  button, and provide a Vision enabled checkbox. Disabling vision removes the
+  mmproj from `models.ini` so llama-server restarts without image processing
+  when memory is tight.
+- Implemented in both the PowerShell control scripts and the Qt Control
+  Center; `control/model_ops.py` gains `list-mmproj`.
+
+## Verification
+- `scripts/TEST-2.0.0.py` (36 checks) covers cancellation, approvals,
+  retry/uncertain handling, the durable worker, context assembly, the agent
+  profile, verification coverage, audit/metrics and HTTP routes.
+- Beta 2 regression suite (41 checks) and the Beta 1 suites remain green.
+
+## Known limitations and open items
+- **Live client conformance is partial.** OpenCode and OpenClaw adapters are
+  optional and tested for detection, registration, state and skill export;
+  automatic hook capture and compaction behavior against installed client
+  versions were not verified in this environment.
+- **OpenAI-compatible adapter is a documented subset.** It is loopback-only
+  and does not claim full remote-provider compatibility or streaming parity.
+- **Bonsai 2 / 2.5 artifacts.** The standard llama-server variants are wired
+  through the registry; the exact GGUF file names, repos and SHA-256 digests
+  must be recorded when the artifacts are downloaded. Fork-required variants
+  are out of scope for 2.0.0.
+- **Gemma 4 template check.** Tool-call format and chat template must be
+  confirmed against the bundled llama.cpp build before enabling tools; vision
+  requires the mmproj file.
+- **Persian OCR remains blocked** in this environment (Tesseract and Persian
+  `tessdata` are not installed).
+- **No automatic changes to core code, `AGENTS.md` or `opencode.json`.**
+  Learning writes only to Mind databases and learned-skills folders; operating
+  file changes require user approval through the proposal queue.
+
+---
+
+# Paiesta 2.0.0-beta.1 Release Notes (previous)
+
+This beta introduces **Paiesta Mind**, the persistent learning layer: a
+three-layer memory, offline consolidation, learned skills with a regression
+gate, bounded recall and a Mind tab in the Qt 6 Control Center. It is a beta:
+the tool-level checks pass, while the agent-level benchmark and the OpenCode
+hook check remain open and are listed under known limitations. Version 1.0.0
+remains the recovery route if you need to roll back.
+
+## Paiesta Mind: three memory layers
+- **Chronicle** (رویدادنامه): append-only episodic events in
+  `data/chronicle.sqlite`, with no update or delete trigger. It records what
+  happened; it is not read wholesale into the model context.
+- **QAD**: semantic memory in `data/qad.sqlite`, schema version 2, with
+  supersede history, confidence/importance, evidence links, FTS5 and Persian
+  normalization. "Quick access database" now refers only to this outer layer.
+- **Skillbook** (مهارت‌نامه): procedural skills in `data/skillbook.sqlite`,
+  with versions, trial/active/retired states and run history.
+- Migration from 1.0.0 is versioned and idempotent: it takes a consistent
+  SQLite backup first and can restore all three files together.
+
+## Learning and self-development
+- Offline consolidation ("sleep") runs as the bounded `consolidate` action:
+  idle gate, deterministic extraction, daily/weekly digests, lessons from
+  failures, one atomic transaction and a kill switch. An interrupted run is
+  marked uncertain and is not retried automatically.
+- The skill engine compiles a draft after at least three successful episodes.
+  The regression gate activates a skill only with 100% pass, fewer steps or
+  tokens, and no permission violation. Active skills export to the OpenCode
+  skills folder and can be rolled back in one command.
+- Skills are instruction text only; fenced code and shebang scripts are
+  rejected. Progressive disclosure keeps the index within 200 estimated tokens
+  and a skill body within 800.
+- Weekly reflection builds a competence map and queues proposals. Proposals
+  are never applied automatically: the user approves or rejects them, and an
+  approved override can be rolled back.
+
+## Budgets and context
+- Recall is capped at 5 results and 600 estimated tokens; active memories per
+  subject are capped at 10; recency uses a 30-day half-life; low-score
+  memories are archived.
+- Per-session tool profiles (`memory-documents`, `search`, `scheduler`,
+  `full`) keep the tool schema within budget. The full catalog is 52 tools;
+  the default memory/documents profile is 15 tools and about 2,413 estimated
+  tokens.
+
+## Control Center and operations
+- New **Mind** tab with QAD, Skillbook, Chronicle, Proposals and Learning
+  sub-tabs: search, edit, delete, activate, retire, roll back, approve/reject,
+  backup, export and wipe.
+- `scripts/mind_cli.py` provides the same operations as JSON for automation
+  and tests. Backup uses the SQLite backup API; restore is explicit.
+- Version `2.0.0-beta.1` is read from `payload/core/VERSION` by About, the
+  window title, the installer and package metadata.
+- **Diagnostics → Self-test** sub-tab: the user can voluntarily run the full
+  local self-test on their machine (optional deep checks for live web,
+  document round-trip and model health). A structured JSON report is written
+  to `data/selftest/latest.json` and `outputs/selftest/latest.json` for
+  Paiesta to read; nothing is uploaded.
+- The package ships `selftest/TEST-PLAN.md`, `selftest/RESULTS.md` (detailed
+  per-check results with the reference hardware) and a structured self-test
+  report, so operational test feedback can drive improvements.
+
+## Known limitations and open items
+- **A tool-capable reference model is required.** In the sandbox, Qwen3-0.6B,
+  Qwen3-1.7B Q5_K_M and Qwen3-4B-Instruct-2507 Q3_K_S load on this machine.
+  With a real loaded model and a session tool profile, Qwen3-1.7B Q5_K_M
+  passed 17/30 agent-level tasks and Qwen3-4B-Instruct-2507 Q3_K_S passed
+  9/30; both pass the 3-tool probe 4/4. The 9/10 Persian tool-selection gate
+  is not met by these small models; a larger or higher-bit tool-capable model
+  is recommended. Learning quality is lower with a weak model.
+- **Agent-level benchmark is partial (V2-B03b, V2-E04).** The 30-task direct
+  benchmark passes 30/30 on `tasks-v2.3.json` with a local SearXNG; the
+  agent-level runner is measured for 1.7B and 4B Q3_K_S above, and the
+  three-point efficiency curve was not captured. Numbers are from one machine
+  and are not product guarantees.
+- **Web search validated locally.** A clean native SearXNG
+  (`searxng-windows` v0.2.7) was provisioned on `127.0.0.1:8888` and the 5 web
+  tasks pass. `web_read` now trusts the Windows store via `truststore`, else
+  the `certifi` CA bundle, else the interpreter default, with validation still
+  enabled. Without SearXNG running the web tasks are blocked, not failed.
+- **OpenCode hook check is partial (V2-B04).** The skills path is known, but
+  automatic episode capture and compaction behavior were not verified against
+  the installed OpenCode version.
+- **Persian OCR** remains blocked in this test environment (Tesseract and
+  Persian `tessdata` are not installed).
+- **No automatic changes to core code, `AGENTS.md` or `opencode.json`.**
+  Learning writes only to the Mind databases and the learned-skills folder;
+  changes to operating files require user approval through the proposal queue.
+- **Pre-release status.** This is an experimental beta published for testing;
+  Paiesta Core 1.0.0 remains the stable release and the recovery route.
+
+---
+
+# Paiesta 1.0.0 Release Notes (previous)
 
 This release delivers the Qt 6 Control Center, the adaptive module controller,
 client adapters, tool packages, verified workflows and release tooling. The

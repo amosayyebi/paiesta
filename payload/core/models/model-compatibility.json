@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "note": "Model capability registry (Paiesta 2.0.0, roadmap stages 4-6). Rich descriptors live here; opencode.json keeps only the OpenCode-safe subset (capabilities.tools, capabilities.input, limit). A model is supported for a family only when it runs on the bundled standard llama-server; fork-required artifacts are listed as unsupported and never attempted silently.",
+  "engine": {
+    "name": "llama-server",
+    "mode": "router",
+    "standard_only": true,
+    "notes": "Bundled standard llama.cpp build with --jinja. Gemma 4 and Bonsai 2/2.5 must load here. PrismML-fork-only variants are out of scope."
+  },
+  "descriptor_fields": [
+    "family", "version", "engine", "requires_fork", "supports_tools", "tool_call_format",
+    "supports_parallel_tools", "supports_json_schema", "thinking", "vision", "chat_template",
+    "context", "output", "mmproj", "repo", "hardware_profile", "status", "sha256"
+  ],
+  "models": {
+    "mtp-gemma-4-E2B-it-Q8_0": {
+      "family": "gemma4",
+      "version": "4",
+      "engine": "llama-server-standard",
+      "requires_fork": false,
+      "supports_tools": true,
+      "tool_call_format": "gemma4",
+      "supports_parallel_tools": true,
+      "supports_json_schema": true,
+      "thinking": false,
+      "vision": true,
+      "chat_template": "gemma4",
+      "context": 32768,
+      "output": 4096,
+      "mmproj": "__PAYESTA_MODELS___JSON\\unsloth\\gemma-4-E2B-it-GGUF\\mmproj-gemma-4-E2B-it-F16.gguf",
+      "repo": "unsloth/gemma-4-E2B-it-GGUF",
+      "hardware_profile": "reference-7.7gb",
+      "status": "supported",
+      "sha256": null,
+      "notes": "Tool-call format and template must be confirmed against the bundled llama.cpp build (Stage 0) before enabling tools=true; vision requires the mmproj file."
+    },
+    "bonsai-2": {
+      "family": "bonsai",
+      "version": "2",
+      "engine": "llama-server-standard",
+      "requires_fork": false,
+      "supports_tools": true,
+      "tool_call_format": "bonsai",
+      "supports_parallel_tools": false,
+      "supports_json_schema": true,
+      "thinking": false,
+      "vision": true,
+      "chat_template": "bonsai",
+      "context": 32768,
+      "output": 4096,
+      "mmproj": null,
+      "repo": null,
+      "hardware_profile": "reference-7.7gb",
+      "status": "supported-standard-llama-server",
+      "provenance": "prismml",
+      "sha256": null,
+      "notes": "Standard llama-server variant only. Record the exact GGUF name, repo and SHA-256 on download; fork-required variants are listed under unsupported."
+    },
+    "bonsai-2.5": {
+      "family": "bonsai",
+      "version": "2.5",
+      "engine": "llama-server-standard",
+      "requires_fork": false,
+      "supports_tools": true,
+      "tool_call_format": "bonsai",
+      "supports_parallel_tools": false,
+      "supports_json_schema": true,
+      "thinking": false,
+      "vision": true,
+      "chat_template": "bonsai",
+      "context": 32768,
+      "output": 4096,
+      "mmproj": null,
+      "repo": null,
+      "hardware_profile": "reference-7.7gb",
+      "status": "supported-standard-llama-server",
+      "provenance": "prismml",
+      "sha256": null,
+      "notes": "Standard llama-server variant only. Record the exact GGUF name, repo and SHA-256 on download; fork-required variants are listed under unsupported."
+    },
+    "bonsai-2-fork": {
+      "family": "bonsai",
+      "version": "2",
+      "engine": "prismml-fork",
+      "requires_fork": true,
+      "status": "unsupported-fork-required",
+      "notes": "Requires a PrismML fork of llama.cpp. Out of scope for 2.0.0; never attempted silently."
+    },
+    "bonsai-2.5-fork": {
+      "family": "bonsai",
+      "version": "2.5",
+      "engine": "prismml-fork",
+      "requires_fork": true,
+      "status": "unsupported-fork-required",
+      "notes": "Requires a PrismML fork of llama.cpp. Out of scope for 2.0.0; never attempted silently."
+    }
+  }
+}

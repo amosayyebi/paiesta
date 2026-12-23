@@ -146,3 +146,39 @@ function Get-PaiestaServiceState {
     }
     return $state
 }
+
+# Vision status per model (Paiesta 2.0.0): enabled (mmproj present), missing
+# (declared but file absent), not_downloaded (vision-capable in the registry),
+# or not_supported.
+function Get-PaiestaModelVisionSummary {
+    $iniFile = Join-Path $root 'models\models.ini'
+    if (!(Test-Path -LiteralPath $iniFile)) { return @() }
+    $compat = $null
+    $compatFile = Join-Path $root 'models\model-compatibility.json'
+    if (Test-Path -LiteralPath $compatFile) {
+        try { $compat = Get-Content -LiteralPath $compatFile -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $compat = $null }
+    }
+    $entries = @{}; $section = ''
+    foreach ($line in [IO.File]::ReadAllLines($iniFile)) {
+        if ($line -match '^\s*\[([^\]]+)\]') { $section = $Matches[1]; continue }
+        if (!$section -or $section -eq '*') { continue }
+        if ($line -match '^\s*([A-Za-z0-9_-]+)\s*=\s*(.+?)\s*$') {
+            if (!$entries.ContainsKey($section)) { $entries[$section] = @{} }
+            $entries[$section][$Matches[1].ToLowerInvariant()] = $Matches[2]
+        }
+    }
+    $out = @()
+    foreach ($name in ($entries.Keys | Sort-Object)) {
+        $e = $entries[$name]
+        if (!$e.ContainsKey('model')) { continue }
+        $declared = if ($e.ContainsKey('mmproj')) { $e['mmproj'] } else { '' }
+        $exists = [bool]($declared -and (Test-Path -LiteralPath $declared -PathType Leaf))
+        $capable = $false
+        if ($compat -and $compat.models -and $compat.models.PSObject.Properties[$name]) {
+            $capable = [bool]$compat.models.PSObject.Properties[$name].Value.vision
+        }
+        $status = if ($exists) { 'enabled' } elseif ($declared) { 'missing' } elseif ($capable) { 'not_downloaded' } else { 'not_supported' }
+        $out += [pscustomobject]@{ name = $name; vision = $status; mmproj = $declared }
+    }
+    return $out
+}

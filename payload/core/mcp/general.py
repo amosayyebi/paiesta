@@ -57,4 +57,7 @@ def python_version()->str:
     import sys
     return sys.version
 
-if __name__=='__main__':mcp.run(transport='stdio')
+if __name__=='__main__':
+    import module_controller
+    module_controller.manage(__file__)
+    mcp.run(transport='stdio')

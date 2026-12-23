@@ -1,8 +1,10 @@
 # Paiesta Core
 
-**v1.0.0 — Qt 6 Control Center, adaptive module controller, client adapters, tool packages and verified workflows. See RELEASE-NOTES.md for verified scope and known limitations.**
+**v2.0.0 — Client-neutral Paiesta Core: versioned integration contract, loopback Core API, replaceable client adapters, governed tool execution with verification/idempotency, memory event ingestion and durable recoverable tasks. Paiesta Mind from beta 1 remains included. See RELEASE-NOTES.md for verified scope and known limitations.**
 
-Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desktop is the interaction layer, llama.cpp hosts compatible local GGUF models, and 57 core MCP tools provide document, file, QAD memory, search and scheduling operations. The Control Center manages services, models, resources and tasks. Optional Mizito integration is disabled by default; read-only project retrieval was previously tested.
+Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desktop remains the default interaction layer, but Core no longer requires it to start; llama.cpp hosts compatible local GGUF models, and 53 core MCP tools provide document, file, Paiesta Mind memory, search and scheduling operations. Paiesta Mind keeps episodic events in the append-only Chronicle, semantic memories in QAD and learned procedures in the Skillbook; per-session tool profiles keep the context budget bounded. The Control Center manages services, models, resources, tasks and Mind. Optional Mizito integration is disabled by default; read-only project retrieval was previously tested.
+
+Beta 2 adds a local, loopback-only HTTP/JSON Core API (`scripts/core_api.py`, default `127.0.0.1:8892`, bearer token in `data/core-token`), a versioned Agent Event schema, optional OpenCode/OpenClaw/OpenAI-compatible adapters, tool governance with post-execution verification and idempotency, and a durable `data/tasks.sqlite` task store with checkpoints and safe resume. See `payload/core/integration/README.md` for endpoints, token handling and adapter/task semantics.
 
 ## Installation and testing
 
@@ -22,6 +24,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\INSTALL-CORE.ps1 `
 Enter a folder of trusted GGUF files to copy them into the installation, press Enter to skip, or type `:download` to download a model. On integrated graphics the installer offers Vulkan or CPU. Vulkan requires a compatible graphics driver. For unattended installation, pass `-NonInteractive -ModelsSource <folder> -RuntimeKind vulkan` (or `cpu`); omit the folder to skip models, or explicitly choose a download profile such as `-ModelProfile ultralight`.
 
 Start the new Control Center via `OPEN-CONTROL.vbs` and Start All. Run `TEST-CORE.ps1`, `TEST-SCHEDULER.ps1` and `CHECK-OPENCODE.ps1`. Use a separate test installation, not an existing data directory.
+
+**Voluntary self-test and packaged test evidence:** open the Control Center, go to **Diagnostics → Self-test**, tick the consent box (optionally enable deep checks) and press **Run self-test**. It runs local checks asynchronously and writes a structured report to `data/selftest/latest.json` and `outputs/selftest/latest.json`; nothing is uploaded. The package includes `selftest/TEST-PLAN.md` (the full pre-release plan), `selftest/RESULTS.md` (detailed results with the reference hardware) and a structured self-test JSON report.
 
 If your configured package mirror cannot resolve a pinned dependency, try the official PyPI index by setting `$env:PIP_INDEX_URL = 'https://pypi.org/simple'` in the current PowerShell session and retry into a new empty directory.
 

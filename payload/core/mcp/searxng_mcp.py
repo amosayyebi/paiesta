@@ -113,13 +113,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 _OPENER = urllib.request.build_opener(NoRedirect(), urllib.request.ProxyHandler({}))
 # System TLS trust (Windows certificate store) with validation left enabled.
-# Import is optional: if truststore is unavailable, default certificate validation remains active.
+# Import is optional: if truststore is unavailable, fall back to the certifi CA
+# bundle when present, then to the interpreter's default certificate validation.
 import ssl as _paiesta_ssl
 try:
     import truststore as _paiesta_truststore
     _WEB_TLS_CONTEXT = _paiesta_truststore.SSLContext(_paiesta_ssl.PROTOCOL_TLS_CLIENT)
 except ImportError:
-    _WEB_TLS_CONTEXT = _paiesta_ssl.create_default_context()
+    try:
+        import certifi as _paiesta_certifi
+        _WEB_TLS_CONTEXT = _paiesta_ssl.create_default_context(cafile=_paiesta_certifi.where())
+    except ImportError:
+        _WEB_TLS_CONTEXT = _paiesta_ssl.create_default_context()
 from public_https import public_url, opener as public_opener
 _WEB_OPENER = public_opener(_WEB_TLS_CONTEXT)
 
@@ -940,4 +945,6 @@ def scholarly_resolve(doi_or_url: str, title: str = "", research_id: str = "") -
 
 
 if __name__ == "__main__":
+    import module_controller
+    module_controller.manage(__file__)
     mcp.run(transport="stdio")
