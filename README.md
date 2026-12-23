@@ -18,7 +18,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v1.0.0 stable](https://github.com/amosayyebi/paiesta/releases/tag/v1.0.0) · [v2.0.0-beta.1 experimental](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0-beta.1) |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v2.0.0 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0) · [v1.0.0 previous](https://github.com/amosayyebi/paiesta/releases/tag/v1.0.0) |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
@@ -27,36 +27,40 @@ The names above describe the intended product family. A branch or spin should be
 
 ## Releases
 
-### Stable release: Paiesta Core v1.0.0
+### Stable release: Paiesta Core v2.0.0
 
-**Paiesta Core v1.0.0** remains the stable release and the recovery route.
+**Paiesta Core v2.0.0** is the stable release.
+
+- Release page: [github.com/amosayyebi/paiesta/releases/tag/v2.0.0](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0)
+- Release package (ZIP, includes Qt 6 Control Center): [paiesta-2.0.0-release.zip](https://github.com/amosayyebi/paiesta/releases/download/v2.0.0/paiesta-2.0.0-release.zip)
+- Checksums: [paiesta-2.0.0-release.zip.sha256](https://github.com/amosayyebi/paiesta/releases/download/v2.0.0/paiesta-2.0.0-release.zip.sha256)
+- Source archive (ZIP): [paiesta-2.0.0.zip](https://github.com/amosayyebi/paiesta/archive/refs/tags/v2.0.0.zip)
+- Source branch: [`Paiesta-core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core)
+- Installation and requirements: see the [`Paiesta-core` README](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/README.md)
+
+Highlights of 2.0.0:
+
+- Paiesta Mind: three-layer memory (Chronicle, QAD, Skillbook), offline consolidation, learned skills with a regression gate, bounded recall and a Mind tab in the Qt 6 Control Center.
+- Client-neutral Core with a versioned integration contract, loopback-only Core API and replaceable client adapters.
+- Tool governance: verification, idempotency, approval gates, cancellation, bounded retry and audit/metrics.
+- Durable task worker with lease, heartbeat, resume and stale-lease reclaim; bounded context assembly and the `agent` tool profile.
+- Gemma 4 and Bonsai 2 / 2.5 support through the model compatibility registry, plus vision (mmproj) download and enable/disable controls in model settings.
+- Voluntary Diagnostics self-test with packaged test plan and reference results.
+
+### Previous stable release: Paiesta Core v1.0.0
+
+**Paiesta Core v1.0.0** remains available as the previous release and recovery route.
 
 - Release page: [github.com/amosayyebi/paiesta/releases/tag/v1.0.0](https://github.com/amosayyebi/paiesta/releases/tag/v1.0.0)
 - Release package (ZIP, includes Qt 6 Control Center): [paiesta-1.0.0-release.zip](https://github.com/amosayyebi/paiesta/releases/download/v1.0.0/paiesta-1.0.0-release.zip)
 - Source archive (ZIP): [paiesta-1.0.0.zip](https://github.com/amosayyebi/paiesta/archive/refs/tags/v1.0.0.zip)
-- Source branch: [`Paiesta-core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core)
-- Installation and requirements: see the [`Paiesta-core` README](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/README.md)
 
-Highlights of 1.0.0:
+### Archived pre-release: Paiesta Core v2.0.0-beta.1
 
-- Qt 6 Control Center (Home, Models, Agent, Tasks, Settings, Diagnostics) with English/Persian RTL.
-- Model library, CPU/Vulkan comparison, memory policy and transactional configuration.
-- Agent tab with OpenCode Desktop/Web and generic local API adapters.
-- Tool packages with manifest contract, profiles, permissions and the Persian word-count example.
-- Adaptive Module Controller, workflow verification, backup/inventory and rollback rehearsal tooling.
-
-### Experimental pre-release: Paiesta Core v2.0.0-beta.1
-
-**Paiesta Core 2.0.0-beta.1** is an experimental pre-release for testing and feedback. It introduces **Paiesta Mind**, the persistent learning layer: three-layer memory (Chronicle, QAD, Skillbook), offline consolidation, learned skills with a regression gate, bounded recall, a Mind tab in the Qt 6 Control Center, and a voluntary Diagnostics self-test with packaged test plan and reference results.
+**Paiesta Core 2.0.0-beta.1** is kept for reference only; use stable v2.0.0 for everyday work.
 
 - Release page: [github.com/amosayyebi/paiesta/releases/tag/v2.0.0-beta.1](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0-beta.1)
-- Release package (ZIP, includes Qt 6 Control Center): [paiesta-2.0.0-beta.1-release.zip](https://github.com/amosayyebi/paiesta/releases/download/v2.0.0-beta.1/paiesta-2.0.0-beta.1-release.zip)
-- Checksums: [paiesta-2.0.0-beta.1-release.zip.sha256](https://github.com/amosayyebi/paiesta/releases/download/v2.0.0-beta.1/paiesta-2.0.0-beta.1-release.zip.sha256)
-- Source archive (ZIP): [paiesta-2.0.0-beta.1.zip](https://github.com/amosayyebi/paiesta/archive/refs/tags/v2.0.0-beta.1.zip)
-- Source branch: [`Paiesta-core-beta`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core-beta)
-- Installation and requirements: see the [`Paiesta-core-beta` README](https://github.com/amosayyebi/paiesta/blob/Paiesta-core-beta/README.md)
-
-This beta is not a stable release. The tool-level checks pass, while the agent-level benchmark and the OpenCode hook check remain open; see the release notes and `selftest/RESULTS.md` in the package for verified scope and known limitations.
+- Source branch: [`Paiesta-core-beta`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core-beta) (kept for the next beta iteration)
 
 ## What Paiesta is being built to do
 
@@ -95,7 +99,7 @@ The model is replaceable: Paiesta's product behavior should not depend on one sp
 
 The long-term commitment is that the framework and its spins remain free to use, with their source publicly available. Individuals and organizations may use, modify and extend Paiesta for their own internal operations without paying the project owner. Selling a modified edition as a product or offering it to customers as a paid service is not permitted. Attribution to Paiesta (https://paiesta.com) must be retained wherever redistribution is allowed. No commercial edition of the software is planned.
 
-**Licensing and release note:** Paiesta Core v1.0.0 (stable) and v2.0.0-beta.1 (experimental pre-release) are source-available. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
+**Licensing and release note:** Paiesta Core v2.0.0 (stable) is source-available; v1.0.0 remains the previous release and v2.0.0-beta.1 is archived. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
 
 ## Development and contribution
 
