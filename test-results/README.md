@@ -26,3 +26,7 @@ This folder holds the raw `paiesta-selftest/1` JSON reports behind
 The updater validates the schema, sanitizes any local absolute paths, sorts runs
 by `generated_utc`, and rewrites `TEST-RESULTS.md` and `latest.json`. It never
 invents or edits results — it only formats the JSON that was actually produced.
+
+When two or more runs exist, TEST-RESULTS.md also gets an **Estimated change
+vs previous run** section (pass rate, failures, skips, duration, catalog size).
+It is a directional estimate from the self-test only, not a benchmark.

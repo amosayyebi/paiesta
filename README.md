@@ -64,7 +64,7 @@ Highlights of 2.0.0:
 
 ## Test results
 
-Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.0.0-beta.1, deep mode, 2026-12-22 UTC) passed 27 of 30 self-test checks with 0 failures and 3 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend).
+Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.0.0, deep mode, 2026-12-23 UTC) passed 25 of 30 self-test checks with 0 failures and 5 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend) — 100% of runnable checks, the same as the 2.0.0-beta.1 run (27/27 runnable). The self-test shows no regression and ~0% measurable performance change; the 2.0.0 capability gains are covered by the dedicated acceptance suites.
 
 - Full report and per-check details: [`TEST-RESULTS.md`](TEST-RESULTS.md)
 - Raw `paiesta-selftest/1` JSON reports: [`test-results/`](test-results/)

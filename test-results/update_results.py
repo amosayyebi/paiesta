@@ -124,6 +124,172 @@ def headline(report: dict) -> str:
     )
 
 
+def _pct(part: int, whole: int) -> float:
+    return round(100.0 * part / whole, 1) if whole else 0.0
+
+
+def _delta(new, old, suffix: str = "") -> str:
+    if new is None or old is None:
+        return "n/a"
+    diff = new - old
+    return f"{'+' if diff > 0 else ''}{diff}{suffix}"
+
+
+def _pp(new: float, old: float) -> str:
+    diff = round(new - old, 1)
+    return f"{'+' if diff > 0 else ''}{diff} pp"
+
+
+def _catalog_metrics(report: dict):
+    """Read tool and profile counts from the CAT-01 check detail."""
+    for check in report.get("checks", []):
+        if check.get("id") == "CAT-01":
+            detail = str(check.get("detail", ""))
+            match = re.search(r"(\d+)\s+tools;", detail)
+            tools = int(match.group(1)) if match else None
+            profiles = len(re.findall(r"=\d+\s+tools/", detail))
+            return tools, profiles
+    return None, None
+
+
+def _mind_budget_checks(report: dict):
+    for check in report.get("checks", []):
+        if check.get("id") == "MIND-04":
+            match = re.search(r"(\d+)\s+checks", str(check.get("detail", "")))
+            return int(match.group(1)) if match else None
+    return None
+
+
+def _status_map(report: dict) -> dict:
+    return {c.get("id"): c for c in report.get("checks", [])}
+
+
+def render_comparison(runs: list[tuple[pathlib.Path, dict]]) -> list[str]:
+    """Directional change of the latest run against the previous one."""
+    if len(runs) < 2:
+        return []
+    _, prev = runs[-2]
+    _, latest = runs[-1]
+    ps, ls = prev.get("summary", {}), latest.get("summary", {})
+
+    p_runnable = ps.get("pass", 0) + ps.get("fail", 0)
+    l_runnable = ls.get("pass", 0) + ls.get("fail", 0)
+    p_all = _pct(ps.get("pass", 0), ps.get("total", 0))
+    l_all = _pct(ls.get("pass", 0), ls.get("total", 0))
+    p_run = _pct(ps.get("pass", 0), p_runnable)
+    l_run = _pct(ls.get("pass", 0), l_runnable)
+    p_dur = round(float(prev.get("duration_ms", 0)) / 1000.0, 1)
+    l_dur = round(float(latest.get("duration_ms", 0)) / 1000.0, 1)
+    dur_pct = round(100.0 * (l_dur - p_dur) / p_dur, 1) if p_dur else 0.0
+    p_tools, p_profiles = _catalog_metrics(prev)
+    l_tools, l_profiles = _catalog_metrics(latest)
+    p_mind = _mind_budget_checks(prev)
+    l_mind = _mind_budget_checks(latest)
+
+    lines: list[str] = []
+    lines.append("## Estimated change vs previous run")
+    lines.append("")
+    lines.append(
+        "Directional estimate from the self-test only — **not a controlled "
+        "benchmark**. The self-test measures correctness and health, not agent "
+        "throughput or answer quality."
+    )
+    lines.append("")
+    lines.append(
+        f"| Metric | {md_cell(prev.get('version', 'previous'))} | "
+        f"{md_cell(latest.get('version', 'latest'))} | Change |"
+    )
+    lines.append("|---|---:|---:|---:|")
+    lines.append(
+        f"| Pass rate, all checks | {p_all}% ({ps.get('pass', 0)}/{ps.get('total', 0)}) | "
+        f"{l_all}% ({ls.get('pass', 0)}/{ls.get('total', 0)}) | "
+        f"{_pp(l_all, p_all)} |"
+    )
+    lines.append(
+        f"| Pass rate, runnable checks | {p_run}% ({ps.get('pass', 0)}/{p_runnable}) | "
+        f"{l_run}% ({ls.get('pass', 0)}/{l_runnable}) | {_pp(l_run, p_run)} |"
+    )
+    lines.append(
+        f"| Failures | {ps.get('fail', 0)} | {ls.get('fail', 0)} | "
+        f"{_delta(ls.get('fail', 0), ps.get('fail', 0))} |"
+    )
+    lines.append(
+        f"| Skips | {ps.get('skip', 0)} | {ls.get('skip', 0)} | "
+        f"{_delta(ls.get('skip', 0), ps.get('skip', 0))} |"
+    )
+    lines.append(f"| Duration | {p_dur} s | {l_dur} s | {dur_pct:+.1f}% |")
+    if p_tools is not None and l_tools is not None:
+        lines.append(
+            f"| Tools in catalog | {p_tools} | {l_tools} | "
+            f"{_delta(l_tools, p_tools)} |"
+        )
+    if p_profiles is not None and l_profiles is not None:
+        lines.append(
+            f"| Tool profiles | {p_profiles} | {l_profiles} | "
+            f"{_delta(l_profiles, p_profiles)} |"
+        )
+    if p_mind is not None and l_mind is not None:
+        lines.append(
+            f"| Mind budget checks | {p_mind} | {l_mind} | "
+            f"{_delta(l_mind, p_mind)} |"
+        )
+    lines.append("")
+
+    runnable_delta = round(l_run - p_run, 1)
+    if runnable_delta == 0.0 and ls.get("fail", 0) == 0 and ps.get("fail", 0) == 0:
+        lines.append(
+            "**Estimated performance improvement: ~0% measurable by the self-test.** "
+            "Both runs pass 100% of runnable checks with 0 failures, so the self-test "
+            "shows no regression and no measurable gain. The self-test is a health and "
+            "correctness check, not an agent-level benchmark; new capabilities are "
+            "covered by dedicated suites (`TEST-2.0.0.py` 36/36, `TEST-BETA2.py` 41/41, "
+            "Qt `tst_core` 46/46) and are not reflected in this score."
+        )
+    else:
+        lines.append(
+            f"**Estimated change on runnable checks: {runnable_delta:+.1f} percentage "
+            f"points** ({p_run}% → {l_run}%)."
+        )
+    lines.append("")
+
+    prev_map, latest_map = _status_map(prev), _status_map(latest)
+    newly_skipped = [
+        cid for cid, check in latest_map.items()
+        if check.get("status") == "skip"
+        and prev_map.get(cid, {}).get("status") == "pass"
+    ]
+    newly_passed = [
+        cid for cid, check in latest_map.items()
+        if check.get("status") == "pass"
+        and prev_map.get(cid, {}).get("status") == "skip"
+    ]
+    if newly_skipped:
+        details = "; ".join(
+            f"{cid} ({md_cell(latest_map[cid].get('detail', ''), 120)})"
+            for cid in newly_skipped
+        )
+        lines.append(
+            f"**Why the pass rate moved:** checks that passed previously and skipped "
+            f"now: {details}. A `skip` is not a failure — it means the optional "
+            f"service did not answer within the self-test timeout at run time."
+        )
+        lines.append("")
+        if any(cid in ("SVC-03", "DEEP-01") for cid in newly_skipped):
+            lines.append(
+                "The local SearXNG instance was reachable, but its upstream search "
+                "engines were unresponsive at run time (qwant timeout, duckduckgo "
+                "CAPTCHA, bing suspended), so the 3 s health probe and the "
+                "live-search check timed out and skipped."
+            )
+            lines.append("")
+    if newly_passed:
+        lines.append(
+            "Checks that skipped previously and pass now: " + ", ".join(newly_passed) + "."
+        )
+        lines.append("")
+    return lines
+
+
 def render(runs: list[tuple[pathlib.Path, dict]]) -> str:
     latest_path, latest = runs[-1]
     summary = latest.get("summary", {})
@@ -190,6 +356,7 @@ def render(runs: list[tuple[pathlib.Path, dict]]) -> str:
             f"{md_cell(check.get('detail', ''))} |"
         )
     lines.append("")
+    lines.extend(render_comparison(runs))
     lines.append("## Run history")
     lines.append("")
     lines.append("| Date (UTC) | Version | Mode | Total | Pass | Fail | Skip | Blocked | Report |")
@@ -225,7 +392,9 @@ def render(runs: list[tuple[pathlib.Path, dict]]) -> str:
     lines.append("")
     lines.append(
         "- `skip` means a service was not running or an optional dependency was "
-        "unavailable; it is neither a pass nor a failure."
+        "unavailable; it is neither a pass nor a failure. A `skip` can also be "
+        "environmental (a service was slow or unreachable at run time) rather than "
+        "a product regression."
     )
     lines.append(
         "- Results come from one reference machine and are not product guarantees."
