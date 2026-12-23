@@ -62,6 +62,14 @@ Highlights of 2.0.0:
 - Release page: [github.com/amosayyebi/paiesta/releases/tag/v2.0.0-beta.1](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0-beta.1)
 - Source branch: [`Paiesta-core-beta`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core-beta) (kept for the next beta iteration)
 
+## Test results
+
+Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.0.0-beta.1, deep mode, 2026-12-22 UTC) passed 27 of 30 self-test checks with 0 failures and 3 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend).
+
+- Full report and per-check details: [`TEST-RESULTS.md`](TEST-RESULTS.md)
+- Raw `paiesta-selftest/1` JSON reports: [`test-results/`](test-results/)
+- New reports are added by running `python test-results/update_results.py`, which regenerates the report from the JSON.
+
 ## What Paiesta is being built to do
 
 - Run AI-agent workflows with a local-first approach and replaceable language models.
