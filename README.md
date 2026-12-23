@@ -1,5 +1,7 @@
 # Paiesta Core
 
+> **Note:** Paiesta Core 2.0.0 stable has been released on the `Paiesta-core` branch and the [`v2.0.0` release](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0). This beta branch is intentionally kept at 2.0.0-beta.1 and is **not** aligned with 2.0.0; it will be used for the next beta.
+
 **v2.0.0-beta.1 — Paiesta Mind: persistent three-layer memory (Chronicle, QAD, Skillbook), offline consolidation, learned skills with a regression gate, bounded recall and a Mind tab in the Qt 6 Control Center. See RELEASE-NOTES.md for verified scope and known limitations.**
 
 Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desktop is the interaction layer, llama.cpp hosts compatible local GGUF models, and 52 core MCP tools provide document, file, Paiesta Mind memory, search and scheduling operations. Paiesta Mind keeps episodic events in the append-only Chronicle, semantic memories in QAD and learned procedures in the Skillbook; per-session tool profiles keep the context budget bounded. The Control Center manages services, models, resources, tasks and Mind. Optional Mizito integration is disabled by default; read-only project retrieval was previously tested.
