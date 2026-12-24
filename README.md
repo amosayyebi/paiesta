@@ -70,6 +70,14 @@ Real, honest self-test results from Paiesta installations are published in [`TES
 - Raw `paiesta-selftest/1` JSON reports: [`test-results/`](test-results/)
 - New reports are added by running `python test-results/update_results.py`, which regenerates the report from the JSON.
 
+### Agent-level benchmark
+
+Agent-level benchmark results — how well a local model actually uses Paiesta's tools — are published in [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md). The 2.0.0 run (30 tasks, `tasks-v2.3.json`) passed 20/30 with Ternary-Bonsai-2-4B-Q2_0, 17/30 with Qwen3-1.7B-Q5_K_M, 13/30 with Gemma 4 E2B Q3_K_S, 10/30 with Qwen3-4B-Instruct-2507 Q3_K_S and 10/30 with Ternary-Bonsai-2-2B-Q2_0. The two Qwen models were also measured on 2.0.0-beta.1 (17/30 and 9/30). Future Paiesta versions are expected to move these percentages, not only add features.
+
+- Method, task suite and harness: [`agent-benchmark/README.md`](agent-benchmark/README.md)
+- Raw `paiesta-v2-agent-benchmark/1` JSON reports: [`agent-benchmark/runs/`](agent-benchmark/runs/)
+- New results are added by running `python agent-benchmark/update_results.py --version <version> report.json ...`, which regenerates `AGENT-BENCHMARK.md` from the JSON.
+
 ## What Paiesta is being built to do
 
 - Run AI-agent workflows with a local-first approach and replaceable language models.

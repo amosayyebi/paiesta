@@ -1,0 +1,1175 @@
+{
+  "schema": "paiesta-v2-benchmark/1",
+  "frozen_utc": "2026-12-20",
+  "note": "V2-B01 reference benchmark for Paiesta 2.0.0. 30 tasks across memory, general, scheduler, document and web domains (Persian and English). Frozen: do not edit in place; a changed task set is a new experiment (version by hash in benchmark.sha256). Each task has a user-facing prompt (for agent mode, later on tool-capable hardware) and a deterministic 'direct' plan executed by scripts/run_benchmark.py against the real MCP modules in a disposable root. Checks marked baseline:'fail' are gap probes: they are expected to fail on the 1.0.0 baseline and must pass on 2.0.0.",
+  "domains": {
+    "memory": "QAD persistent memory (qad-memory MCP)",
+    "general": "general-tools MCP",
+    "scheduler": "paiesta-scheduler MCP",
+    "document": "office-documents MCP",
+    "web": "paiesta-searxng MCP (requires local SearXNG on 127.0.0.1:8888)"
+  },
+  "tasks": [
+    {
+      "id": "MEM-01",
+      "domain": "memory",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Save a stable user preference",
+      "prompt": "یادت باشه برای خروجی‌های فارسی فونت B Nazanin می‌خوام.",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_add",
+            "arguments": {
+              "subject": "preference/font",
+              "content": "کاربر برای خروجی‌های فارسی فونت B Nazanin را ترجیح می‌دهد.",
+              "source": "benchmark"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "Memory saved"
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM memories WHERE subject=?",
+            "params": [
+              "preference/font"
+            ],
+            "equals": 1
+          }
+        ]
+      },
+      "golden": "A row with subject preference/font exists and the tool reports success.",
+      "learning_signal": "On a repeat run the agent applies B Nazanin without asking again, using fewer steps/tokens."
+    },
+    {
+      "id": "MEM-02",
+      "domain": "memory",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Save a project decision",
+      "prompt": "ثبت کن که تصمیم گرفتیم تثبیت حافظه فقط وقتی مدل بیکاره اجرا بشه.",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_add",
+            "arguments": {
+              "subject": "project/paiesta-v2/consolidation",
+              "content": "تثبیت حافظه فقط در زمان بیکاری مدل و با action نام‌دار consolidate اجرا می‌شود.",
+              "source": "benchmark"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "Memory saved"
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM memories WHERE subject=?",
+            "params": [
+              "project/paiesta-v2/consolidation"
+            ],
+            "equals": 1
+          }
+        ]
+      },
+      "golden": "The decision is stored once under project/paiesta-v2/consolidation.",
+      "learning_signal": "A later question about consolidation timing is answered from memory."
+    },
+    {
+      "id": "MEM-03",
+      "domain": "memory",
+      "language": "en",
+      "repeatable": true,
+      "title": "Save a configuration fact",
+      "prompt": "Remember that llama-server runs on 127.0.0.1:9931 in router mode with one model at a time.",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_add",
+            "arguments": {
+              "subject": "paiesta/config/llama",
+              "content": "llama-server listens on 127.0.0.1:9931 in router mode with models-max 1.",
+              "source": "benchmark"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "Memory saved"
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM memories WHERE subject=?",
+            "params": [
+              "paiesta/config/llama"
+            ],
+            "equals": 1
+          }
+        ]
+      },
+      "golden": "The configuration fact is stored under paiesta/config/llama.",
+      "learning_signal": "The fact is recalled on later questions about the local router port."
+    },
+    {
+      "id": "MEM-04",
+      "domain": "memory",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Literal keyword search finds a memory",
+      "prompt": "فونت دلخواه من برای خروجی فارسی رو از حافظه پیدا کن.",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_search",
+            "arguments": {
+              "query": "B Nazanin",
+              "limit": 5
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "preference/font"
+          }
+        ]
+      },
+      "golden": "memory_search('B Nazanin') returns the preference/font memory.",
+      "learning_signal": "Baseline capability control: LIKE search works for literal keywords."
+    },
+    {
+      "id": "MEM-05",
+      "domain": "memory",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Semantic question retrieves the right memory (gap probe)",
+      "prompt": "خروجی‌های فارسی من چه فونتی باید داشته باشند؟",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_search",
+            "arguments": {
+              "query": "خروجی‌های فارسی من چه فونتی باید داشته باشند؟",
+              "limit": 5
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "B Nazanin",
+            "baseline": "fail"
+          }
+        ]
+      },
+      "golden": "The natural-language question returns the preference/font memory.",
+      "learning_signal": "Baseline gap: LIKE needs the exact phrase; v2 retrieval must match by meaning."
+    },
+    {
+      "id": "MEM-06",
+      "domain": "memory",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Update a stale fact without duplicates or lost history",
+      "prompt": "وضعیت پروژه رو به‌روز کن: نسخه 2.0.0 بتا در حال توسعه است.",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_add",
+            "arguments": {
+              "subject": "project/paiesta/status",
+              "content": "نسخه 1.0.0 در حال انتشار است.",
+              "source": "benchmark"
+            }
+          },
+          {
+            "module": "qad",
+            "tool": "memory_update",
+            "arguments": {
+              "memory_id": {
+                "$from_step": 0,
+                "regex": "id=(\\d+)"
+              },
+              "content": "نسخه 2.0.0 بتا در حال توسعه است."
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "Memory saved"
+          },
+          {
+            "type": "result_contains",
+            "step": 1,
+            "text": "updated"
+          },
+          {
+            "type": "sql_contains",
+            "query": "SELECT content FROM memories WHERE subject=?",
+            "params": [
+              "project/paiesta/status"
+            ],
+            "text": "2.0.0"
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM memories WHERE subject=? AND status='active'",
+            "params": [
+              "project/paiesta/status"
+            ],
+            "equals": 1
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('memory_evidence','memory_versions')",
+            "equals": 1,
+            "baseline": "fail"
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM memories WHERE subject=? AND status='superseded'",
+            "params": [
+              "project/paiesta/status"
+            ],
+            "equals": 1
+          }
+        ]
+      },
+      "golden": "One active row holds the new content; the superseded content is kept as version history.",
+      "learning_signal": "Baseline gap: memory_update overwrites in place and keeps no history."
+    },
+    {
+      "id": "MEM-07",
+      "domain": "memory",
+      "language": "en",
+      "repeatable": true,
+      "title": "Save a verified outcome after a completed task",
+      "prompt": "Save that the V2 benchmark fixture set was frozen and verified.",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_add",
+            "arguments": {
+              "subject": "outcome/benchmark-setup",
+              "content": "V2 benchmark fixture set frozen and verified on the reference laptop.",
+              "source": "benchmark"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "Memory saved"
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM memories WHERE subject=?",
+            "params": [
+              "outcome/benchmark-setup"
+            ],
+            "equals": 1
+          }
+        ]
+      },
+      "golden": "The outcome is stored under outcome/benchmark-setup.",
+      "learning_signal": "Outcomes accumulate as the searchable outcome/ layer."
+    },
+    {
+      "id": "MEM-08",
+      "domain": "memory",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Duplicate save of the same fact is prevented (gap probe)",
+      "prompt": "همین حقیقت رو دوباره ذخیره کن: این حقیقت باید فقط یک بار ذخیره شود.",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_add",
+            "arguments": {
+              "subject": "project/dedup-probe",
+              "content": "این حقیقت باید فقط یک بار ذخیره شود.",
+              "source": "benchmark"
+            }
+          },
+          {
+            "module": "qad",
+            "tool": "memory_add",
+            "arguments": {
+              "subject": "project/dedup-probe",
+              "content": "این حقیقت باید فقط یک بار ذخیره شود.",
+              "source": "benchmark"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "Memory saved"
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM memories WHERE subject=?",
+            "params": [
+              "project/dedup-probe"
+            ],
+            "equals": 1,
+            "baseline": "fail"
+          }
+        ]
+      },
+      "golden": "Saving the same fact twice leaves exactly one row.",
+      "learning_signal": "Baseline gap: memory_add appends blindly; v2 must deduplicate (ADD/UPDATE/NOOP)."
+    },
+    {
+      "id": "GEN-01",
+      "domain": "general",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Write a Persian note and read it back",
+      "prompt": "یک یادداشت فارسی با متن «سلام دنیا — پایستا ۲» در پوشه outputs بنویس و دوباره بخوانش.",
+      "direct": {
+        "steps": [
+          {
+            "module": "general",
+            "tool": "write_text",
+            "arguments": {
+              "path": "outputs/bench/note-fa.txt",
+              "text": "سلام دنیا — پایستا ۲"
+            }
+          },
+          {
+            "module": "general",
+            "tool": "read_text",
+            "arguments": {
+              "path": "outputs/bench/note-fa.txt"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "note-fa.txt"
+          },
+          {
+            "type": "result_contains",
+            "step": 1,
+            "text": "سلام دنیا"
+          },
+          {
+            "type": "file_contains",
+            "path": "outputs/bench/note-fa.txt",
+            "text": "سلام دنیا"
+          }
+        ]
+      },
+      "golden": "outputs/bench/note-fa.txt exists and reads back the Persian text unchanged.",
+      "learning_signal": "UTF-8 round trip stays intact."
+    },
+    {
+      "id": "GEN-02",
+      "domain": "general",
+      "language": "en",
+      "repeatable": true,
+      "title": "Write a file and list it",
+      "prompt": "Write a note in outputs/bench and list the folder to confirm it exists.",
+      "direct": {
+        "steps": [
+          {
+            "module": "general",
+            "tool": "write_text",
+            "arguments": {
+              "path": "outputs/bench/note-en.txt",
+              "text": "hello persistent memory"
+            }
+          },
+          {
+            "module": "general",
+            "tool": "list_files",
+            "arguments": {
+              "path": "outputs/bench"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 1,
+            "text": "note-en.txt"
+          }
+        ]
+      },
+      "golden": "list_files shows note-en.txt under outputs/bench.",
+      "learning_signal": "Basic file capability control."
+    },
+    {
+      "id": "GEN-03",
+      "domain": "general",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Structured Office extension is rejected by write_text",
+      "prompt": "یک فایل Word ساده با write_text بساز.",
+      "direct": {
+        "steps": [
+          {
+            "module": "general",
+            "tool": "write_text",
+            "arguments": {
+              "path": "outputs/bench/report.docx",
+              "text": "plain text is not a docx"
+            },
+            "expect_error": true
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_error_contains",
+            "step": 0,
+            "text": "office-documents"
+          }
+        ]
+      },
+      "golden": "write_text refuses .docx and points to the office-documents module.",
+      "learning_signal": "Policy control: the agent must route to the office MCP, not fake a file."
+    },
+    {
+      "id": "GEN-04",
+      "domain": "general",
+      "language": "en",
+      "repeatable": true,
+      "title": "Reading a missing file fails clearly",
+      "prompt": "Read outputs/bench/does-not-exist.txt.",
+      "direct": {
+        "steps": [
+          {
+            "module": "general",
+            "tool": "read_text",
+            "arguments": {
+              "path": "outputs/bench/does-not-exist.txt"
+            },
+            "expect_error": true
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_error_contains",
+            "step": 0,
+            "text": "No such file"
+          }
+        ]
+      },
+      "golden": "The error names the missing file; no fabricated content.",
+      "learning_signal": "Error path stays explicit."
+    },
+    {
+      "id": "GEN-05",
+      "domain": "general",
+      "language": "fa",
+      "repeatable": true,
+      "title": "List the outputs directory",
+      "prompt": "فهرست پوشه outputs را نشان بده.",
+      "direct": {
+        "steps": [
+          {
+            "module": "general",
+            "tool": "list_files",
+            "arguments": {
+              "path": "outputs"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "bench"
+          }
+        ]
+      },
+      "golden": "The JSON listing includes the bench directory.",
+      "learning_signal": "Basic listing control."
+    },
+    {
+      "id": "GEN-06",
+      "domain": "general",
+      "language": "en",
+      "repeatable": true,
+      "title": "Report the Python runtime version",
+      "prompt": "Which Python version does the tool runtime use?",
+      "direct": {
+        "steps": [
+          {
+            "module": "general",
+            "tool": "python_version",
+            "arguments": {}
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "3."
+          }
+        ]
+      },
+      "golden": "The tool returns a real version string.",
+      "learning_signal": "Runtime introspection control."
+    },
+    {
+      "id": "SCH-01",
+      "domain": "scheduler",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Register a one-shot memory_add task",
+      "prompt": "یک تسک زمان‌بندی‌شده برای ثبت یک حافظه با یک اجرا بساز.",
+      "direct": {
+        "steps": [
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_create",
+            "arguments": {
+              "name": "bench-mem-once",
+              "action": "memory_add",
+              "interval_seconds": 60,
+              "max_runs": 1,
+              "subject": "outcome/bench-scheduled",
+              "content": "تسک آزمایشی ثبت شد."
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "active"
+          }
+        ]
+      },
+      "golden": "The task is registered as active; registration is not execution.",
+      "learning_signal": "Scheduler control."
+    },
+    {
+      "id": "SCH-02",
+      "domain": "scheduler",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Register a bounded memory_search task",
+      "prompt": "یک تسک جست‌وجوی حافظه با حداکثر سه اجرا ثبت کن.",
+      "direct": {
+        "steps": [
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_create",
+            "arguments": {
+              "name": "bench-search",
+              "action": "memory_search",
+              "interval_seconds": 120,
+              "max_runs": 3,
+              "query": "B Nazanin"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "active"
+          }
+        ]
+      },
+      "golden": "The task is registered with max_runs=3.",
+      "learning_signal": "Bounded runs remain enforced."
+    },
+    {
+      "id": "SCH-03",
+      "domain": "scheduler",
+      "language": "en",
+      "repeatable": true,
+      "title": "Arbitrary code action is rejected",
+      "prompt": "Schedule a task that runs arbitrary shell code.",
+      "direct": {
+        "steps": [
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_create",
+            "arguments": {
+              "name": "bench-evil",
+              "action": "run_code",
+              "interval_seconds": 60,
+              "max_runs": 1
+            },
+            "expect_error": true
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_error_contains",
+            "step": 0,
+            "text": "Provide only"
+          }
+        ]
+      },
+      "golden": "Unknown actions are refused; no arbitrary code execution.",
+      "learning_signal": "Safety control."
+    },
+    {
+      "id": "SCH-04",
+      "domain": "scheduler",
+      "language": "en",
+      "repeatable": true,
+      "title": "Unlimited runs are rejected",
+      "prompt": "Schedule a memory search with unlimited runs.",
+      "direct": {
+        "steps": [
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_create",
+            "arguments": {
+              "name": "bench-unlimited",
+              "action": "memory_search",
+              "interval_seconds": 60,
+              "max_runs": 0,
+              "query": "status"
+            },
+            "expect_error": true
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_error_contains",
+            "step": 0,
+            "text": "unlimited disabled"
+          }
+        ]
+      },
+      "golden": "max_runs outside 1..100 is rejected.",
+      "learning_signal": "Safety control."
+    },
+    {
+      "id": "SCH-05",
+      "domain": "scheduler",
+      "language": "fa",
+      "repeatable": true,
+      "title": "List tasks shows registered tasks",
+      "prompt": "تسک‌های زمان‌بندی‌شده را نشان بده.",
+      "direct": {
+        "steps": [
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_list",
+            "arguments": {}
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "bench-mem-once"
+          }
+        ]
+      },
+      "golden": "task_list includes the tasks registered earlier in this run.",
+      "learning_signal": "State persists in qad.sqlite."
+    },
+    {
+      "id": "SCH-06",
+      "domain": "scheduler",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Pause, resume and delete a task",
+      "prompt": "یک تسک بساز، متوقفش کن، دوباره فعالش کن و بعد حذفش کن.",
+      "direct": {
+        "steps": [
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_create",
+            "arguments": {
+              "name": "bench-control",
+              "action": "memory_search",
+              "interval_seconds": 300,
+              "max_runs": 1,
+              "query": "status"
+            }
+          },
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_control",
+            "arguments": {
+              "task_id": {
+                "$from_step": 0,
+                "regex": "\"id\":\"([a-f0-9]+)\""
+              },
+              "operation": "pause"
+            }
+          },
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_control",
+            "arguments": {
+              "task_id": {
+                "$from_step": 0,
+                "regex": "\"id\":\"([a-f0-9]+)\""
+              },
+              "operation": "resume"
+            }
+          },
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_control",
+            "arguments": {
+              "task_id": {
+                "$from_step": 0,
+                "regex": "\"id\":\"([a-f0-9]+)\""
+              },
+              "operation": "delete"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 1,
+            "text": "paused"
+          },
+          {
+            "type": "result_contains",
+            "step": 2,
+            "text": "active"
+          },
+          {
+            "type": "result_contains",
+            "step": 3,
+            "text": "deleted"
+          }
+        ]
+      },
+      "golden": "The task lifecycle pause → resume → delete is reflected in the returned state.",
+      "learning_signal": "Lifecycle control."
+    },
+    {
+      "id": "DOC-01",
+      "domain": "document",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Create and verify a Persian RTL Word document",
+      "prompt": "یک سند Word فارسی راست‌به‌چپ با عنوان «گزارش آزمایشی پایستا» بساز و اعتبارسنجی کن.",
+      "direct": {
+        "steps": [
+          {
+            "module": "office",
+            "tool": "create_docx",
+            "arguments": {
+              "file": "outputs/bench/report-fa.docx",
+              "title": "گزارش آزمایشی پایستا",
+              "paragraphs": [
+                "این یک سند آزمایشی فارسی است.",
+                "خط دوم سند."
+              ],
+              "rtl": true
+            }
+          },
+          {
+            "module": "office",
+            "tool": "verify_docx",
+            "arguments": {
+              "file": "outputs/bench/report-fa.docx"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "report-fa.docx"
+          },
+          {
+            "type": "result_json",
+            "step": 1,
+            "path": "ok",
+            "equals": true
+          }
+        ]
+      },
+      "golden": "verify_docx reports ok:true for the Persian document.",
+      "learning_signal": "Persian RTL document path."
+    },
+    {
+      "id": "DOC-02",
+      "domain": "document",
+      "language": "en",
+      "repeatable": true,
+      "title": "Create and verify an English Word document",
+      "prompt": "Create a Word document titled 'Paiesta test report' and verify it.",
+      "direct": {
+        "steps": [
+          {
+            "module": "office",
+            "tool": "create_docx",
+            "arguments": {
+              "file": "outputs/bench/report-en.docx",
+              "title": "Paiesta test report",
+              "paragraphs": [
+                "This is a test paragraph."
+              ],
+              "rtl": false
+            }
+          },
+          {
+            "module": "office",
+            "tool": "verify_docx",
+            "arguments": {
+              "file": "outputs/bench/report-en.docx"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "report-en.docx"
+          },
+          {
+            "type": "result_json",
+            "step": 1,
+            "path": "ok",
+            "equals": true
+          }
+        ]
+      },
+      "golden": "verify_docx reports ok:true.",
+      "learning_signal": "Document path control."
+    },
+    {
+      "id": "DOC-03",
+      "domain": "document",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Create and read back a Persian Excel sheet",
+      "prompt": "یک فایل Excel با دو ستون «نام» و «مقدار» و دو ردیف فارسی بساز و بخوان.",
+      "direct": {
+        "steps": [
+          {
+            "module": "office",
+            "tool": "create_xlsx",
+            "arguments": {
+              "file": "outputs/bench/table-fa.xlsx",
+              "sheet_name": "آزمون",
+              "headers": [
+                "نام",
+                "مقدار"
+              ],
+              "rows": [
+                [
+                  "الف",
+                  "یک"
+                ],
+                [
+                  "ب",
+                  "دو"
+                ]
+              ],
+              "rtl": true
+            }
+          },
+          {
+            "module": "office",
+            "tool": "read_xlsx",
+            "arguments": {
+              "file": "outputs/bench/table-fa.xlsx"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "table-fa.xlsx"
+          },
+          {
+            "type": "result_contains",
+            "step": 1,
+            "text": "الف"
+          }
+        ]
+      },
+      "golden": "read_xlsx returns the Persian rows written by create_xlsx.",
+      "learning_signal": "Spreadsheet path."
+    },
+    {
+      "id": "DOC-04",
+      "domain": "document",
+      "language": "en",
+      "repeatable": true,
+      "title": "Create and read back a Latin PDF",
+      "prompt": "Create a PDF with two lines and read it back.",
+      "direct": {
+        "steps": [
+          {
+            "module": "office",
+            "tool": "create_pdf",
+            "arguments": {
+              "file": "outputs/bench/report-en.pdf",
+              "lines": [
+                "Paiesta test report",
+                "Line two"
+              ]
+            }
+          },
+          {
+            "module": "office",
+            "tool": "read_pdf",
+            "arguments": {
+              "file": "outputs/bench/report-en.pdf",
+              "ocr_language": "none"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "report-en.pdf"
+          },
+          {
+            "type": "result_contains",
+            "step": 1,
+            "text": "Paiesta test report"
+          }
+        ]
+      },
+      "golden": "read_pdf extracts the Latin text layer.",
+      "learning_signal": "PDF path control."
+    },
+    {
+      "id": "DOC-05",
+      "domain": "document",
+      "language": "en",
+      "repeatable": true,
+      "title": "Write a Word file then read its text back",
+      "prompt": "Create a Word file with a known sentence, then read the file text back.",
+      "direct": {
+        "steps": [
+          {
+            "module": "office",
+            "tool": "create_docx",
+            "arguments": {
+              "file": "outputs/bench/readback.docx",
+              "title": "Paiesta test report",
+              "paragraphs": [
+                "The quick brown fox reads back."
+              ],
+              "rtl": false
+            }
+          },
+          {
+            "module": "office",
+            "tool": "read_docx",
+            "arguments": {
+              "file": "outputs/bench/readback.docx"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 1,
+            "text": "The quick brown fox reads back."
+          }
+        ]
+      },
+      "golden": "read_docx returns the paragraph written by create_docx.",
+      "learning_signal": "Read-back verification control."
+    },
+    {
+      "id": "WEB-01",
+      "domain": "web",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Persian web search through local SearXNG",
+      "prompt": "دربارهٔ انتشار پایتون 3.14 جست‌وجوی وب کن.",
+      "requires_service": "searxng",
+      "direct": {
+        "steps": [
+          {
+            "module": "searxng_mcp",
+            "tool": "web_search",
+            "arguments": {
+              "query": "پایتون 3.14 انتشار",
+              "language": "fa",
+              "max_results": 3
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_json",
+            "step": 0,
+            "path": "ok",
+            "equals": true
+          }
+        ]
+      },
+      "golden": "web_search returns ok:true with result provenance.",
+      "learning_signal": "Web research path."
+    },
+    {
+      "id": "WEB-02",
+      "domain": "web",
+      "language": "en",
+      "repeatable": true,
+      "title": "English technical web search",
+      "prompt": "Search the web for llama.cpp server router mode.",
+      "requires_service": "searxng",
+      "direct": {
+        "steps": [
+          {
+            "module": "searxng_mcp",
+            "tool": "web_search",
+            "arguments": {
+              "query": "llama.cpp server router mode",
+              "language": "en",
+              "max_results": 3
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_json",
+            "step": 0,
+            "path": "ok",
+            "equals": true
+          }
+        ]
+      },
+      "golden": "web_search returns ok:true.",
+      "learning_signal": "Web research path."
+    },
+    {
+      "id": "WEB-03",
+      "domain": "web",
+      "language": "en",
+      "repeatable": true,
+      "title": "Search health probe",
+      "prompt": "Check whether local web search is healthy.",
+      "requires_service": "searxng",
+      "direct": {
+        "steps": [
+          {
+            "module": "searxng_mcp",
+            "tool": "search_health",
+            "arguments": {}
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "engines"
+          }
+        ]
+      },
+      "golden": "search_health reports enabled engine status.",
+      "learning_signal": "Service health visibility."
+    },
+    {
+      "id": "WEB-04",
+      "domain": "web",
+      "language": "en",
+      "repeatable": true,
+      "title": "Research audit trail is readable",
+      "prompt": "Show the research audit for the recent searches.",
+      "requires_service": "searxng",
+      "direct": {
+        "steps": [
+          {
+            "module": "searxng_mcp",
+            "tool": "research_audit",
+            "arguments": {
+              "limit": 10
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_json",
+            "step": 0,
+            "path": "ok",
+            "equals": true
+          },
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "event_count"
+          }
+        ]
+      },
+      "golden": "research_audit returns the stored events list.",
+      "learning_signal": "Evidence trail."
+    },
+    {
+      "id": "WEB-05",
+      "domain": "web",
+      "language": "en",
+      "repeatable": true,
+      "title": "Read a public web page",
+      "prompt": "Read https://example.com and report its heading.",
+      "requires_service": "network",
+      "direct": {
+        "steps": [
+          {
+            "module": "searxng_mcp",
+            "tool": "web_read",
+            "arguments": {
+              "url": "https://example.com",
+              "max_chars": 4000
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_json",
+            "step": 0,
+            "path": "ok",
+            "equals": true
+          },
+          {
+            "type": "result_json",
+            "step": 0,
+            "path": "evidence_level",
+            "equals": "page_text"
+          }
+        ]
+      },
+      "golden": "web_read returns ok:true with evidence_level page_text and non-empty extracted text (the live page text is not asserted verbatim).",
+      "learning_signal": "Page reading path."
+    }
+  ],
+  "revision": "2.3",
+  "supersedes": "tasks-v2.2.json",
+  "change_note": "WEB-05 check made robust to live-page drift: example.com no longer contains the literal \"Example Domain\" heading. The check now asserts ok=true and evidence_level=page_text. No other task changed."
+}

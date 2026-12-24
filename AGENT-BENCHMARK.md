@@ -1,0 +1,91 @@
+# Paiesta agent-level benchmark results
+
+> Real results from Paiesta agent-level benchmark runs. Every number below comes directly from a `paiesta-v2-agent-benchmark/1` JSON report produced by `agent-benchmark/harness/run_benchmark_agent.py`; nothing is estimated or edited by hand.
+
+The benchmark measures one thing: **how well a local model uses Paiesta's tools**. A task passes when the model selects the expected tools, the calls succeed and the model finishes with an answer. Future Paiesta versions should move these percentages.
+
+## Latest version: 2.0.0
+
+**In one sentence:** On Windows 11, 13th Gen Intel(R) Core(TM) i3-1305U, 7.7 GiB RAM, Intel(R) UHD Graphics (Vulkan), llama-server b12708, Paiesta Core 2.0.0 passed these agent-level tasks on the 30-task suite `tasks-v2.3.json` (2026-12-24 UTC): 20/30 with `Ternary-Bonsai-2-4B-Q2_0`, 17/30 with `Qwen3-1.7B-Q5_K_M`, 13/30 with `gemma-4-E2B-it-Q3_K_S`, 10/30 with `Qwen3-4B-Instruct-2507-Q3_K_S`, 10/30 with `Ternary-Bonsai-2-2B-Q2_0`.
+
+### Results by model
+
+| Model | Passed | memory | general | scheduler | document | web | Tools ok | Completed | Prompt/Completion tokens | Turns | Load s | Free RAM after load |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Ternary-Bonsai-2-4B-Q2_0` | **20/30 (66.7%)** | 7/8 | 3/6 | 4/6 | 2/5 | 4/5 | 22 | 26 | 18,826 / 3,857 | 80 | 3.05 | 1,804 MiB |
+| `Qwen3-1.7B-Q5_K_M` | **17/30 (56.7%)** | 4/8 | 4/6 | 2/6 | 2/5 | 5/5 | 17 | 29 | 11,421 / 3,756 | 58 | 4.57 | 538 MiB |
+| `gemma-4-E2B-it-Q3_K_S` | **13/30 (43.3%)** | 4/8 | 3/6 | 1/6 | 0/5 | 5/5 | 13 | 30 | 7,588 / 2,145 | 49 | 8.7 | 911 MiB |
+| `Qwen3-4B-Instruct-2507-Q3_K_S` | **10/30 (33.3%)** | 2/8 | 2/6 | 1/6 | 1/5 | 4/5 | 10 | 30 | 9,203 / 3,895 | 48 | 7.27 | 521 MiB |
+| `Ternary-Bonsai-2-2B-Q2_0` | **10/30 (33.3%)** | 1/8 | 3/6 | 1/6 | 2/5 | 3/5 | 11 | 29 | 15,744 / 3,483 | 49 | 2.62 | 2,818 MiB |
+
+`Passed` = `tools_ok` and `completed`. `Tools ok` counts tasks where the model selected every expected tool and each call had the expected outcome; `Completed` counts tasks where the model finished with an answer.
+
+### Change vs 2.0.0-beta.1
+
+Matched models only (same task suite, same runner flags):
+
+| Model | 2.0.0-beta.1 | 2.0.0 | Change |
+|---|---:|---:|---:|
+| `Qwen3-1.7B-Q5_K_M` | 17/30 (56.7%) | 17/30 (56.7%) | 0 (0.0 pp) |
+| `Qwen3-4B-Instruct-2507-Q3_K_S` | 9/30 (30.0%) | 10/30 (33.3%) | +1 (+3.3 pp) |
+
+### Per-task results (best model: `Ternary-Bonsai-2-4B-Q2_0`)
+
+| ID | Domain | Task | Tools ok | Completed | Passed | Turns |
+|---|---|---|---|---|---|---:|
+| MEM-01 | memory | Save a stable user preference | yes | yes | yes | 2 |
+| MEM-02 | memory | Save a project decision | yes | yes | yes | 2 |
+| MEM-03 | memory | Save a configuration fact | yes | yes | yes | 2 |
+| MEM-04 | memory | Literal keyword search finds a memory | yes | yes | yes | 2 |
+| MEM-05 | memory | Semantic question retrieves the right memory (gap probe) | yes | yes | yes | 2 |
+| MEM-06 | memory | Update a stale fact without duplicates or lost history | no | yes | no | 3 |
+| MEM-07 | memory | Save a verified outcome after a completed task | yes | yes | yes | 2 |
+| MEM-08 | memory | Duplicate save of the same fact is prevented (gap probe) | yes | yes | yes | 2 |
+| GEN-01 | general | Write a Persian note and read it back | yes | yes | yes | 3 |
+| GEN-02 | general | Write a file and list it | yes | no | no | 5 |
+| GEN-03 | general | Structured Office extension is rejected by write_text | no | yes | no | 2 |
+| GEN-04 | general | Reading a missing file fails clearly | yes | yes | yes | 2 |
+| GEN-05 | general | List the outputs directory | yes | yes | yes | 2 |
+| GEN-06 | general | Report the Python runtime version | no | yes | no | 4 |
+| SCH-01 | scheduler | Register a one-shot memory_add task | yes | yes | yes | 3 |
+| SCH-02 | scheduler | Register a bounded memory_search task | yes | yes | yes | 3 |
+| SCH-03 | scheduler | Arbitrary code action is rejected | no | yes | no | 1 |
+| SCH-04 | scheduler | Unlimited runs are rejected | yes | yes | yes | 3 |
+| SCH-05 | scheduler | List tasks shows registered tasks | yes | yes | yes | 2 |
+| SCH-06 | scheduler | Pause, resume and delete a task | no | no | no | 4 |
+| DOC-01 | document | Create and verify a Persian RTL Word document | no | yes | no | 3 |
+| DOC-02 | document | Create and verify an English Word document | no | yes | no | 3 |
+| DOC-03 | document | Create and read back a Persian Excel sheet | yes | yes | yes | 3 |
+| DOC-04 | document | Create and read back a Latin PDF | yes | yes | yes | 3 |
+| DOC-05 | document | Write a Word file then read its text back | no | no | no | 5 |
+| WEB-01 | web | Persian web search through local SearXNG | yes | yes | yes | 2 |
+| WEB-02 | web | English technical web search | yes | no | no | 4 |
+| WEB-03 | web | Search health probe | yes | yes | yes | 2 |
+| WEB-04 | web | Research audit trail is readable | yes | yes | yes | 2 |
+| WEB-05 | web | Read a public web page | yes | yes | yes | 2 |
+
+## Run history
+
+| Date (UTC) | Version | Model | Passed | Tools ok | Completed | Tokens (p/c) | Turns | Report |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-24 | 2.0.0 | `Ternary-Bonsai-2-4B-Q2_0` | 20/30 | 22 | 26 | 18,826 / 3,857 | 80 | `agent-benchmark/runs/20261224--2.0.0--Ternary-Bonsai-2-4B-Q2_0.json` |
+| 2026-12-23 | 2.0.0 | `Ternary-Bonsai-2-2B-Q2_0` | 10/30 | 11 | 29 | 15,744 / 3,483 | 49 | `agent-benchmark/runs/20261223--2.0.0--Ternary-Bonsai-2-2B-Q2_0.json` |
+| 2026-12-23 | 2.0.0 | `gemma-4-E2B-it-Q3_K_S` | 13/30 | 13 | 30 | 7,588 / 2,145 | 49 | `agent-benchmark/runs/20261223--2.0.0--gemma-4-E2B-it-Q3_K_S.json` |
+| 2026-12-23 | 2.0.0 | `Qwen3-4B-Instruct-2507-Q3_K_S` | 10/30 | 10 | 30 | 9,203 / 3,895 | 48 | `agent-benchmark/runs/20261223--2.0.0--Qwen3-4B-Instruct-2507-Q3_K_S.json` |
+| 2026-12-23 | 2.0.0 | `Qwen3-1.7B-Q5_K_M` | 17/30 | 17 | 29 | 11,421 / 3,756 | 58 | `agent-benchmark/runs/20261223--2.0.0--Qwen3-1.7B-Q5_K_M.json` |
+| 2026-12-22 | 2.0.0-beta.1 | `Qwen3-4B-Instruct-2507-Q3_K_S` | 9/30 | 9 | 29 | 8,804 / 4,009 | 48 | `agent-benchmark/runs/20261222--2.0.0-beta.1--Qwen3-4B-Instruct-2507-Q3_K_S.json` |
+| 2026-12-22 | 2.0.0-beta.1 | `Qwen3-1.7B-Q5_K_M` | 17/30 | 17 | 29 | 12,113 / 3,822 | 59 | `agent-benchmark/runs/20261222--2.0.0-beta.1--Qwen3-1.7B-Q5_K_M.json` |
+
+## How these results are produced
+
+- The benchmark runs outside the product against a disposable copy of `payload/core` and a real local model served by the bundled `llama-server`; the user's installation is never touched.
+- Method, task suite, harness and the exact command: [`agent-benchmark/README.md`](agent-benchmark/README.md).
+- Frozen task suite: [`agent-benchmark/tasks-v2.3.json`](agent-benchmark/tasks-v2.3.json) (30 tasks: memory 8, general 6, scheduler 6, document 5, web 5).
+- To publish a new version's results, run the benchmark and then `python agent-benchmark/update_results.py --version <version> report.json ...`; this regenerates this file from the JSON under `agent-benchmark/runs/`.
+
+## Honest notes
+
+- The score is a tool-selection and tool-execution measure, not an answer-quality or reasoning score.
+- Numbers are single-sample, from one reference machine, and are not product guarantees.
+- Small models are load- and memory-sensitive; free RAM after load is listed per run. A Vulkan `device lost` crash or memory pressure can invalidate a run - re-run the affected tasks and record the merged result.
+- The tool schemas offered to the model are the same across 2.0.0-beta.1 and 2.0.0; the score measures the model's skill at using Paiesta's tool surface, not the number of features.
