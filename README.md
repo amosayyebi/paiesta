@@ -10,6 +10,17 @@ Paiesta is being developed to bring practical AI agents into engineering organiz
 🏢 **ESTA:** [etsaco.ir](https://etsaco.ir)  
 💻 **Repository:** [github.com/amosayyebi/paiesta](https://github.com/amosayyebi/paiesta)
 
+
+## The core of version 2: a system that learns and improves itself
+
+**Paiesta Core v2 is built around continuous learning, growth and
+self-development.** This is the main feature of the version 2 line, not an
+add-on: Paiesta remembers what it does, turns repeated successful work into
+reusable skills, reflects on its own performance, and proposes changes to its
+own instructions and skills — always with human approval, never silently. From
+v2 onward, a Paiesta release is expected to make the agent *measurably better at
+using its own infrastructure*, not only to add features.
+
 ---
 
 ## One framework, multiple domain spins
@@ -109,6 +120,31 @@ Agent-level benchmark results — how well a local model actually uses Paiesta's
 
 Capabilities vary by spin and release. Do not assume that a roadmap item is already implemented or production-ready.
 
+## Continuous learning and self-development
+
+Continuous learning is the flagship capability of Paiesta Core v2. It is
+local-first and fully inspectable, and it never changes Paiesta's own code,
+`AGENTS.md` or `opencode.json` without the user approving the change.
+
+- **Persistent memory (three layers).** Chronicle (episodic, append-only), QAD
+  (durable facts with supersede history) and Skillbook (procedural skills) are
+  stored locally in SQLite, so what Paiesta learned survives restarts.
+- **Skills with a regression gate.** When a procedure succeeds repeatedly it
+  becomes a reusable skill; a skill is activated only if it passes a regression
+  check (100% pass, fewer steps or tokens, and no permission violation).
+- **Offline consolidation ("sleep").** While idle, Paiesta turns episodes into
+  memories and lessons, archives low-value memories and keeps recall bounded.
+- **Reflection and proposals.** A competence map built from real skill runs
+  produces proposals — including changes to Paiesta's own instructions and
+  skills. Proposals are never applied automatically: the user approves or
+  rejects each one, and approved overrides are versioned and reversible.
+- **Growth is measured, not claimed.** The agent-level benchmark in
+  [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md) tracks how well local models
+  actually use Paiesta's tools, so each release's progress is verifiable.
+
+Paiesta Mind (the memory, skill and reflection engine) landed in v2 with
+`2.0.0-beta.1` and is the reason the v2 line exists.
+
 ## Architecture direction
 
 ```text
@@ -135,7 +171,7 @@ The model is replaceable: Paiesta's product behavior should not depend on one sp
 
 The long-term commitment is that the framework and its spins remain free to use, with their source publicly available. Individuals and organizations may use, modify and extend Paiesta for their own internal operations without paying the project owner. Selling a modified edition as a product or offering it to customers as a paid service is not permitted. Attribution to Paiesta (https://paiesta.com) must be retained wherever redistribution is allowed. No commercial edition of the software is planned.
 
-**Licensing and release note:** Paiesta Core v2.0.0 (stable) is source-available; v1.0.0 remains the previous release and v2.0.0-beta.1 is archived. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
+**Licensing and release note:** Paiesta Core v2.0.1 (stable) is source-available; v2.0.0 remains the previous release and v2.0.0-beta.1 is archived. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
 
 ## Development and contribution
 
