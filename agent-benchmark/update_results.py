@@ -328,9 +328,10 @@ def render(runs: list[tuple[pathlib.Path, dict]]) -> str:
         "- re-run the affected tasks and record the merged result."
     )
     lines.append(
-        "- The tool schemas offered to the model are the same across 2.0.0-beta.1 and "
-        "2.0.0; the score measures the model's skill at using Paiesta's tool surface, "
-        "not the number of features."
+        "- The 2.0.0-beta.1 / 2.0.0 comparison holds the tool schemas fixed; 2.0.1 "
+        "deliberately adds `verify_docx` and `python_version` to the default session "
+        "profiles, which is why its score rises. The score always measures the model's "
+        "skill at using the tool surface it is offered."
     )
     lines.append("")
     return "\n".join(lines)

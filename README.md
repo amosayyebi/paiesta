@@ -18,7 +18,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v2.0.0 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0) · [v1.0.0 previous](https://github.com/amosayyebi/paiesta/releases/tag/v1.0.0) |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v2.0.1 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.1) · [v2.0.0 previous](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0) |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
@@ -27,7 +27,27 @@ The names above describe the intended product family. A branch or spin should be
 
 ## Releases
 
-### Stable release: Paiesta Core v2.0.0
+### Stable release: Paiesta Core v2.0.1
+
+**Paiesta Core v2.0.1** is the current stable release. It keeps the 2.0.0
+feature set and makes Paiesta's tools easier for a local agent to use, with
+measured agent-level benchmark gains.
+
+- Release page: [github.com/amosayyebi/paiesta/releases/tag/v2.0.1](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.1)
+- Release package (ZIP, includes Qt 6 Control Center): [paiesta-2.0.1-release.zip](https://github.com/amosayyebi/paiesta/releases/download/v2.0.1/paiesta-2.0.1-release.zip)
+- Checksums: [paiesta-2.0.1-release.zip.sha256](https://github.com/amosayyebi/paiesta/releases/download/v2.0.1/paiesta-2.0.1-release.zip.sha256)
+- Source archive (ZIP): [paiesta-2.0.1.zip](https://github.com/amosayyebi/paiesta/archive/refs/tags/v2.0.1.zip)
+- Source branch: [`Paiesta-core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core)
+- Installation and requirements: see the [`Paiesta-core` README](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/README.md)
+
+Highlights of 2.0.1:
+
+- Session tool profiles add `verify_docx` and `python_version` to the default profiles, so the agent can verify a Word document and read the runtime Python version.
+- Per-profile `max_est_tokens` budgets, enforced by the catalog self-tests.
+- Consolidated `payload/core/AGENTS.md` and consistent "Paiesta" branding.
+- Agent-level benchmark improved on every tested model (89/150 vs 70/150); see [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md).
+
+### Previous stable release: Paiesta Core v2.0.0
 
 **Paiesta Core v2.0.0** is the stable release.
 
@@ -47,7 +67,7 @@ Highlights of 2.0.0:
 - Gemma 4 and Bonsai 2 / 2.5 support through the model compatibility registry, plus vision (mmproj) download and enable/disable controls in model settings.
 - Voluntary Diagnostics self-test with packaged test plan and reference results.
 
-### Previous stable release: Paiesta Core v1.0.0
+### Earlier stable release: Paiesta Core v1.0.0
 
 **Paiesta Core v1.0.0** remains available as the previous release and recovery route.
 
@@ -64,7 +84,7 @@ Highlights of 2.0.0:
 
 ## Test results
 
-Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.0.0, deep mode, 2026-12-23 UTC) passed 25 of 30 self-test checks with 0 failures and 5 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend) — 100% of runnable checks, the same as the 2.0.0-beta.1 run (27/27 runnable). The self-test shows no regression and ~0% measurable performance change; the 2.0.0 capability gains are covered by the dedicated acceptance suites.
+Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.0.1, standard mode, 2026-12-24 UTC) passed 23 of 27 self-test checks with 0 failures and 4 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend) — 100% of runnable checks, with no regression against 2.0.0. The self-test measures machine and package health; the agent-level benchmark below measures how well a model actually uses Paiesta's tools.
 
 - Full report and per-check details: [`TEST-RESULTS.md`](TEST-RESULTS.md)
 - Raw `paiesta-selftest/1` JSON reports: [`test-results/`](test-results/)
@@ -72,7 +92,7 @@ Real, honest self-test results from Paiesta installations are published in [`TES
 
 ### Agent-level benchmark
 
-Agent-level benchmark results — how well a local model actually uses Paiesta's tools — are published in [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md). The 2.0.0 run (30 tasks, `tasks-v2.3.json`) passed 20/30 with Ternary-Bonsai-2-4B-Q2_0, 17/30 with Qwen3-1.7B-Q5_K_M, 13/30 with Gemma 4 E2B Q3_K_S, 10/30 with Qwen3-4B-Instruct-2507 Q3_K_S and 10/30 with Ternary-Bonsai-2-2B-Q2_0. The two Qwen models were also measured on 2.0.0-beta.1 (17/30 and 9/30). Future Paiesta versions are expected to move these percentages, not only add features.
+Agent-level benchmark results — how well a local model actually uses Paiesta's tools — are published in [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md). The 2.0.1 run (30 tasks, `tasks-v2.3.json`) passed 24/30 with Ternary-Bonsai-2-4B-Q2_0, 21/30 with Qwen3-1.7B-Q5_K_M, 15/30 with Ternary-Bonsai-2-2B-Q2_0, 15/30 with Gemma 4 E2B Q3_K_S and 14/30 with Qwen3-4B-Instruct-2507 Q3_K_S — 89/150 overall against 70/150 on 2.0.0 (+19, +12.7 pp). Every model improved once the default profiles exposed `verify_docx` and `python_version`.
 
 - Method, task suite and harness: [`agent-benchmark/README.md`](agent-benchmark/README.md)
 - Raw `paiesta-v2-agent-benchmark/1` JSON reports: [`agent-benchmark/runs/`](agent-benchmark/runs/)

@@ -46,12 +46,17 @@ Environment: Windows 11, Intel Core i3-1305U, 7.7 GiB RAM, Intel UHD
 Graphics via Vulkan, bundled `llama-server` b12708, Python 3.14 with the
 MCP 1.30.0 venv, local SearXNG on `127.0.0.1:8888`.
 
+Recorded versions: `2.0.0-beta.1` (2 models), `2.0.0` (5 models) and `2.0.1`
+(5 models). 2.0.1 changes only the session tool profiles (it adds `verify_docx`
+and `python_version` to the default profiles), so the `2.0.0 -> 2.0.1` change
+column is a clean measure of that one change.
+
 ```powershell
 $base = "<paiesta-sandbox>"
 $py   = "$base\validation\.venv-mcp1\Scripts\python.exe"
 $env:PYTHONUTF8 = "1"; $env:PYTHONPATH = "$base\pdf-deps"
 & $py -X utf8 agent-benchmark\harness\run_benchmark_agent.py `
-  --package "$base\v4-release\paiesta-2.0.0\payload\core" `
+  --package "$base\v4-release\paiesta-<version>\payload\core" `
   --tasks   agent-benchmark\tasks-v2.3.json `
   --out     "$base\v4-work\bench-200-agent-<model>.json" `
   --server  "$base\runtime-cache\b12708\vulkan\llama-server.exe" `

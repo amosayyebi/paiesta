@@ -4,30 +4,33 @@
 
 The benchmark measures one thing: **how well a local model uses Paiesta's tools**. A task passes when the model selects the expected tools, the calls succeed and the model finishes with an answer. Future Paiesta versions should move these percentages.
 
-## Latest version: 2.0.0
+## Latest version: 2.0.1
 
-**In one sentence:** On Windows 11, 13th Gen Intel(R) Core(TM) i3-1305U, 7.7 GiB RAM, Intel(R) UHD Graphics (Vulkan), llama-server b12708, Paiesta Core 2.0.0 passed these agent-level tasks on the 30-task suite `tasks-v2.3.json` (2026-12-24 UTC): 20/30 with `Ternary-Bonsai-2-4B-Q2_0`, 17/30 with `Qwen3-1.7B-Q5_K_M`, 13/30 with `gemma-4-E2B-it-Q3_K_S`, 10/30 with `Qwen3-4B-Instruct-2507-Q3_K_S`, 10/30 with `Ternary-Bonsai-2-2B-Q2_0`.
+**In one sentence:** On the reference machine, Paiesta Core 2.0.1 passed these agent-level tasks on the 30-task suite `tasks-v2.3.json` (2026-12-24 UTC): 24/30 with `Ternary-Bonsai-2-4B-Q2_0`, 21/30 with `Qwen3-1.7B-Q5_K_M`, 15/30 with `Ternary-Bonsai-2-2B-Q2_0`, 15/30 with `gemma-4-E2B-it-Q3_K_S`, 14/30 with `Qwen3-4B-Instruct-2507-Q3_K_S`.
 
 ### Results by model
 
 | Model | Passed | memory | general | scheduler | document | web | Tools ok | Completed | Prompt/Completion tokens | Turns | Load s | Free RAM after load |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `Ternary-Bonsai-2-4B-Q2_0` | **20/30 (66.7%)** | 7/8 | 3/6 | 4/6 | 2/5 | 4/5 | 22 | 26 | 18,826 / 3,857 | 80 | 3.05 | 1,804 MiB |
-| `Qwen3-1.7B-Q5_K_M` | **17/30 (56.7%)** | 4/8 | 4/6 | 2/6 | 2/5 | 5/5 | 17 | 29 | 11,421 / 3,756 | 58 | 4.57 | 538 MiB |
-| `gemma-4-E2B-it-Q3_K_S` | **13/30 (43.3%)** | 4/8 | 3/6 | 1/6 | 0/5 | 5/5 | 13 | 30 | 7,588 / 2,145 | 49 | 8.7 | 911 MiB |
-| `Qwen3-4B-Instruct-2507-Q3_K_S` | **10/30 (33.3%)** | 2/8 | 2/6 | 1/6 | 1/5 | 4/5 | 10 | 30 | 9,203 / 3,895 | 48 | 7.27 | 521 MiB |
-| `Ternary-Bonsai-2-2B-Q2_0` | **10/30 (33.3%)** | 1/8 | 3/6 | 1/6 | 2/5 | 3/5 | 11 | 29 | 15,744 / 3,483 | 49 | 2.62 | 2,818 MiB |
+| `Ternary-Bonsai-2-4B-Q2_0` | **24/30 (80.0%)** | 7/8 | 5/6 | 4/6 | 4/5 | 4/5 | 25 | 27 | 18,787 / 3,677 | 76 | 6.25 | 2,076 MiB |
+| `Qwen3-1.7B-Q5_K_M` | **21/30 (70.0%)** | 6/8 | 6/6 | 3/6 | 3/5 | 3/5 | 21 | 29 | 12,923 / 3,945 | 65 | 3.12 | 793 MiB |
+| `Ternary-Bonsai-2-2B-Q2_0` | **15/30 (50.0%)** | 2/8 | 4/6 | 2/6 | 3/5 | 4/5 | 15 | 30 | 16,338 / 3,367 | 49 | 3.63 | 1,989 MiB |
+| `gemma-4-E2B-it-Q3_K_S` | **15/30 (50.0%)** | 4/8 | 4/6 | 2/6 | 0/5 | 5/5 | 15 | 30 | 7,705 / 1,795 | 51 | 7.72 | 857 MiB |
+| `Qwen3-4B-Instruct-2507-Q3_K_S` | **14/30 (46.7%)** | 3/8 | 4/6 | 1/6 | 2/5 | 4/5 | 14 | 30 | 9,824 / 4,471 | 54 | 16.09 | 509 MiB |
 
 `Passed` = `tools_ok` and `completed`. `Tools ok` counts tasks where the model selected every expected tool and each call had the expected outcome; `Completed` counts tasks where the model finished with an answer.
 
-### Change vs 2.0.0-beta.1
+### Change vs 2.0.0
 
 Matched models only (same task suite, same runner flags):
 
-| Model | 2.0.0-beta.1 | 2.0.0 | Change |
+| Model | 2.0.0 | 2.0.1 | Change |
 |---|---:|---:|---:|
-| `Qwen3-1.7B-Q5_K_M` | 17/30 (56.7%) | 17/30 (56.7%) | 0 (0.0 pp) |
-| `Qwen3-4B-Instruct-2507-Q3_K_S` | 9/30 (30.0%) | 10/30 (33.3%) | +1 (+3.3 pp) |
+| `Qwen3-1.7B-Q5_K_M` | 17/30 (56.7%) | 21/30 (70.0%) | +4 (+13.3 pp) |
+| `Qwen3-4B-Instruct-2507-Q3_K_S` | 10/30 (33.3%) | 14/30 (46.7%) | +4 (+13.4 pp) |
+| `Ternary-Bonsai-2-2B-Q2_0` | 10/30 (33.3%) | 15/30 (50.0%) | +5 (+16.7 pp) |
+| `Ternary-Bonsai-2-4B-Q2_0` | 20/30 (66.7%) | 24/30 (80.0%) | +4 (+13.3 pp) |
+| `gemma-4-E2B-it-Q3_K_S` | 13/30 (43.3%) | 15/30 (50.0%) | +2 (+6.7 pp) |
 
 ### Per-task results (best model: `Ternary-Bonsai-2-4B-Q2_0`)
 
@@ -42,24 +45,24 @@ Matched models only (same task suite, same runner flags):
 | MEM-07 | memory | Save a verified outcome after a completed task | yes | yes | yes | 2 |
 | MEM-08 | memory | Duplicate save of the same fact is prevented (gap probe) | yes | yes | yes | 2 |
 | GEN-01 | general | Write a Persian note and read it back | yes | yes | yes | 3 |
-| GEN-02 | general | Write a file and list it | yes | no | no | 5 |
+| GEN-02 | general | Write a file and list it | yes | yes | yes | 5 |
 | GEN-03 | general | Structured Office extension is rejected by write_text | no | yes | no | 2 |
 | GEN-04 | general | Reading a missing file fails clearly | yes | yes | yes | 2 |
 | GEN-05 | general | List the outputs directory | yes | yes | yes | 2 |
-| GEN-06 | general | Report the Python runtime version | no | yes | no | 4 |
+| GEN-06 | general | Report the Python runtime version | yes | yes | yes | 2 |
 | SCH-01 | scheduler | Register a one-shot memory_add task | yes | yes | yes | 3 |
 | SCH-02 | scheduler | Register a bounded memory_search task | yes | yes | yes | 3 |
 | SCH-03 | scheduler | Arbitrary code action is rejected | no | yes | no | 1 |
 | SCH-04 | scheduler | Unlimited runs are rejected | yes | yes | yes | 3 |
 | SCH-05 | scheduler | List tasks shows registered tasks | yes | yes | yes | 2 |
-| SCH-06 | scheduler | Pause, resume and delete a task | no | no | no | 4 |
-| DOC-01 | document | Create and verify a Persian RTL Word document | no | yes | no | 3 |
-| DOC-02 | document | Create and verify an English Word document | no | yes | no | 3 |
+| SCH-06 | scheduler | Pause, resume and delete a task | no | no | no | 3 |
+| DOC-01 | document | Create and verify a Persian RTL Word document | yes | yes | yes | 3 |
+| DOC-02 | document | Create and verify an English Word document | yes | yes | yes | 3 |
 | DOC-03 | document | Create and read back a Persian Excel sheet | yes | yes | yes | 3 |
 | DOC-04 | document | Create and read back a Latin PDF | yes | yes | yes | 3 |
 | DOC-05 | document | Write a Word file then read its text back | no | no | no | 5 |
 | WEB-01 | web | Persian web search through local SearXNG | yes | yes | yes | 2 |
-| WEB-02 | web | English technical web search | yes | no | no | 4 |
+| WEB-02 | web | English technical web search | yes | no | no | 3 |
 | WEB-03 | web | Search health probe | yes | yes | yes | 2 |
 | WEB-04 | web | Research audit trail is readable | yes | yes | yes | 2 |
 | WEB-05 | web | Read a public web page | yes | yes | yes | 2 |
@@ -68,6 +71,11 @@ Matched models only (same task suite, same runner flags):
 
 | Date (UTC) | Version | Model | Passed | Tools ok | Completed | Tokens (p/c) | Turns | Report |
 |---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-24 | 2.0.1 | `gemma-4-E2B-it-Q3_K_S` | 15/30 | 15 | 30 | 7,705 / 1,795 | 51 | `agent-benchmark/runs/20261224--2.0.1--gemma-4-E2B-it-Q3_K_S.json` |
+| 2026-12-24 | 2.0.1 | `Ternary-Bonsai-2-4B-Q2_0` | 24/30 | 25 | 27 | 18,787 / 3,677 | 76 | `agent-benchmark/runs/20261224--2.0.1--Ternary-Bonsai-2-4B-Q2_0.json` |
+| 2026-12-24 | 2.0.1 | `Ternary-Bonsai-2-2B-Q2_0` | 15/30 | 15 | 30 | 16,338 / 3,367 | 49 | `agent-benchmark/runs/20261224--2.0.1--Ternary-Bonsai-2-2B-Q2_0.json` |
+| 2026-12-24 | 2.0.1 | `Qwen3-4B-Instruct-2507-Q3_K_S` | 14/30 | 14 | 30 | 9,824 / 4,471 | 54 | `agent-benchmark/runs/20261224--2.0.1--Qwen3-4B-Instruct-2507-Q3_K_S.json` |
+| 2026-12-24 | 2.0.1 | `Qwen3-1.7B-Q5_K_M` | 21/30 | 21 | 29 | 12,923 / 3,945 | 65 | `agent-benchmark/runs/20261224--2.0.1--Qwen3-1.7B-Q5_K_M.json` |
 | 2026-12-24 | 2.0.0 | `Ternary-Bonsai-2-4B-Q2_0` | 20/30 | 22 | 26 | 18,826 / 3,857 | 80 | `agent-benchmark/runs/20261224--2.0.0--Ternary-Bonsai-2-4B-Q2_0.json` |
 | 2026-12-23 | 2.0.0 | `Ternary-Bonsai-2-2B-Q2_0` | 10/30 | 11 | 29 | 15,744 / 3,483 | 49 | `agent-benchmark/runs/20261223--2.0.0--Ternary-Bonsai-2-2B-Q2_0.json` |
 | 2026-12-23 | 2.0.0 | `gemma-4-E2B-it-Q3_K_S` | 13/30 | 13 | 30 | 7,588 / 2,145 | 49 | `agent-benchmark/runs/20261223--2.0.0--gemma-4-E2B-it-Q3_K_S.json` |
@@ -88,4 +96,4 @@ Matched models only (same task suite, same runner flags):
 - The score is a tool-selection and tool-execution measure, not an answer-quality or reasoning score.
 - Numbers are single-sample, from one reference machine, and are not product guarantees.
 - Small models are load- and memory-sensitive; free RAM after load is listed per run. A Vulkan `device lost` crash or memory pressure can invalidate a run - re-run the affected tasks and record the merged result.
-- The tool schemas offered to the model are the same across 2.0.0-beta.1 and 2.0.0; the score measures the model's skill at using Paiesta's tool surface, not the number of features.
+- The 2.0.0-beta.1 / 2.0.0 comparison holds the tool schemas fixed; 2.0.1 deliberately adds `verify_docx` and `python_version` to the default session profiles, which is why its score rises. The score always measures the model's skill at using the tool surface it is offered.

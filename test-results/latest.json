@@ -1,20 +1,20 @@
 {
   "schema": "paiesta-selftest/1",
-  "version": "2.0.0",
-  "generated_utc": "2026-12-23T20:10:17+00:00",
-  "mode": "deep",
-  "label": "stable-2.0.0 installed-layout",
+  "version": "2.0.1",
+  "generated_utc": "2026-12-24T09:38:28+00:00",
+  "mode": "standard",
+  "label": "",
   "test_plan": "selftest/TEST-PLAN.md",
   "report_path": "<install-root>",
   "outputs_path": "<install-root>",
-  "duration_ms": 74600.5,
+  "duration_ms": 64887.8,
   "hardware": {
     "detected": {
       "cpu": "13th Gen Intel(R) Core(TM) i3-1305U",
       "physical_cores": 5,
       "logical_cores": 6,
       "ram_gib": 7.7,
-      "ram_free_gib": 1.87,
+      "ram_free_gib": 2.16,
       "gpus": [
         {
           "name": "Intel(R) UHD Graphics",
@@ -26,7 +26,7 @@
       ],
       "vram_gib": 0.0,
       "vulkan_available": true,
-      "disk_free_gib": 31.93
+      "disk_free_gib": 29.26
     },
     "backend": "cpu"
   },
@@ -35,13 +35,13 @@
     "sqlite": "3.50.4",
     "platform": "Windows-11-10.0.26300-SP0",
     "root": "<install-root>",
-    "free_mib": 1905
+    "free_mib": 2165
   },
   "summary": {
-    "total": 30,
-    "pass": 25,
+    "total": 27,
+    "pass": 23,
     "fail": 0,
-    "skip": 5,
+    "skip": 4,
     "blocked": 0,
     "by_category": {
       "environment": {
@@ -74,9 +74,9 @@
       },
       "services": {
         "total": 4,
-        "pass": 1,
+        "pass": 0,
         "fail": 0,
-        "skip": 3,
+        "skip": 4,
         "blocked": 0
       },
       "security": {
@@ -84,13 +84,6 @@
         "pass": 2,
         "fail": 0,
         "skip": 0,
-        "blocked": 0
-      },
-      "deep": {
-        "total": 3,
-        "pass": 1,
-        "fail": 0,
-        "skip": 2,
         "blocked": 0
       }
     }
@@ -101,9 +94,9 @@
       "category": "environment",
       "name": "Paiesta version",
       "status": "pass",
-      "detail": "2.0.0",
+      "detail": "2.0.1",
       "priority": "P0",
-      "duration_ms": 0.2
+      "duration_ms": 1.2
     },
     {
       "id": "ENV-02",
@@ -112,7 +105,7 @@
       "status": "pass",
       "detail": "3.14.10",
       "priority": "P0",
-      "duration_ms": 0.2
+      "duration_ms": 0.3
     },
     {
       "id": "ENV-03",
@@ -130,43 +123,43 @@
       "status": "pass",
       "detail": "Windows-11-10.0.26300-SP0",
       "priority": "P1",
-      "duration_ms": 102.1
+      "duration_ms": 74.2
     },
     {
       "id": "ENV-05",
       "category": "environment",
       "name": "Hardware detection",
       "status": "pass",
-      "detail": "{\"cpu\": \"13th Gen Intel(R) Core(TM) i3-1305U\", \"physical_cores\": 5, \"logical_cores\": 6, \"ram_gib\": 7.7, \"ram_free_gib\": 1.87, \"gpus\": [{\"name\": \"Intel(R) UHD Graphics\", \"vendor\": \"intel\", \"vram_gib\": 0.0, \"driver\": \"\", \"discrete\": false}], \"vram_gib\": 0.0, \"vulkan_available\": true, \"disk_free_gib\": 31.93}",
+      "detail": "{\"cpu\": \"13th Gen Intel(R) Core(TM) i3-1305U\", \"physical_cores\": 5, \"logical_cores\": 6, \"ram_gib\": 7.7, \"ram_free_gib\": 2.16, \"gpus\": [{\"name\": \"Intel(R) UHD Graphics\", \"vendor\": \"intel\", \"vram_gib\": 0.0, \"driver\": \"\", \"discrete\": false}], \"vram_gib\": 0.0, \"vulkan_available\": true, \"disk_free_gib\": 29.26}",
       "priority": "P1",
-      "duration_ms": 0.1
+      "duration_ms": 0.0
     },
     {
       "id": "ENV-06",
       "category": "environment",
       "name": "Free memory",
       "status": "pass",
-      "detail": "1943 MiB free",
+      "detail": "2230 MiB free",
       "priority": "P1",
-      "duration_ms": 0.2
+      "duration_ms": 0.1
     },
     {
       "id": "CAT-01",
       "category": "catalog",
       "name": "Module catalog and tool profiles",
       "status": "pass",
-      "detail": "6 modules, 53 tools; profiles: memory-documents=15 tools/2413 tok, search=16 tools/2534 tok, scheduler=19 tools/3019 tok, agent=10 tools/1361 tok, full=53 tools/8212 tok",
+      "detail": "6 modules, 53 tools; profiles: memory-documents=20 tools/3106 tok, search=21 tools/3227 tok, scheduler=24 tools/3712 tok, agent=10 tools/1361 tok, full=53 tools/8212 tok",
       "priority": "P0",
-      "duration_ms": 18.0
+      "duration_ms": 14.0
     },
     {
       "id": "CAT-02",
       "category": "catalog",
       "name": "Session tool profile budget",
       "status": "pass",
-      "detail": "memory-documents 15 tools, 2413 est tokens (<= 2500)",
+      "detail": "memory-documents 20 tools, 3106 est tokens (<= 3400); over budget: none",
       "priority": "P0",
-      "duration_ms": 1.9
+      "duration_ms": 1.0
     },
     {
       "id": "CAT-03",
@@ -175,7 +168,7 @@
       "status": "pass",
       "detail": "Offline MCP1 catalog and database checks passed.",
       "priority": "P0",
-      "duration_ms": 8303.3
+      "duration_ms": 7145.2
     },
     {
       "id": "CAT-04",
@@ -184,7 +177,7 @@
       "status": "pass",
       "detail": "6 modules, 53 tools: general=5, qad=16, mind=5, office=10, user_documents=13, scheduler_mcp=4",
       "priority": "P0",
-      "duration_ms": 12795.9
+      "duration_ms": 13235.0
     },
     {
       "id": "MIND-01",
@@ -193,7 +186,7 @@
       "status": "pass",
       "detail": "PASS: 29 checks. Data dir: <install-root>",
       "priority": "P0",
-      "duration_ms": 1558.4
+      "duration_ms": 1737.9
     },
     {
       "id": "MIND-02",
@@ -202,7 +195,7 @@
       "status": "pass",
       "detail": "ALL PASS: 31 checks (Stage 2 consolidation)",
       "priority": "P0",
-      "duration_ms": 18677.0
+      "duration_ms": 18801.3
     },
     {
       "id": "MIND-03",
@@ -211,16 +204,16 @@
       "status": "pass",
       "detail": "ALL PASS: 26 checks (Stage 3 skill engine)",
       "priority": "P0",
-      "duration_ms": 1824.3
+      "duration_ms": 1897.0
     },
     {
       "id": "MIND-04",
       "category": "mind",
       "name": "Budgets and pressure",
       "status": "pass",
-      "detail": "ALL PASS: 26 checks (Stage 4 budgets and pressure)",
+      "detail": "ALL PASS: 30 checks (Stage 4 budgets and pressure)",
       "priority": "P0",
-      "duration_ms": 1681.8
+      "duration_ms": 1745.2
     },
     {
       "id": "MIND-05",
@@ -229,7 +222,7 @@
       "status": "pass",
       "detail": "ALL PASS: 21 checks (Stage 5 Mind CLI)",
       "priority": "P0",
-      "duration_ms": 5690.7
+      "duration_ms": 5834.7
     },
     {
       "id": "MIND-06",
@@ -238,7 +231,7 @@
       "status": "pass",
       "detail": "ALL PASS: 16 checks (Stage 6 reflection and proposals)",
       "priority": "P0",
-      "duration_ms": 2192.6
+      "duration_ms": 2294.1
     },
     {
       "id": "MIND-07",
@@ -247,7 +240,7 @@
       "status": "pass",
       "detail": "ALL PASS: 16 checks (Stage 6 D04 end-to-end self-development)",
       "priority": "P0",
-      "duration_ms": 1280.1
+      "duration_ms": 1538.7
     },
     {
       "id": "DATA-01",
@@ -256,7 +249,7 @@
       "status": "pass",
       "detail": "qad.sqlite: ok",
       "priority": "P0",
-      "duration_ms": 3.1
+      "duration_ms": 2.8
     },
     {
       "id": "DATA-02",
@@ -265,7 +258,7 @@
       "status": "pass",
       "detail": "chronicle.sqlite: ok",
       "priority": "P0",
-      "duration_ms": 3.3
+      "duration_ms": 0.4
     },
     {
       "id": "DATA-03",
@@ -274,16 +267,16 @@
       "status": "pass",
       "detail": "skillbook.sqlite: ok",
       "priority": "P0",
-      "duration_ms": 3.8
+      "duration_ms": 0.8
     },
     {
       "id": "DATA-04",
       "category": "data",
       "name": "Mind database sizes",
       "status": "pass",
-      "detail": "qad.sqlite=116.0 KiB, chronicle.sqlite=24.0 KiB, skillbook.sqlite=28.0 KiB",
+      "detail": "qad.sqlite=116.0 KiB, chronicle.sqlite=0.0 KiB, skillbook.sqlite=0.0 KiB",
       "priority": "P1",
-      "duration_ms": 1.0
+      "duration_ms": 0.5
     },
     {
       "id": "SVC-01",
@@ -292,7 +285,7 @@
       "status": "skip",
       "detail": "scheduler service not running on 127.0.0.1:8891",
       "priority": "P1",
-      "duration_ms": 2036.1
+      "duration_ms": 2029.8
     },
     {
       "id": "SVC-02",
@@ -301,7 +294,7 @@
       "status": "skip",
       "detail": "llama-server not running on 127.0.0.1:9931",
       "priority": "P1",
-      "duration_ms": 2002.5
+      "duration_ms": 2003.7
     },
     {
       "id": "SVC-03",
@@ -310,16 +303,16 @@
       "status": "skip",
       "detail": "SearXNG not running on 127.0.0.1:8888",
       "priority": "P1",
-      "duration_ms": 3008.1
+      "duration_ms": 2047.1
     },
     {
       "id": "SVC-04",
       "category": "services",
       "name": "OpenCode configuration",
-      "status": "pass",
-      "detail": "8 MCP servers configured",
+      "status": "skip",
+      "detail": "opencode.json not present",
       "priority": "P1",
-      "duration_ms": 78.6
+      "duration_ms": 0.7
     },
     {
       "id": "SEC-01",
@@ -328,7 +321,7 @@
       "status": "pass",
       "detail": "path traversal rejected",
       "priority": "P0",
-      "duration_ms": 2.1
+      "duration_ms": 3.2
     },
     {
       "id": "SEC-02",
@@ -337,34 +330,7 @@
       "status": "pass",
       "detail": "BLOCKED",
       "priority": "P0",
-      "duration_ms": 945.9
-    },
-    {
-      "id": "DEEP-01",
-      "category": "deep",
-      "name": "Live web search (SearXNG)",
-      "status": "skip",
-      "detail": "SearXNG not reachable on 127.0.0.1:8888 (TimeoutError: timed out)",
-      "priority": "P1",
-      "duration_ms": 4990.0
-    },
-    {
-      "id": "DEEP-02",
-      "category": "deep",
-      "name": "Document create and verify",
-      "status": "pass",
-      "detail": "docx verify ok=True",
-      "priority": "P1",
-      "duration_ms": 1465.4
-    },
-    {
-      "id": "DEEP-03",
-      "category": "deep",
-      "name": "llama-server model health",
-      "status": "skip",
-      "detail": "llama-server not reachable on 127.0.0.1:9931",
-      "priority": "P1",
-      "duration_ms": 2018.8
+      "duration_ms": 971.5
     }
   ]
 }

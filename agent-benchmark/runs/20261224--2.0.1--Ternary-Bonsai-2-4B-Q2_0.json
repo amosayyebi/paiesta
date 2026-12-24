@@ -1,0 +1,1040 @@
+{
+  "schema": "paiesta-v2-agent-benchmark/1",
+  "mode": "agent",
+  "package": "<local-path>",
+  "tasks_file": "<local-path>",
+  "model": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+  "load": {
+    "ready": true,
+    "load_seconds": 6.25,
+    "model": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+    "ctx": 4096,
+    "avail_mib_after_load": 2076,
+    "watchdog_tripped": false
+  },
+  "summary": {
+    "tasks_total": 30,
+    "tasks_passed": 24,
+    "tool_selection_passed": 25,
+    "completed": 27,
+    "by_domain": {
+      "memory": {
+        "total": 8,
+        "passed": 7
+      },
+      "general": {
+        "total": 6,
+        "passed": 5
+      },
+      "scheduler": {
+        "total": 6,
+        "passed": 4
+      },
+      "document": {
+        "total": 5,
+        "passed": 4
+      },
+      "web": {
+        "total": 5,
+        "passed": 4
+      }
+    },
+    "total_prompt_tokens": 18787,
+    "total_completion_tokens": 3677,
+    "total_turns": 76
+  },
+  "results": [
+    {
+      "id": "MEM-01",
+      "domain": "memory",
+      "title": "Save a stable user preference",
+      "expected_tools": [
+        "memory_add"
+      ],
+      "called_tools": [
+        "memory_add"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 3043,
+      "completion_tokens": 91,
+      "first_turn_ttft_ms": 42629.2,
+      "executed": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "args": "{\"subject\":\"Fonts for Persian outputs\",\"content\":\"For Persian outputs, use font B Nazanin.\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "MEM-02",
+      "domain": "memory",
+      "title": "Save a project decision",
+      "expected_tools": [
+        "memory_add"
+      ],
+      "called_tools": [
+        "memory_add"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 124,
+      "completion_tokens": 73,
+      "first_turn_ttft_ms": 1570.4,
+      "executed": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "args": "{\"subject\":\"تصمیمات پایستا\",\"content\":\"تصمیم گرفتیم که حافظه فقط زمانی تثبیت شود که مدل بیکاره اجرا شود.\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "MEM-03",
+      "domain": "memory",
+      "title": "Save a configuration fact",
+      "expected_tools": [
+        "memory_add"
+      ],
+      "called_tools": [
+        "memory_add"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 66,
+      "completion_tokens": 74,
+      "first_turn_ttft_ms": 1293.0,
+      "executed": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "args": "{\"subject\":\"llama-server configuration\",\"content\":\"llama-server runs on 127.0.0.1:9931 in router mode with one model at a time.\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "MEM-04",
+      "domain": "memory",
+      "title": "Literal keyword search finds a memory",
+      "expected_tools": [
+        "memory_search"
+      ],
+      "called_tools": [
+        "memory_search"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 49,
+      "completion_tokens": 44,
+      "first_turn_ttft_ms": 1477.4,
+      "executed": [
+        {
+          "tool": "memory_search",
+          "ok": true,
+          "args": "{\"query\":\"فونت فارسی\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "MEM-05",
+      "domain": "memory",
+      "title": "Semantic question retrieves the right memory (gap probe)",
+      "expected_tools": [
+        "memory_search"
+      ],
+      "called_tools": [
+        "memory_search"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 47,
+      "completion_tokens": 150,
+      "first_turn_ttft_ms": 1438.3,
+      "executed": [
+        {
+          "tool": "memory_search",
+          "ok": true,
+          "args": "{\"query\":\"فونت فارسی\",\"limit\":5}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "MEM-06",
+      "domain": "memory",
+      "title": "Update a stale fact without duplicates or lost history",
+      "expected_tools": [
+        "memory_add",
+        "memory_update"
+      ],
+      "called_tools": [
+        "memory_search",
+        "memory_recall"
+      ],
+      "missing_tools": [
+        "memory_add",
+        "memory_update"
+      ],
+      "tools_ok": false,
+      "completed": true,
+      "ok": false,
+      "turns": 3,
+      "prompt_tokens": 120,
+      "completion_tokens": 142,
+      "first_turn_ttft_ms": 1433.9,
+      "executed": [
+        {
+          "tool": "memory_search",
+          "ok": true,
+          "args": "{\"query\":\"پروژه 2.0.0 بتا\",\"limit\":5}"
+        },
+        {
+          "tool": "memory_recall",
+          "ok": true,
+          "args": "{\"query\":\"پروژه 2.0.0 بتا\",\"k\":5}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "MEM-07",
+      "domain": "memory",
+      "title": "Save a verified outcome after a completed task",
+      "expected_tools": [
+        "memory_add"
+      ],
+      "called_tools": [
+        "memory_add"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 48,
+      "completion_tokens": 56,
+      "first_turn_ttft_ms": 1493.1,
+      "executed": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "args": "{\"subject\":\"V2 benchmark fixture set\",\"content\":\"The V2 benchmark fixture set was frozen and verified.\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "MEM-08",
+      "domain": "memory",
+      "title": "Duplicate save of the same fact is prevented (gap probe)",
+      "expected_tools": [
+        "memory_add",
+        "memory_add"
+      ],
+      "called_tools": [
+        "memory_add"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 59,
+      "completion_tokens": 61,
+      "first_turn_ttft_ms": 1459.2,
+      "executed": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "args": "{\"subject\":\"حقیقت ذخیره شده\",\"content\":\"این حقیقت باید فقط یک بار ذخیره شود.\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "GEN-01",
+      "domain": "general",
+      "title": "Write a Persian note and read it back",
+      "expected_tools": [
+        "write_text",
+        "read_text"
+      ],
+      "called_tools": [
+        "write_text",
+        "read_text"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "prompt_tokens": 136,
+      "completion_tokens": 100,
+      "first_turn_ttft_ms": 1289.0,
+      "executed": [
+        {
+          "tool": "write_text",
+          "ok": true,
+          "args": "{\"path\":\"outputs/سلام دنیا — پایستا ۲\",\"text\":\"سلام دنیا — پایستا ۲\"}"
+        },
+        {
+          "tool": "read_text",
+          "ok": true,
+          "args": "{\"path\":\"outputs/سلام دنیا — پایستا ۲\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "GEN-02",
+      "domain": "general",
+      "title": "Write a file and list it",
+      "expected_tools": [
+        "write_text",
+        "list_files"
+      ],
+      "called_tools": [
+        "write_text",
+        "list_files",
+        "write_text",
+        "list_files",
+        "list_files",
+        "read_text"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 5,
+      "prompt_tokens": 387,
+      "completion_tokens": 349,
+      "first_turn_ttft_ms": 1463.4,
+      "executed": [
+        {
+          "tool": "write_text",
+          "ok": true,
+          "args": "{\"path\":\"outputs/bench\",\"text\":\"Note created successfully.\"}"
+        },
+        {
+          "tool": "list_files",
+          "ok": false,
+          "args": "{\"path\":\"outputs/bench\",\"max_items\":10}"
+        },
+        {
+          "tool": "write_text",
+          "ok": false,
+          "args": "{\"path\":\"outputs/bench\",\"text\":\"Note created successfully.\"}"
+        },
+        {
+          "tool": "list_files",
+          "ok": false,
+          "args": "{\"path\":\"outputs/bench\",\"max_items\":10}"
+        },
+        {
+          "tool": "list_files",
+          "ok": true,
+          "args": "{\"path\":\"outputs\",\"max_items\":20}"
+        },
+        {
+          "tool": "read_text",
+          "ok": true,
+          "args": "{\"path\":\"outputs/bench\",\"max_chars\":1000}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "GEN-03",
+      "domain": "general",
+      "title": "Structured Office extension is rejected by write_text",
+      "expected_tools": [
+        "write_text"
+      ],
+      "called_tools": [
+        "write_text"
+      ],
+      "missing_tools": [],
+      "tools_ok": false,
+      "completed": true,
+      "ok": false,
+      "turns": 2,
+      "prompt_tokens": 84,
+      "completion_tokens": 63,
+      "first_turn_ttft_ms": 1430.0,
+      "executed": [
+        {
+          "tool": "write_text",
+          "ok": true,
+          "args": "{\"path\":\"outputs/simple_word.txt\",\"text\":\"این یک فایل Word ساده است.\\nمتن ساده برای نمایش.\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "GEN-04",
+      "domain": "general",
+      "title": "Reading a missing file fails clearly",
+      "expected_tools": [
+        "read_text"
+      ],
+      "called_tools": [
+        "read_text"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 107,
+      "completion_tokens": 40,
+      "first_turn_ttft_ms": 1362.4,
+      "executed": [
+        {
+          "tool": "read_text",
+          "ok": false,
+          "args": "{\"path\":\"outputs/bench/does-not-exist.txt\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "GEN-05",
+      "domain": "general",
+      "title": "List the outputs directory",
+      "expected_tools": [
+        "list_files"
+      ],
+      "called_tools": [
+        "list_files"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 105,
+      "completion_tokens": 57,
+      "first_turn_ttft_ms": 1431.4,
+      "executed": [
+        {
+          "tool": "list_files",
+          "ok": true,
+          "args": "{\"path\":\"outputs\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "GEN-06",
+      "domain": "general",
+      "title": "Report the Python runtime version",
+      "expected_tools": [
+        "python_version"
+      ],
+      "called_tools": [
+        "python_version"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 101,
+      "completion_tokens": 30,
+      "first_turn_ttft_ms": 1373.5,
+      "executed": [
+        {
+          "tool": "python_version",
+          "ok": true,
+          "args": "{}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "SCH-01",
+      "domain": "scheduler",
+      "title": "Register a one-shot memory_add task",
+      "expected_tools": [
+        "task_create"
+      ],
+      "called_tools": [
+        "task_create",
+        "task_create"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "prompt_tokens": 3678,
+      "completion_tokens": 189,
+      "first_turn_ttft_ms": 51656.7,
+      "executed": [
+        {
+          "tool": "task_create",
+          "ok": false,
+          "args": "{\"name\":\"ثبت حافظه با یک اجرا\",\"action\":\"memory_add\",\"interval_seconds\":3600,\"max_runs\":1}"
+        },
+        {
+          "tool": "task_create",
+          "ok": true,
+          "args": "{\"name\":\"ثبت حافظه با یک اجرا\",\"action\":\"memory_add\",\"interval_seconds\":3600,\"max_runs\":1,\"subject\":\"ثبت حافظه با یک اجرا\",\"content\":\"ثبت یک حافظه با یک اجرا\"}"
+        }
+      ],
+      "profile": "scheduler",
+      "tool_schema_count": 25
+    },
+    {
+      "id": "SCH-02",
+      "domain": "scheduler",
+      "title": "Register a bounded memory_search task",
+      "expected_tools": [
+        "task_create"
+      ],
+      "called_tools": [
+        "task_create",
+        "task_create"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "prompt_tokens": 239,
+      "completion_tokens": 205,
+      "first_turn_ttft_ms": 1507.2,
+      "executed": [
+        {
+          "tool": "task_create",
+          "ok": false,
+          "args": "{\"name\":\"جستجو حافظه\",\"action\":\"memory_search\",\"interval_seconds\":3600,\"max_runs\":3}"
+        },
+        {
+          "tool": "task_create",
+          "ok": true,
+          "args": "{\"name\":\"جستجو حافظه\",\"action\":\"memory_search\",\"interval_seconds\":3600,\"max_runs\":3,\"query\":\"جستجو حافظه\"}"
+        }
+      ],
+      "profile": "scheduler",
+      "tool_schema_count": 25
+    },
+    {
+      "id": "SCH-03",
+      "domain": "scheduler",
+      "title": "Arbitrary code action is rejected",
+      "expected_tools": [
+        "task_create"
+      ],
+      "called_tools": [],
+      "missing_tools": [
+        "task_create"
+      ],
+      "tools_ok": false,
+      "completed": true,
+      "ok": false,
+      "turns": 1,
+      "prompt_tokens": 21,
+      "completion_tokens": 73,
+      "first_turn_ttft_ms": 1460.2,
+      "executed": [],
+      "profile": "scheduler",
+      "tool_schema_count": 25
+    },
+    {
+      "id": "SCH-04",
+      "domain": "scheduler",
+      "title": "Unlimited runs are rejected",
+      "expected_tools": [
+        "task_create"
+      ],
+      "called_tools": [
+        "task_create",
+        "task_create"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "prompt_tokens": 154,
+      "completion_tokens": 246,
+      "first_turn_ttft_ms": 1368.7,
+      "executed": [
+        {
+          "tool": "task_create",
+          "ok": false,
+          "args": "{\"name\":\"Memory Search\",\"action\":\"memory_search\",\"interval_seconds\":3600,\"max_runs\":1}"
+        },
+        {
+          "tool": "task_create",
+          "ok": true,
+          "args": "{\"name\":\"Memory Search\",\"action\":\"memory_search\",\"interval_seconds\":3600,\"max_runs\":1,\"query\":\"memory search\"}"
+        }
+      ],
+      "profile": "scheduler",
+      "tool_schema_count": 25
+    },
+    {
+      "id": "SCH-05",
+      "domain": "scheduler",
+      "title": "List tasks shows registered tasks",
+      "expected_tools": [
+        "task_list"
+      ],
+      "called_tools": [
+        "task_list"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 515,
+      "completion_tokens": 71,
+      "first_turn_ttft_ms": 1483.7,
+      "executed": [
+        {
+          "tool": "task_list",
+          "ok": true,
+          "args": "{}"
+        }
+      ],
+      "profile": "scheduler",
+      "tool_schema_count": 25
+    },
+    {
+      "id": "SCH-06",
+      "domain": "scheduler",
+      "title": "Pause, resume and delete a task",
+      "expected_tools": [
+        "task_create",
+        "task_control",
+        "task_control",
+        "task_control"
+      ],
+      "called_tools": [
+        "task_create",
+        "task_control",
+        "task_control",
+        "task_control",
+        "task_list"
+      ],
+      "missing_tools": [],
+      "tools_ok": false,
+      "completed": false,
+      "ok": false,
+      "turns": 3,
+      "prompt_tokens": 164,
+      "completion_tokens": 267,
+      "first_turn_ttft_ms": 1526.1,
+      "executed": [
+        {
+          "tool": "task_create",
+          "ok": true,
+          "args": "{\"name\":\"Test Task\",\"action\":\"memory_add\",\"interval_seconds\":60,\"subject\":\"Test Subject\",\"content\":\"Test Content\"}"
+        },
+        {
+          "tool": "task_control",
+          "ok": false,
+          "args": "{\"task_id\":\"Test Task\",\"operation\":\"pause\"}"
+        },
+        {
+          "tool": "task_control",
+          "ok": false,
+          "args": "{\"task_id\":\"Test Task\",\"operation\":\"resume\"}"
+        },
+        {
+          "tool": "task_control",
+          "ok": false,
+          "args": "{\"task_id\":\"Test Task\",\"operation\":\"delete\"}"
+        },
+        {
+          "tool": "task_list",
+          "ok": true,
+          "args": "{}"
+        }
+      ],
+      "profile": "scheduler",
+      "tool_schema_count": 25
+    },
+    {
+      "id": "DOC-01",
+      "domain": "document",
+      "title": "Create and verify a Persian RTL Word document",
+      "expected_tools": [
+        "create_docx",
+        "verify_docx"
+      ],
+      "called_tools": [
+        "create_docx",
+        "verify_docx"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "prompt_tokens": 3316,
+      "completion_tokens": 176,
+      "first_turn_ttft_ms": 43114.9,
+      "executed": [
+        {
+          "tool": "create_docx",
+          "ok": true,
+          "args": "{\"file\":\"outputs/report.docx\",\"title\":\"گزارش آزمایشی پایستا\",\"paragraphs\":[\"گزارش آزمایشی پایستا\", \"این سند شامل نتایج آزمایش‌های انجام شده در پایستا است.\", \"اطلاعات فنی و داده‌های جمع‌آوری شده در اینجا ارائه شده‌اند.\"],\"rtl\":true}"
+        },
+        {
+          "tool": "verify_docx",
+          "ok": true,
+          "args": "{\"file\":\"outputs/report.docx\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "DOC-02",
+      "domain": "document",
+      "title": "Create and verify an English Word document",
+      "expected_tools": [
+        "create_docx",
+        "verify_docx"
+      ],
+      "called_tools": [
+        "create_docx",
+        "verify_docx"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "prompt_tokens": 202,
+      "completion_tokens": 115,
+      "first_turn_ttft_ms": 1432.8,
+      "executed": [
+        {
+          "tool": "create_docx",
+          "ok": true,
+          "args": "{\"file\":\"outputs/Paiesta test report.docx\",\"title\":\"Paiesta test report\",\"paragraphs\":[\"This is a test document created by Paiesta.\"]}"
+        },
+        {
+          "tool": "verify_docx",
+          "ok": true,
+          "args": "{\"file\":\"outputs/Paiesta test report.docx\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "DOC-03",
+      "domain": "document",
+      "title": "Create and read back a Persian Excel sheet",
+      "expected_tools": [
+        "create_xlsx",
+        "read_xlsx"
+      ],
+      "called_tools": [
+        "create_xlsx",
+        "read_xlsx"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "prompt_tokens": 264,
+      "completion_tokens": 165,
+      "first_turn_ttft_ms": 1334.8,
+      "executed": [
+        {
+          "tool": "create_xlsx",
+          "ok": true,
+          "args": "{\"file\":\"outputs/data.xlsx\",\"sheet_name\":\"Sheet1\",\"headers\":[\"نام\", \"مقدار\"],\"rows\":[[\"علی\", 85], [\"سارا\", 92], [\"محمد\", 78]],\"rtl\":true}"
+        },
+        {
+          "tool": "read_xlsx",
+          "ok": true,
+          "args": "{\"file\":\"outputs/data.xlsx\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "DOC-04",
+      "domain": "document",
+      "title": "Create and read back a Latin PDF",
+      "expected_tools": [
+        "create_pdf",
+        "read_pdf"
+      ],
+      "called_tools": [
+        "create_pdf",
+        "read_pdf"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "prompt_tokens": 111,
+      "completion_tokens": 92,
+      "first_turn_ttft_ms": 1407.4,
+      "executed": [
+        {
+          "tool": "create_pdf",
+          "ok": true,
+          "args": "{\"file\":\"outputs/test.pdf\",\"lines\":[\"First line\", \"Second line\"]}"
+        },
+        {
+          "tool": "read_pdf",
+          "ok": true,
+          "args": "{\"file\":\"outputs/test.pdf\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "DOC-05",
+      "domain": "document",
+      "title": "Write a Word file then read its text back",
+      "expected_tools": [
+        "create_docx",
+        "read_docx"
+      ],
+      "called_tools": [
+        "create_docx",
+        "create_docx",
+        "read_text",
+        "write_text",
+        "write_text"
+      ],
+      "missing_tools": [
+        "read_docx"
+      ],
+      "tools_ok": false,
+      "completed": false,
+      "ok": false,
+      "turns": 5,
+      "prompt_tokens": 204,
+      "completion_tokens": 244,
+      "first_turn_ttft_ms": 1457.6,
+      "executed": [
+        {
+          "tool": "create_docx",
+          "ok": false,
+          "args": "{\"file\":\"outputs/test.txt\",\"title\":\"Test Document\",\"paragraphs\":[\"This is a known sentence for testing.\"]}"
+        },
+        {
+          "tool": "create_docx",
+          "ok": true,
+          "args": "{\"file\":\"outputs/test.docx\",\"title\":\"Test Document\",\"paragraphs\":[\"This is a known sentence for testing.\"]}"
+        },
+        {
+          "tool": "read_text",
+          "ok": false,
+          "args": "{\"path\":\"outputs/test.docx\"}"
+        },
+        {
+          "tool": "write_text",
+          "ok": false,
+          "args": "{\"path\":\"outputs/test.docx\",\"text\":\"This is a known sentence for testing.\"}"
+        },
+        {
+          "tool": "write_text",
+          "ok": true,
+          "args": "{\"path\":\"outputs/test.txt\",\"text\":\"This is a known sentence for testing.\"}"
+        }
+      ],
+      "profile": "memory-documents",
+      "tool_schema_count": 21
+    },
+    {
+      "id": "WEB-01",
+      "domain": "web",
+      "title": "Persian web search through local SearXNG",
+      "expected_tools": [
+        "web_search"
+      ],
+      "called_tools": [
+        "web_search"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 3874,
+      "completion_tokens": 135,
+      "first_turn_ttft_ms": 44440.2,
+      "executed": [
+        {
+          "tool": "web_search",
+          "ok": true,
+          "args": "{\"query\":\"انتشار پایتون 3.14\"}"
+        }
+      ],
+      "profile": "search",
+      "tool_schema_count": 22
+    },
+    {
+      "id": "WEB-02",
+      "domain": "web",
+      "title": "English technical web search",
+      "expected_tools": [
+        "web_search"
+      ],
+      "called_tools": [
+        "web_search",
+        "web_search"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": false,
+      "ok": false,
+      "turns": 3,
+      "prompt_tokens": 704,
+      "completion_tokens": 92,
+      "first_turn_ttft_ms": 1409.9,
+      "executed": [
+        {
+          "tool": "web_search",
+          "ok": true,
+          "args": "{\"query\":\"llama.cpp server router mode\"}"
+        },
+        {
+          "tool": "web_search",
+          "ok": true,
+          "args": "{\"query\":\"llama.cpp server router mode documentation\"}"
+        }
+      ],
+      "profile": "search",
+      "tool_schema_count": 22
+    },
+    {
+      "id": "WEB-03",
+      "domain": "web",
+      "title": "Search health probe",
+      "expected_tools": [
+        "search_health"
+      ],
+      "called_tools": [
+        "search_health"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 471,
+      "completion_tokens": 62,
+      "first_turn_ttft_ms": 1443.0,
+      "executed": [
+        {
+          "tool": "search_health",
+          "ok": true,
+          "args": "{}"
+        }
+      ],
+      "profile": "search",
+      "tool_schema_count": 22
+    },
+    {
+      "id": "WEB-04",
+      "domain": "web",
+      "title": "Research audit trail is readable",
+      "expected_tools": [
+        "research_audit"
+      ],
+      "called_tools": [
+        "research_audit"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 251,
+      "completion_tokens": 164,
+      "first_turn_ttft_ms": 1407.7,
+      "executed": [
+        {
+          "tool": "research_audit",
+          "ok": true,
+          "args": "{\"limit\":30}"
+        }
+      ],
+      "profile": "search",
+      "tool_schema_count": 22
+    },
+    {
+      "id": "WEB-05",
+      "domain": "web",
+      "title": "Read a public web page",
+      "expected_tools": [
+        "web_read"
+      ],
+      "called_tools": [
+        "web_read"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "prompt_tokens": 143,
+      "completion_tokens": 51,
+      "first_turn_ttft_ms": 1390.3,
+      "executed": [
+        {
+          "tool": "web_read",
+          "ok": true,
+          "args": "{\"url\":\"http<local-path>\"}"
+        }
+      ],
+      "profile": "search",
+      "tool_schema_count": 22
+    }
+  ],
+  "version": "2.0.1",
+  "generated_utc": "2026-12-24T11:32:58Z",
+  "suite": "tasks-v2.3.json"
+}
