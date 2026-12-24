@@ -1,8 +1,8 @@
 ---
 name: Mizito
-description: Read and operate Mizito safely through the Payesta buffered gateway, including large-result handling, verification of writes, and QAD summaries.
+description: Read and operate Mizito safely through the Paiesta buffered gateway, including large-result handling, verification of writes, and QAD summaries.
 ---
-# Payesta Mizito gateway
+# Paiesta Mizito gateway
 
 Use only the configured `mizito` MCP gateway. Never connect to the upstream Mizito server separately.
 

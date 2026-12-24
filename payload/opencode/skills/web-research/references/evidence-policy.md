@@ -1,4 +1,4 @@
-# Payesta Research Evidence Policy
+# Paiesta Research Evidence Policy
 
 ## Evidence hierarchy
 - `pdf_text`: text actually extracted from a PDF.

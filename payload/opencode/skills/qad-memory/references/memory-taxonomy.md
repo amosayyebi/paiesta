@@ -29,4 +29,4 @@ represents the same fact. Avoid transient logs, full tool payloads, and secrets.
 
 - Skills (procedures) belong to the Skillbook, not to QAD subjects.
 - Raw episodes belong to the Chronicle, not to QAD.
-- Payesta's static identity and operating rules belong to AGENTS/agent instructions.
+- Paiesta's static identity and operating rules belong to AGENTS/agent instructions.

@@ -1,6 +1,6 @@
 ---
 name: Web Research
-description: Search the web, Persian academic sources, scholarly articles, patents and standards with Payesta SearXNG; read evidence, resolve DOI/open-access candidates, and audit multi-step research.
+description: Search the web, Persian academic sources, scholarly articles, patents and standards with Paiesta SearXNG; read evidence, resolve DOI/open-access candidates, and audit multi-step research.
 ---
 # Web research — discovery is not evidence
 

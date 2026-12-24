@@ -10,7 +10,7 @@
   },
   "providers": {
     "paiesta-local": {
-      "name": "Payesta Core AI Router",
+      "name": "Paiesta Core AI Router",
       "package": "@opencode/ai/providers/openai-compatible",
       "settings": {
         "baseURL": "http://127.0.0.1:9931/v1"
