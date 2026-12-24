@@ -60,6 +60,82 @@ vision (mmproj) management in the Control Center.
   profile, verification coverage, audit/metrics and HTTP routes.
 - Beta 2 regression suite (41 checks) and the Beta 1 suites remain green.
 
+## Agent-level benchmark and capability results (2026-12-24)
+
+Measured on the reference machine (Windows 11, Intel Core i3-1305U, 7.7 GiB
+RAM, Intel UHD Graphics via Vulkan, bundled `llama-server` b12708) with the
+30-task agent-level suite `tasks-v2.3.json` (memory 8, general 6, scheduler 6,
+document 5, web 5), a 5-step agent loop, `--ctx 4096 --ngl 999 --threads 5`,
+temperature 0 and a local SearXNG on `127.0.0.1:8888`. A task passes when the
+model selects the expected tools, the calls succeed and the model finishes
+with an answer. Single sample; numbers are not product guarantees.
+
+### Agent-level benchmark (Paiesta 2.0.0)
+
+| Model (GGUF) | Passed | memory | general | scheduler | document | web | Tools ok | Completed | Prompt/Completion tokens | Turns | Load s | Free RAM after load |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Ternary-Bonsai-2-4B-Q2_0 | **20/30 (67%)** | 7/8 | 3/6 | 4/6 | 2/5 | 4/5 | 22 | 26 | 18,826 / 3,857 | 80 | 3.05 | 1,804 MiB |
+| Qwen3-1.7B-Q5_K_M | 17/30 (57%) | 4/8 | 4/6 | 2/6 | 2/5 | 5/5 | 17 | 29 | 11,421 / 3,756 | 58 | 4.57 | 538 MiB |
+| gemma-4-E2B-it-Q3_K_S | 13/30 (43%) | 4/8 | 3/6 | 1/6 | 0/5 | 5/5 | 13 | 30 | 7,588 / 2,145 | 49 | 8.70 | 911 MiB |
+| Qwen3-4B-Instruct-2507-Q3_K_S | 10/30 (33%) | 2/8 | 2/6 | 1/6 | 1/5 | 4/5 | 10 | 30 | 9,203 / 3,895 | 48 | 7.27 | 521 MiB |
+| Ternary-Bonsai-2-2B-Q2_0 | 10/30 (33%) | 1/8 | 3/6 | 1/6 | 2/5 | 3/5 | 11 | 29 | 15,744 / 3,483 | 49 | 2.62 | 2,818 MiB |
+
+Model artifacts (SHA-256 verified):
+
+| Model | Size | SHA-256 |
+|---|---:|---|
+| `Ternary-Bonsai-2-4B-Q2_0.gguf` | 1,212,103,520 B | `64a5183b44921bdb5ac4a6f5f92007821d6ebe5c66997d3c147fd214ab9433d4` |
+| `Ternary-Bonsai-2-2B-Q2_0.gguf` | 546,689,504 B | `c2893fa6f951daee8b7263d5f49b455e57989ef56417a22125b03566dc560650` |
+| `gemma-4-E2B-it-Q3_K_S.gguf` | 2,445,652,064 B | `80d155f647d3a896669b1d1605b494b97ee9dbd1dcafd27957394134c280d270` |
+
+### Change vs 2.0.0-beta.1
+
+Same `tasks-v2.3.json`, same runner and flags:
+
+| Model | 2.0.0-beta.1 | 2.0.0 | Change |
+|---|---:|---:|---:|
+| Qwen3-1.7B-Q5_K_M | 17/30 (57%) | 17/30 (57%) | 0 (0.0 pp) |
+| Qwen3-4B-Instruct-2507-Q3_K_S | 9/30 (30%) | 10/30 (33%) | +1 task (+3.3 pp) |
+
+The 2.0.0 changes are in the module controller, `agent_event` / Chronicle v2,
+recall confidence ranking and tool-profile enforcement, not in the tool
+schemas offered to the model (19 / 20 / 23 tool schemas per domain in both
+versions). The agent-level benchmark therefore shows no material change for
+the two shared models; the new capabilities are measured by the capability
+checks below.
+
+### Capability checks (2.0.0 vs 2.0.0-beta.1)
+
+20 checks covering `agent_event` and Chronicle v2 event fields, memory recall
+confidence ranking, and the module controller (catalog digest, trace, profile
+filtering, retention thresholds, JSON-RPC `tools/list` and tool execution):
+
+| Version | Passed |
+|---|---:|
+| 2.0.0 | **20/20** |
+| 2.0.0-beta.1 | 7/14 |
+
+2.0.0-beta.1 has no `agent_event`, ignores confidence in recall ranking, and
+has no controller trace or `apply_profile` filtering.
+
+### Benchmark notes and caveats
+
+- **Bonsai 2 4B web re-run.** The first 25 tasks (memory, general, scheduler,
+  document) passed 16/25. The 5 web tasks hit a Vulkan `device lost` crash
+  mid-run (0 prompt tokens). After a machine reboot the web tasks were re-run
+  and passed 4/5 (WEB-02 called `web_search` three times but did not produce a
+  final answer within the 5-step budget). Merged result: 16 + 4 = 20/30.
+- **Bonsai 2.5 not benchmarked.** Only the 27B artifact exists (7.3 GB) and it
+  does not fit the 7.7 GiB reference machine. Bonsai 2 9B (2.4 GB) was not
+  benchmarked.
+- **Memory pressure.** Free RAM after loading the Qwen models was 521-538 MiB;
+  Bonsai 2 2B left 2,818 MiB free. A low-memory run of Bonsai 2 4B
+  (659 MiB free after load) crashed during the second web task and was
+  repeated with more free RAM.
+- **Gemma 4 tool calls confirmed.** Gemma 4 E2B Q3_K_S ran with the bundled
+  `llama-server` and the tool schemas; it passed 5/5 web tasks and 13/30
+  overall. Vision (mmproj) was not exercised in this benchmark.
+
 ## Known limitations and open items
 - **Live client conformance is partial.** OpenCode and OpenClaw adapters are
   optional and tested for detection, registration, state and skill export;
@@ -68,12 +144,13 @@ vision (mmproj) management in the Control Center.
 - **OpenAI-compatible adapter is a documented subset.** It is loopback-only
   and does not claim full remote-provider compatibility or streaming parity.
 - **Bonsai 2 / 2.5 artifacts.** The standard llama-server variants are wired
-  through the registry; the exact GGUF file names, repos and SHA-256 digests
-  must be recorded when the artifacts are downloaded. Fork-required variants
-  are out of scope for 2.0.0.
-- **Gemma 4 template check.** Tool-call format and chat template must be
-  confirmed against the bundled llama.cpp build before enabling tools; vision
-  requires the mmproj file.
+  through the registry. Bonsai 2 4B and 2B Q2_0 artifacts were downloaded,
+  SHA-256 verified and benchmarked (see the benchmark section); Bonsai 2.5
+  27B does not fit the 7.7 GiB reference machine. Fork-required variants are
+  out of scope for 2.0.0.
+- **Gemma 4 template check.** Gemma 4 E2B Q3_K_S tool calls were confirmed
+  against the bundled llama.cpp build (13/30 agent tasks, 5/5 web); vision
+  requires the mmproj file and was not exercised in this benchmark.
 - **Persian OCR remains blocked** in this environment (Tesseract and Persian
   `tessdata` are not installed).
 - **No automatic changes to core code, `AGENTS.md` or `opencode.json`.**
