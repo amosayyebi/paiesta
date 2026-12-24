@@ -209,7 +209,7 @@ manual/exploratory testing.
 | ID | Test | Method | Expected | Prio |
 |---|---|---|---|---|
 | T-MCP-01 | Module catalog | `core_smoke.py`; inspect `module-catalog.json` | 6 modules; expected tools present; `mind` in `MODULES` | P0 |
-| T-MCP-02 | Tool profiles | inspect `tool-profiles.json` | `memory-documents` 15 tools <= 2,500 est tokens; `search` 16; `scheduler` 19; `full` 52 | P0 |
+| T-MCP-02 | Tool profiles | inspect `tool-profiles.json` | `memory-documents` 17 tools <= 2,900 est tokens; `search` 18; `scheduler` 21; `agent` 10; `full` 53; each within its declared budget | P0 |
 | T-MCP-03 | Profile isolation | start session with each profile | only profile tools exposed; Chronicle never exposed | P0 |
 | T-MCP-04 | Module controller modes | `PAIESTA_MODULE_*` off/auto/resident | auto == resident; off always wins; retention policy | P0 |
 | T-MCP-05 | File policy | path outside approved folders, reserved names, symlink | rejected with clear error | P0 |

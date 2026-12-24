@@ -1,4 +1,4 @@
-"""Paiesta 2.0.0 voluntary self-test.
+"""Paiesta 2.0.1 voluntary self-test.
 
 Runs a safe diagnostic on this machine and writes a structured JSON report.
 Write tests always run in a temporary directory; user data is only read.
@@ -27,7 +27,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA = "paiesta-selftest/1"
-DEFAULT_VERSION = "2.0.0"
+DEFAULT_VERSION = "2.0.1"
 
 
 class _MEMSTAT(ctypes.Structure):
@@ -150,7 +150,8 @@ def _tool_profiles():
     for name, profile in profiles.items():
         names = profile["tools"] or list(all_tools)
         text = json.dumps([all_tools[n] for n in names if n in all_tools], ensure_ascii=False)
-        out[name] = {"tools": len(names), "est_tokens": _estimate_tokens(text)}
+        out[name] = {"tools": len(names), "est_tokens": _estimate_tokens(text),
+                     "max_est_tokens": profile.get("max_est_tokens")}
     return out, len(catalog["modules"]), len(all_tools)
 
 
@@ -356,10 +357,13 @@ def _run_checks(deep: bool, timeout: int, hardware_info: dict):
 
     def profile_budget():
         profiles, _, _ = _tool_profiles()
+        over = [f"{k}={v['est_tokens']}>{v['max_est_tokens']}" for k, v in profiles.items()
+                if v.get("max_est_tokens") and v["est_tokens"] > v["max_est_tokens"]]
         md = profiles.get("memory-documents", {})
-        ok = 0 < md.get("est_tokens", 999999) <= 2500
+        ok = not over and 0 < md.get("est_tokens", 0) <= (md.get("max_est_tokens") or 0)
         return (("pass" if ok else "fail"),
-                f"memory-documents {md.get('tools')} tools, {md.get('est_tokens')} est tokens (<= 2500)")
+                f"memory-documents {md.get('tools')} tools, {md.get('est_tokens')} est tokens "
+                f"(<= {md.get('max_est_tokens')}); over budget: {over or 'none'}")
 
     add("CAT-02", "catalog", "Session tool profile budget", "P0", profile_budget)
 

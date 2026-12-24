@@ -11,7 +11,7 @@ function InitializeResources($page){
   $detail=New-Object Windows.Forms.Label;$detail.Dock='Fill';$detail.Text='Waiting for sample';$detail.Padding=New-Object Windows.Forms.Padding(0,12,0,0);$detail.Font=New-PaiestaFont 'Segoe UI' 10
   $g.Controls.Add($detail);$g.Controls.Add($progress);$g.Controls.Add($value);$layout.Controls.Add($g,($i%2),[int][math]::Floor($i/2));$script:resourceCards[$name]=@{Value=$value;Bar=$progress;Detail=$detail};$i++
  }
- $script:resourceStamp=New-Object Windows.Forms.Label;$script:resourceStamp.Dock='Fill';$script:resourceStamp.Text='System totals, not Payesta-only usage. NVIDIA GPU telemetry.';$layout.Controls.Add($script:resourceStamp,0,2);$layout.SetColumnSpan($script:resourceStamp,2);$page.Controls.Add($layout)
+ $script:resourceStamp=New-Object Windows.Forms.Label;$script:resourceStamp.Dock='Fill';$script:resourceStamp.Text='System totals, not Paiesta-only usage. NVIDIA GPU telemetry.';$layout.Controls.Add($script:resourceStamp,0,2);$layout.SetColumnSpan($script:resourceStamp,2);$page.Controls.Add($layout)
 }
 function SetResource($name,$percent,$detail){
  $c=$script:resourceCards[$name];$c.Detail.Text=$detail

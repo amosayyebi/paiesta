@@ -1,4 +1,4 @@
-"""Payesta Core 0.1 installer. Windows/Python 3.14 x64, no elevation required."""
+"""Paiesta Core 0.1 installer. Windows/Python 3.14 x64, no elevation required."""
 from pathlib import Path
 import argparse, configparser, datetime, json, os, shutil, subprocess, sys, re, secrets, sqlite3, hashlib
 
@@ -40,7 +40,7 @@ def expected_build(downloaded, tag, source):
 
 def version():
     try: return (PAYLOAD/'core'/'VERSION').read_text(encoding='utf-8-sig').strip() or '0.1.0'
-    except OSError: return '2.0.0'
+    except OSError: return '2.0.1'
 
 
 def link_or_copy(src, dest):
@@ -387,7 +387,7 @@ def global_config(root, cfg):
     stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'); backup=dest/('paiesta-core-backup-'+stamp)
     current=read_json(dest/'opencode.json') if (dest/'opencode.json').exists() else {'$schema':cfg['$schema']}
     if not isinstance(current.get('mcp',{}),dict): raise ValueError('Unsupported global MCP format')
-    # Never switch an existing global model/agent; project configuration selects Payesta.
+    # Never switch an existing global model/agent; project configuration selects Paiesta.
     current.setdefault('providers',{})['paiesta-local']=cfg['providers']['paiesta-local']
     current.setdefault('mcp',{}).setdefault('servers',{}).update(cfg['mcp']['servers'])
     current.setdefault('model',cfg['model']);current.setdefault('default_agent',cfg['default_agent'])
@@ -406,7 +406,7 @@ def global_config(root, cfg):
 
 
 def main():
-    ap=argparse.ArgumentParser(description='Install Payesta Core 0.1 with hardware-sized local inference.')
+    ap=argparse.ArgumentParser(description='Install Paiesta Core 0.1 with hardware-sized local inference.')
     ap.add_argument('--root',type=Path,default=HOME/'Paiesta')
     ap.add_argument('--runtime-source',type=Path,default=None)
     ap.add_argument('--models-source',type=Path,default=None)
@@ -422,7 +422,7 @@ def main():
     ap.add_argument('--model-profile',choices=('auto','existing','light','balanced','large','ultralight','skip'),default='auto')
     ap.add_argument('--llama-tag',default=TAG)
     a=ap.parse_args()
-    if os.name!='nt': raise RuntimeError('Payesta Core targets 64-bit Windows')
+    if os.name!='nt': raise RuntimeError('Paiesta Core targets 64-bit Windows')
     if sys.version_info[:2]!=(3,14): raise RuntimeError('Python 3.14 x64 is required (found %d.%d)'%sys.version_info[:2])
     if sys.version_info[2]!=10: print('WARNING: Python 3.14.%d found; 3.14.10 is the tested build.'%sys.version_info[2],flush=True)
     if sys.maxsize<=2**32: raise RuntimeError('64-bit Python required')

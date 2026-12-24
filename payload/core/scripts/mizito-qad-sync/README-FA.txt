@@ -1,4 +1,4 @@
-Payesta Daily QAD Runner v1.1 - Windows Unicode Fix
+Paiesta Daily QAD Runner v1.1 - Windows Unicode Fix
 
 Replace RUN-DAILY-QAD-SYNC.py and RUN-DAILY-QAD-SYNC.cmd in __PAYESTA_ROOT__\scripts\mizito-qad-sync after backing up previous versions.
 

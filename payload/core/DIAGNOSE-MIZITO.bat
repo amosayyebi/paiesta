@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
-  echo ERROR: Python venv not found in Payesta.
+  echo ERROR: Python venv not found in Paiesta.
   pause
   exit /b 1
 )

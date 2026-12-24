@@ -3,33 +3,42 @@
   "note": "Session tool profiles (V2-B06). A profile is a named subset of tools offered to a small model so the fixed context fits an 8192-token window. The full catalog stays in module-catalog.json; the 11 Mizito registry tools (qad_*) are excluded from every small profile.",
   "profiles": {
     "memory-documents": {
-      "description": "Memory, Mind, documents and basic files: the default benchmark profile.",
-      "max_est_tokens": 2500,
+      "description": "Memory, Mind, documents and basic files: the default benchmark profile. Includes verify_docx and python_version.",
+      "max_est_tokens": 2900,
       "tools": [
         "list_files", "read_text", "write_text",
         "memory_add", "memory_search", "memory_update", "memory_recall",
         "chronicle_log", "skill_search",
-        "read_docx", "create_docx", "read_xlsx", "create_xlsx", "read_pdf", "create_pdf"
+        "read_docx", "create_docx", "verify_docx",
+        "read_xlsx", "create_xlsx",
+        "read_pdf", "create_pdf",
+        "python_version"
       ]
     },
     "search": {
       "description": "memory-documents plus fetch_web for search tasks.",
-      "max_est_tokens": 2500,
+      "max_est_tokens": 3000,
       "tools": [
         "list_files", "read_text", "write_text", "fetch_web",
         "memory_add", "memory_search", "memory_update", "memory_recall",
         "chronicle_log", "skill_search",
-        "read_docx", "create_docx", "read_xlsx", "create_xlsx", "read_pdf", "create_pdf"
+        "read_docx", "create_docx", "verify_docx",
+        "read_xlsx", "create_xlsx",
+        "read_pdf", "create_pdf",
+        "python_version"
       ]
     },
     "scheduler": {
       "description": "memory-documents plus the bounded scheduler tools for schedule tasks.",
-      "max_est_tokens": 3000,
+      "max_est_tokens": 3500,
       "tools": [
         "list_files", "read_text", "write_text",
         "memory_add", "memory_search", "memory_update", "memory_recall",
         "chronicle_log", "skill_search",
-        "read_docx", "create_docx", "read_xlsx", "create_xlsx", "read_pdf", "create_pdf",
+        "read_docx", "create_docx", "verify_docx",
+        "read_xlsx", "create_xlsx",
+        "read_pdf", "create_pdf",
+        "python_version",
         "task_create", "task_list", "task_history", "task_control"
       ]
     },

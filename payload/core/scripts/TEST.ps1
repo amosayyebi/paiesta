@@ -7,4 +7,4 @@ Write-Host "`n== Python/MCP smoke test =="
   "$PSScriptRoot\test_imports.py"
 Write-Host '== OpenCode CLI =='
 $oc=Get-Command opencode -ErrorAction SilentlyContinue
-if ($oc) { & opencode --version; & opencode mcp list } else { Write-Warning 'OpenCode Desktop may be installed without CLI in PATH. In Desktop open the Payesta folder and check MCP connections.' }
+if ($oc) { & opencode --version; & opencode mcp list } else { Write-Warning 'OpenCode Desktop may be installed without CLI in PATH. In Desktop open the Paiesta folder and check MCP connections.' }

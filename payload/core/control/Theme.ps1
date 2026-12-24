@@ -40,7 +40,7 @@ $script:PaiestaFontTitle = New-PaiestaFont 'Segoe UI Semibold' 15
 # Buttons whose action is the "main" action of its panel get the accent fill;
 # everything else gets a quieter neutral button. Matched by visible text.
 $script:PrimaryButtonNames = @(
-    'Start All','Open Payesta Agent','Refresh','New Task','Register task',
+    'Start All','Open Paiesta Agent','Refresh','New Task','Register task',
     'Save selected context','Save max models','Load'
 )
 

@@ -34,7 +34,7 @@ $log = Join-Path $PSScriptRoot ('install-' + (Get-Date -Format 'yyyyMMdd-HHmmss'
 Start-Transcript -Path $log | Out-Null
 try {
  & $py.Source @arguments
- if ($LASTEXITCODE -ne 0) { throw "Payesta Core installation failed (exit $LASTEXITCODE)." }
+ if ($LASTEXITCODE -ne 0) { throw "Paiesta Core installation failed (exit $LASTEXITCODE)." }
  if ($NoShortcut) { return }
  try {
   $desktop = [Environment]::GetFolderPath('DesktopDirectory')

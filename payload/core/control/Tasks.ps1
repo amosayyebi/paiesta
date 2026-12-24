@@ -90,7 +90,7 @@ function RefreshTasks {StartTaskCommand 'list' '' '' {param($items)RenderTasks $
 function SelectedTask {if(!$script:taskGrid.SelectedRows.Count){throw 'Select a task first'};return [string]$script:taskGrid.SelectedRows[0].Cells[0].Value}
 function ShowTaskHistory {$id=SelectedTask;StartTaskCommand 'history' $id '' {param($rows)$script:taskHistory.Text=($rows|ConvertTo-Json -Depth 8)}}
 function NewSchedulerTask {
- $d=New-Object Windows.Forms.Form;$d.Text='New Payesta task';$d.Size=New-Object Drawing.Size(550,460);$d.StartPosition='CenterParent';$d.FormBorderStyle='FixedDialog';$d.MaximizeBox=$false;$d.MinimizeBox=$false
+ $d=New-Object Windows.Forms.Form;$d.Text='New Paiesta task';$d.Size=New-Object Drawing.Size(550,460);$d.StartPosition='CenterParent';$d.FormBorderStyle='FixedDialog';$d.MaximizeBox=$false;$d.MinimizeBox=$false
  $hint=New-Object Windows.Forms.Label;$hint.Dock='Top';$hint.Height=48
  $hint.Text="Action is the OPERATION the task performs, not its topic — the subject/query text below can be about anything, in any language. Only these three bounded operations are supported by design (no arbitrary code/shell/LLM jobs); ask to add a new specific operation if one of these three truly doesn't fit."
  $d.Controls.Add($hint)

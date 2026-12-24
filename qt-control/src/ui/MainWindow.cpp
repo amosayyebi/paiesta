@@ -175,7 +175,7 @@ const Translation kExtraStrings[] = {
      "تعریف وظیفه حذف شود؟ تاریخچه نگه داشته می‌شود."},
     {"taskMemoryConfirm", "Authorize this scheduled action and cadence? Repeated memory writes create repeated records.",
      "این عملیات و زمان‌بندی مجاز است؟ نوشتن‌های مکرر در حافظه رکوردهای تکراری می‌سازند."},
-    {"taskDialogTitle", "New Payesta task", "وظیفهٔ جدید پایستا"},
+    {"taskDialogTitle", "New Paiesta task", "وظیفهٔ جدید پایستا"},
     {"taskHint", "Action is the OPERATION the task performs, not its topic — the subject/query text below can be about anything, in any language. Only these three bounded operations are supported by design (no arbitrary code/shell/LLM jobs); ask to add a new specific operation if one of these three truly doesn't fit.",
      "عملیات همان کاری است که وظیفه انجام می‌دهد، نه موضوع آن — متن موضوع/پرسش می‌تواند دربارهٔ هر چیزی و به هر زبانی باشد. فقط همین سه عملیات محدود پشتیبانی می‌شوند (بدون کد/شل/کار LLM دلخواه)؛ اگر هیچ‌کدام واقعاً مناسب نیست، افزودن عملیات مشخص جدید را درخواست کنید."},
     {"taskSubject", "Subject (write only)", "موضوع (فقط برای نوشتن)"},
@@ -402,7 +402,7 @@ void MainWindow::buildUi()
 {
     QString version = PreferencesCatalog::version(m_rootDir);
     if (version.isEmpty())
-        version = QStringLiteral("2.0.0");
+        version = QStringLiteral("2.0.1");
     setWindowTitle(QStringLiteral("Paiesta Control ") + version);
     resize(980, 620);
 
@@ -914,7 +914,7 @@ void MainWindow::applyLanguage()
 {
     QString version = PreferencesCatalog::version(m_rootDir);
     if (version.isEmpty())
-        version = QStringLiteral("2.0.0");
+        version = QStringLiteral("2.0.1");
     setWindowTitle(L(QStringLiteral("title")) + QLatin1Char(' ') + version);
     setLayoutDirection(m_persian ? Qt::RightToLeft : Qt::LeftToRight);
     m_tabs->setTabText(0, L(QStringLiteral("home")));

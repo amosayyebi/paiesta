@@ -1,4 +1,4 @@
-Payesta Task Semantics Audit v2
+Paiesta Task Semantics Audit v2
 
 1. Copy VERIFY-TASK-SEMANTICS.py to
    __PAYESTA_ROOT__\scripts\mizito-qad-sync\

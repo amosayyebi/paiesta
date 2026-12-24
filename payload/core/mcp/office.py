@@ -157,7 +157,7 @@ def _rtl_powerpoint_frame(text_frame):
 
 @mcp.tool()
 def read_docx(file: str, max_chars: int = 18000) -> str:
-    """Extract Word paragraphs and tables. Read-only, within Payesta."""
+    """Extract Word paragraphs and tables. Read-only, within Paiesta."""
     from docx import Document
     d = Document(path(file))
     s = [p.text for p in d.paragraphs]
@@ -459,10 +459,10 @@ def create_pdf(file: str, lines: list[str]) -> str:
 
 @mcp.tool()
 def docx_to_pdf(source_file: str, output_file: str) -> str:
-    '''Convert a Payesta DOCX to PDF with Microsoft Word COM on Windows.
+    '''Convert a Paiesta DOCX to PDF with Microsoft Word COM on Windows.
 
-    Reads an existing DOCX from within Payesta and writes a NEW PDF only
-    inside Payesta/outputs. Preserves Word's Persian RTL and page layout.
+    Reads an existing DOCX from within Paiesta and writes a NEW PDF only
+    inside Paiesta/outputs. Preserves Word's Persian RTL and page layout.
     Does not overwrite an existing PDF or edit the source document.
     '''
     import base64

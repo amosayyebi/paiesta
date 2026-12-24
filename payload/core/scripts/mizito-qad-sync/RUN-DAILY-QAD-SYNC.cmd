@@ -6,5 +6,5 @@ set "ROOT=__PAYESTA_ROOT__"
 "%ROOT%\.venv\Scripts\python.exe" "%ROOT%\scripts\mizito-qad-sync\RUN-DAILY-QAD-SYNC.py" --apply
 set "RESULT=%ERRORLEVEL%"
 echo.
-echo Payesta daily sync exit code: %RESULT%
+echo Paiesta daily sync exit code: %RESULT%
 exit /b %RESULT%

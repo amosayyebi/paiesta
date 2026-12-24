@@ -1,4 +1,4 @@
-"""Diagnose Mizito original MCP server and Payesta Gateway in sequence.
+"""Diagnose Mizito original MCP server and Paiesta Gateway in sequence.
 No Mizito business tools are called; initialize and tools/list only.
 """
 import asyncio
@@ -46,7 +46,7 @@ async def check(label, command, args, timeout):
         return False
 
 async def main():
-    print('Payesta Mizito MCP diagnostic (read-only protocol check)')
+    print('Paiesta Mizito MCP diagnostic (read-only protocol check)')
     print('Python:', sys.version.split()[0])
     print('Log:', LOG)
     for p in (UV, GATEWAY, CONNECTOR / 'server.py'):
@@ -54,7 +54,7 @@ async def main():
         if not p.exists():
             return 2
     direct = await check('Original Mizito Connector', UV, ['--directory', CONNECTOR, 'run', 'server.py'], 100)
-    gateway = await check('Payesta Mizito Gateway', sys.executable, [GATEWAY], 100) if direct else False
+    gateway = await check('Paiesta Mizito Gateway', sys.executable, [GATEWAY], 100) if direct else False
     print('\nDIRECT:', 'PASS' if direct else 'FAIL')
     print('GATEWAY:', 'PASS' if gateway else ('NOT TESTED (connector failed)' if not direct else 'FAIL'))
     print('Diagnostic log saved:', LOG)

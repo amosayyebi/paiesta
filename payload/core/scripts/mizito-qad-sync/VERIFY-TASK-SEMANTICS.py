@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only task status and offset diagnostics for Payesta, without raw records."""
+"""Read-only task status and offset diagnostics for Paiesta, without raw records."""
 import json, sys
 from collections import Counter
 from datetime import datetime, timezone

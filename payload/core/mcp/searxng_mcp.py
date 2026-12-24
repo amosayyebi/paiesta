@@ -1,6 +1,6 @@
-"""Payesta SearXNG MCP: local SearXNG search and public scholarly metadata.
+"""Paiesta SearXNG MCP: local SearXNG search and public scholarly metadata.
 
-Requires: mcp (installed in Payesta .venv-mcp1).
+Requires: mcp (installed in Paiesta .venv-mcp1).
 Search uses localhost SearXNG; metadata discovery uses free public Crossref/OpenAlex APIs.
 """
 import json
@@ -132,7 +132,7 @@ _WEB_OPENER = public_opener(_WEB_TLS_CONTEXT)
 
 def _request(params: dict[str, Any]) -> dict[str, Any]:
     url = BASE_URL + "/search?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Payesta-SearXNG-MCP/1.0"})
+    req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "Paiesta-SearXNG-MCP/1.0"})
     try:
         with _OPENER.open(req, timeout=35) as response:
             raw = response.read(2_000_001)
@@ -335,7 +335,7 @@ def _fetch_public(url: str, max_bytes: int = 5_000_000, redirects: int = 4, allo
             raise ValueError("Redirect loop")
         seen.add(current)
         req = urllib.request.Request(current, headers={
-            "User-Agent": "Mozilla/5.0 (compatible; PayestaResearch/3.0)",
+            "User-Agent": "Mozilla/5.0 (compatible; PaiestaResearch/3.0)",
             "Accept": "application/json,text/html,application/xhtml+xml,application/pdf,text/plain;q=0.9" if allow_json else "text/html,application/xhtml+xml,application/pdf,text/plain;q=0.9"})
         try:
             response = _WEB_OPENER.open(req, timeout=20)

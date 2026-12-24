@@ -1,4 +1,4 @@
-"""Payesta Mizito/QAD synchronization primitives. Stdlib HTTP + MCP client. No token logging."""
+"""Paiesta Mizito/QAD synchronization primitives. Stdlib HTTP + MCP client. No token logging."""
 import asyncio, json, os, re, sys, urllib.request, urllib.error
 from pathlib import Path
 from datetime import datetime, timezone

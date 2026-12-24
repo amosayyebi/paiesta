@@ -11,7 +11,7 @@ def safe(p):
 
 @mcp.tool()
 def list_files(path: str='outputs', max_items:int=100)->str:
-    """List files under Payesta outputs only."""
+    """List files under Paiesta outputs only."""
     x=safe(path)
     items=[]
     for p in x.iterdir():
@@ -23,7 +23,7 @@ def list_files(path: str='outputs', max_items:int=100)->str:
 
 @mcp.tool()
 def read_text(path:str, max_chars:int=15000)->str:
-    """Read UTF-8 text from Payesta outputs."""
+    """Read UTF-8 text from Paiesta outputs."""
     with safe(path).open(encoding='utf-8') as f: return f.read(max(1,min(max_chars,100000)))
 
 @mcp.tool()
@@ -46,7 +46,7 @@ def fetch_web(url:str, max_chars:int=15000)->str:
     """Fetch public HTTPS web content; local addresses and redirects blocked."""
     from public_https import public_url, opener
     public_url(url)
-    req=urllib.request.Request(url,headers={'User-Agent':'Payesta-Agent/1.0'})
+    req=urllib.request.Request(url,headers={'User-Agent':'Paiesta-Agent/1.0'})
     with opener().open(req,timeout=15) as r:
         b=r.read(100000)
         return b.decode('utf-8',errors='replace')[:min(max_chars,50000)]

@@ -684,7 +684,7 @@ bool ModelSettings::syncInstallationSnapshot(const QString& rootDir, const QStri
             vf.close();
         }
         if (version.isEmpty())
-            version = QStringLiteral("2.0.0");
+            version = QStringLiteral("2.0.1");
         cfg[QStringLiteral("version")] = version;
         cfg[QStringLiteral("available_models")] = QJsonArray();
     }

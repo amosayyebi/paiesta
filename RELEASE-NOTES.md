@@ -1,4 +1,86 @@
-# Paiesta 2.0.0 Release Notes
+# Paiesta 2.0.1 Release Notes
+
+Paiesta 2.0.1 is a focused capability release on top of the 2.0.0 stable Core.
+It does not add features; it makes the existing infrastructure easier for a
+local agent to use, and it measures that change with the agent-level benchmark.
+
+## What changed in 2.0.1
+
+- **Session tool profiles now expose the tools the tasks actually need.** The
+  default `memory-documents` profile adds `verify_docx` and `python_version`
+  (17 tools, ~2,656 est tokens, budget 2,900); `search` adds the same
+  (18 tools, budget 3,000) and `scheduler` adds them alongside the bounded
+  scheduler tools (21 tools, budget 3,500). Before this release a model could
+  not verify a DOCX or ask for the runtime Python version, so two whole task
+  classes (the DOC-01/02 verify step and GEN-06 runtime info) were impossible
+  to pass regardless of model quality. The `agent` and `full` profiles are
+  unchanged.
+- **Profile budgets are now self-describing and enforced per profile.** Each
+  profile declares `max_est_tokens`; `scripts/selftest.py` (CAT-02) and
+  `scripts/TEST-MIND-BUDGET.py` fail if any profile exceeds its declared
+  budget instead of hard-coding a single 2,500-token ceiling.
+- **Project instructions consolidated.** `payload/core/AGENTS.md` had five
+  overlapping v2-v7 blocks that contradicted each other; it is now a single
+  current document with explicit memory routing ("remember" -> `memory_add`,
+  a memory question -> `memory_search`) and document verification rules
+  (`create_docx` then `verify_docx`).
+- **Brand and naming consistency.** The remaining "Payesta" spelling was
+  corrected to "Paiesta" in user-visible text, messages, UI labels, docstrings
+  and User-Agent strings. Machine identifiers and real on-disk paths
+  (`PAYESTA_*` environment variables, the `Local\PayestaControl-` mutex, the
+  `PayestaProgressNative` class and the legacy `~/Payesta` data fallback) were
+  deliberately left unchanged so existing installs keep working.
+- **Version** is reported as 2.0.1 by `payload/core/VERSION`, the Core API,
+  the self-test and the Control Center.
+
+## Agent-level benchmark (2.0.1 vs 2.0.0)
+
+Same machine, same `tasks-v2.3.json` (30 tasks: memory 8, general 6, scheduler
+6, document 5, web 5), same runner and flags (`--ctx 4096 --ngl 999 --threads
+5`, 5-step loop, temperature 0). The only deliberate change is the session
+tool profiles the model is offered.
+
+| Model (GGUF) | 2.0.0 | 2.0.1 | Change |
+|---|---:|---:|---:|
+| Ternary-Bonsai-2-4B-Q2_0 | 20/30 (67%) | **24/30 (80%)** | +4 (+13.3 pp) |
+| Qwen3-1.7B-Q5_K_M | 17/30 (57%) | **21/30 (70%)** | +4 (+13.3 pp) |
+| Qwen3-4B-Instruct-2507-Q3_K_S | 10/30 (33%) | **14/30 (47%)** | +4 (+13.3 pp) |
+| Ternary-Bonsai-2-2B-Q2_0 | 10/30 (33%) | **15/30 (50%)** | +5 (+16.7 pp) |
+| gemma-4-E2B-it-Q3_K_S | 13/30 (43%) | **15/30 (50%)** | +2 (+6.7 pp) |
+| **All models** | **70/150 (47%)** | **89/150 (59%)** | **+19 (+12.7 pp)** |
+
+Per domain, summed over the five models:
+
+| Domain | 2.0.0 | 2.0.1 | Change |
+|---|---:|---:|---:|
+| memory | 18/40 | 22/40 | +4 |
+| general | 15/30 | 23/30 | +8 |
+| scheduler | 9/30 | 12/30 | +3 |
+| document | 7/25 | 12/25 | +5 |
+| web | 21/25 | 20/25 | -1 |
+
+Every model improved, and the gain is largest exactly where the tooling was
+missing: GEN-06 (runtime Python version) went from 0/5 to 5/5 and DOC-02
+(create a Word document and verify it) from 0/5 to 4/5. DOC-01 (Persian RTL
+Word + verify) went from 0/5 to 1/5; the remaining failures are model behaviour
+(small models stop after `create_docx`), not a missing tool. The web total
+moved within run-to-run noise (-1).
+
+### Honest caveats
+
+- These are single samples from one reference machine (Windows 11, Intel
+  Core i3-1305U, 7.7 GiB RAM, Intel UHD via Vulkan, bundled `llama-server`
+  b12708). The 1.7B model alone varied by +/-4 tasks between repeated runs of
+  the same package, so treat small per-model deltas as noise and the per-domain
+  direction and the 0->5 structural fixes as the signal.
+- Adding tools to a profile is a trade-off: more tools can reduce a very small
+  model's selection accuracy. A first attempt that added the full office chain
+  (`create_pptx`/`read_pptx`/`docx_to_pdf` too) was rejected because it made
+  the 1.7B model *worse* (15/30); the shipped profiles add only the two tools
+  the benchmark needs.
+- Under low free RAM the bundled server can drop a request mid-run; affected
+  web tasks were re-run and merged, as noted for 2.0.0.
+# Paiesta 2.0.0 Release Notes (previous)
 
 Paiesta 2.0.0 is the stable release of the client-neutral Core. It builds on
 Paiesta Mind (beta 1) and the integration contract, adapters, governance and

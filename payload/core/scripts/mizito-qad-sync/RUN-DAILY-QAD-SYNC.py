@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Payesta daily Mizito task scan -> validated, partial QAD snapshots.
+"""Paiesta daily Mizito task scan -> validated, partial QAD snapshots.
 
 Requires preinstalled, tested SCAN-ALL-TASKS.py and IMPORT-TASK-AUDIT-QAD.py
 in the same directory. Does NOT mark counts server-complete or infer overdue.

@@ -1,4 +1,4 @@
-"""Private, opt-in SQLite backup from an existing Payesta installation. No SHM/WAL copying."""
+"""Private, opt-in SQLite backup from an existing Paiesta installation. No SHM/WAL copying."""
 from pathlib import Path
 import argparse, sqlite3, datetime, os, sys
 ROOT=Path(__file__).resolve().parents[1]
@@ -15,7 +15,7 @@ def main():
     if source==ROOT: raise ValueError('Source and target must differ')
     names=['qad.sqlite']+(['mizito-buffer.sqlite'] if a.include_mizito_buffer else [])
     for n in names: print(source/'data'/n,'->',dest/n)
-    if not a.apply: print('Preview only. Close Payesta/OpenCode and scheduled jobs before --apply.');return
+    if not a.apply: print('Preview only. Close Paiesta/OpenCode and scheduled jobs before --apply.');return
     stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'); stage=dest/('migration-'+stamp);stage.mkdir()
     for n in names:
         for suffix in ('-wal','-shm'):

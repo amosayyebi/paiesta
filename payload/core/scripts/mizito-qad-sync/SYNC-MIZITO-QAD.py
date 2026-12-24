@@ -224,7 +224,7 @@ async def call(session, name, args=None):
 
 async def run(apply=False):
     if not all(p.is_file() for p in (MIZITO_EXE,QAD_EXE,GATEWAY,QAD)):
-        raise FileNotFoundError('Payesta python, gateway, or QAD file is missing; verify local paths')
+        raise FileNotFoundError('Paiesta python, gateway, or QAD file is missing; verify local paths')
     from mcp import ClientSession
     from mcp.client.stdio import StdioServerParameters,stdio_client
     env = os.environ.copy()

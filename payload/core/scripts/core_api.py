@@ -22,7 +22,7 @@ from integration.contracts import ContractError, standard_error  # noqa: E402
 from integration.service import CoreService  # noqa: E402
 from tasks import store as task_store  # noqa: E402
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 
 
 def _version() -> str:

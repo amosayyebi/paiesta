@@ -1,4 +1,4 @@
-"""Hardware detection and model sizing for Payesta Core 0.1."""
+"""Hardware detection and model sizing for Paiesta Core 0.1."""
 from pathlib import Path
 import json, os, re, shutil, subprocess
 

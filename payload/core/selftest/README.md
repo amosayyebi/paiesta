@@ -1,6 +1,6 @@
 # Paiesta self-test and release test evidence
 
-This folder ships inside the Paiesta 2.0.0 package. It contains the
+This folder ships inside the Paiesta 2.0.1 package. It contains the
 pre-release test plan, the detailed results from the reference machine, and a
 structured self-test report.
 
@@ -10,7 +10,8 @@ structured self-test report.
 | `RESULTS.md` | Historical detailed results of the beta 1 reference-machine run, including the exact hardware and per-check outcomes. |
 | `RESULTS-BETA2.md` | Beta 2 automated acceptance and regression results recorded in this environment. |
 | `RESULTS-2.0.0.md` | Paiesta 2.0.0 stable automated acceptance, regression and Qt results recorded in this environment. |
-| `results-selftest-20261222.json` | Structured JSON report from the automated self-test (schema `paiesta-selftest/1`). |
+| `RESULTS-2.0.1.md` | Paiesta 2.0.1 automated acceptance, regression and agent-benchmark results recorded in this environment. |
+| `results-selftest-20261222.json`, `results-selftest-20261224.json` | Structured JSON reports from the automated self-test (schema `paiesta-selftest/1`). |
 
 ## Running the self-test on your machine
 

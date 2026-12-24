@@ -18,7 +18,7 @@ def task_create(name:str,action:str,interval_seconds:int,max_runs:int=1,subject:
     return engine.dump(engine.create(name,action,args,interval_seconds,max_runs))
 @mcp.tool()
 def task_list()->str:
-    """List Payesta tasks and actual status."""
+    """List Paiesta tasks and actual status."""
     return engine.dump(engine.list_tasks())
 @mcp.tool()
 def task_history(task_id:str='',limit:int=30)->str:

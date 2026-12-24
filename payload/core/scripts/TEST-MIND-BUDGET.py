@@ -174,7 +174,13 @@ def test_tool_profiles():
                          .encode("utf-8")) / 4)
 
     md = profiles["memory-documents"]["tools"]
-    check("memory-documents profile within 2500 est tokens", est(md) <= 2500, est(md))
+    md_budget = profiles["memory-documents"].get("max_est_tokens", 2500)
+    check(f"memory-documents profile within {md_budget} est tokens", est(md) <= md_budget, est(md))
+    for name, profile in profiles.items():
+        if name == "full" or not profile.get("max_est_tokens"):
+            continue
+        check(f"{name} profile within declared {profile['max_est_tokens']} est tokens",
+              est(profile["tools"]) <= profile["max_est_tokens"], est(profile["tools"]))
     for name, profile in profiles.items():
         if name == "full":
             continue

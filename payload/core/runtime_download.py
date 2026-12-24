@@ -1,4 +1,4 @@
-"""Verified downloads for Payesta Core. Never mixes runtime builds."""
+"""Verified downloads for Paiesta Core. Never mixes runtime builds."""
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile, urllib.request, zipfile
 from pathlib import Path
 TAG='b12708'
@@ -7,7 +7,7 @@ REPO='bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF'
 MODEL='DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf'
 MODEL_ID='DeepSeek-R1-Distill-Qwen-1.5B'
 def api(url):
-    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Payesta-Core/0.1'}),timeout=60) as f: return json.load(f)
+    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Paiesta-Core/0.1'}),timeout=60) as f: return json.load(f)
 def sha(p):
     with p.open('rb') as f: return hashlib.file_digest(f,'sha256').hexdigest()
 def download(url,dest,digest):

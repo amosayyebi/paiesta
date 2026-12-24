@@ -1,4 +1,4 @@
-"""Payesta MCP: bounded read/write access to the current user's Windows Documents.
+"""Paiesta MCP: bounded read/write access to the current user's Windows Documents.
 No arbitrary system-wide filesystem access, no overwrite/delete operations.
 """
 import json
@@ -228,7 +228,7 @@ def _output_path(relative):
     raw = pathlib.Path(relative)
     candidate = guarded(output / raw if not raw.is_absolute() else raw, [output], allow_root=False)
     if not _within(candidate, output) or candidate == output:
-        raise ValueError('Source/destination must be within Payesta/outputs')
+        raise ValueError('Source/destination must be within Paiesta/outputs')
     return candidate
 
 
@@ -297,7 +297,7 @@ def documents_write_text(file: str, text: str) -> str:
 
 @mcp.tool()
 def documents_publish_output(source_file: str, destination: str) -> str:
-    """Copy a REAL file from Payesta/outputs to Windows Documents; no overwrite.
+    """Copy a REAL file from Paiesta/outputs to Windows Documents; no overwrite.
 
     source_file: relative path under outputs or absolute path inside outputs.
     destination: relative path inside Windows Documents e.g. 'gemma/report.docx'.
@@ -329,7 +329,7 @@ def documents_publish_output(source_file: str, destination: str) -> str:
 
 @mcp.tool()
 def documents_import_to_outputs(source_file: str, destination: str) -> str:
-    """Copy a file from Windows Documents into Payesta/outputs for use by Office tools.
+    """Copy a file from Windows Documents into Paiesta/outputs for use by Office tools.
     Both paths are bounded; never overwrite existing project files.
     """
     src = _doc_path(source_file, must_exist=True)

@@ -1,4 +1,4 @@
-"""Additive, persistent project/role/task-history tools for Payesta QAD.
+"""Additive, persistent project/role/task-history tools for Paiesta QAD.
 No Mizito network calls. All writes go to the existing QAD SQLite database.
 """
 import datetime

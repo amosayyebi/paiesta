@@ -26,7 +26,7 @@ Write-Host "Desktop backend(s): $($backendIds -join ', ')"
 Write-Host "QAD configured: $qad"
 Write-Host "Expected QAD:   $wanted"
 Write-Host "Missing Paiesta tools: $($missing -join ', ')"
-Write-Host "Other Payesta MCP processes detected: $($foreign.Count)"
+Write-Host "Other Paiesta MCP processes detected: $($foreign.Count)"
 if($backendIds.Count -eq 1 -and !$missing.Count -and !$foreign.Count -and $qad -ieq $wanted -and (Test-Path -LiteralPath $wanted)){
     Write-Host 'PASS: Process paths and configured QAD match Paiesta. Actual agent tool calls still need testing.' -ForegroundColor Green
 }else{Write-Warning 'NOT VERIFIED: Do not run write tests until the other MCP processes are explained and Paiesta paths match.';exit 2}

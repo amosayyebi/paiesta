@@ -1,4 +1,4 @@
-"""Payesta Core: local bounded scheduler. No arbitrary code execution."""
+"""Paiesta Core: local bounded scheduler. No arbitrary code execution."""
 import argparse, contextlib, datetime as dt, json, os, pathlib, sqlite3, sys, time, uuid, threading, subprocess
 from http.server import BaseHTTPRequestHandler, HTTPServer
 ROOT=pathlib.Path(__file__).resolve().parents[1]
