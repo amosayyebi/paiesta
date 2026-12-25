@@ -882,7 +882,7 @@ int main(int argc, char** argv)
     startupTimer.start();
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("PaiestaControl"));
-    QApplication::setApplicationVersion(QStringLiteral("2.1.0"));
+    QApplication::setApplicationVersion(QStringLiteral("2.1.1"));
 
     QCommandLineParser parser;
     parser.addHelpOption();

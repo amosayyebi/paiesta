@@ -151,5 +151,49 @@ class FirstUseInstallerTests(unittest.TestCase):
         self.assertEqual(error, "missing dependency")
 
 
+class QtControlDeploymentTests(unittest.TestCase):
+    def test_deploy_qt_control_copies_runtime_files_and_skips_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pkg = Path(directory) / "package"
+            qt = pkg / "qt-control"
+            (qt / "platforms").mkdir(parents=True)
+            (qt / "src" / "ui").mkdir(parents=True)
+            (qt / "tests").mkdir(parents=True)
+            (qt / "paiesta-control.exe").write_bytes(b"MZ")
+            (qt / "Qt6Core.dll").write_bytes(b"dll")
+            (qt / "platforms" / "qwindows.dll").write_bytes(b"plugin")
+            (qt / "src" / "ui" / "main.cpp").write_text("int main(){}", encoding="utf-8")
+            (qt / "tests" / "tst_core.cpp").write_text("// test", encoding="utf-8")
+            (qt / "CMakeLists.txt").write_text("cmake", encoding="utf-8")
+            root = Path(directory) / "root"
+            root.mkdir()
+            with patch.object(install_core, "PACKAGE", pkg):
+                copied = install_core.deploy_qt_control(root)
+            dest = root / "qt-control"
+            self.assertTrue((dest / "paiesta-control.exe").is_file())
+            self.assertTrue((dest / "Qt6Core.dll").is_file())
+            self.assertTrue((dest / "platforms" / "qwindows.dll").is_file())
+            self.assertFalse((dest / "src").exists())
+            self.assertFalse((dest / "tests").exists())
+            self.assertFalse((dest / "CMakeLists.txt").exists())
+            self.assertEqual(copied, 3)
+
+    def test_deploy_qt_control_is_a_noop_without_exe(self):
+        with tempfile.TemporaryDirectory() as directory:
+            pkg = Path(directory) / "package"
+            pkg.mkdir()
+            root = Path(directory) / "root"
+            root.mkdir()
+            with patch.object(install_core, "PACKAGE", pkg):
+                self.assertEqual(install_core.deploy_qt_control(root), 0)
+            self.assertFalse((root / "qt-control").exists())
+
+    def test_open_control_vbs_launches_qt_control_with_root(self):
+        vbs = (Path(__file__).resolve().parent / "payload" / "core" / "OPEN-CONTROL.vbs").read_text(encoding="utf-8")
+        self.assertIn("qt-control\\paiesta-control.exe", vbs)
+        self.assertIn("--root", vbs)
+        self.assertIn("Launch-Control.ps1", vbs)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

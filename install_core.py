@@ -40,7 +40,7 @@ def expected_build(downloaded, tag, source):
 
 def version():
     try: return (PAYLOAD/'core'/'VERSION').read_text(encoding='utf-8-sig').strip() or '0.1.0'
-    except OSError: return '2.1.0'
+    except OSError: return '2.1.1'
 
 
 def link_or_copy(src, dest):
@@ -325,6 +325,28 @@ def copy_tree(src, dest, root, models):
         shutil.copy2(file, partial)
         partial.replace(target)
 
+def deploy_qt_control(root):
+    """Copy the compiled Qt Control Center (exe, Qt DLLs, plugins) into the install root."""
+    src = PACKAGE / 'qt-control'
+    if not (src / 'paiesta-control.exe').is_file():
+        return 0
+    dest = root / 'qt-control'
+    dest.mkdir(parents=True, exist_ok=True)
+    copied = 0
+    for f in sorted(src.iterdir()):
+        if f.is_file() and (f.name.lower() == 'paiesta-control.exe' or (f.name.lower().startswith('qt6') and f.suffix.lower() == '.dll')):
+            shutil.copy2(f, dest / f.name); copied += 1
+    for name in ('generic', 'iconengines', 'imageformats', 'networkinformation', 'platforms', 'styles', 'tls'):
+        plugin_dir = src / name
+        if not plugin_dir.is_dir():
+            continue
+        for f in sorted(plugin_dir.iterdir()):
+            if f.is_file():
+                target = dest / name / f.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(f, target); copied += 1
+    return copied
+
 
 def venv(root, requirements):
     run(sys.executable,'-m','venv',root)
@@ -502,6 +524,8 @@ def main():
     (root/'INSTALL-INCOMPLETE').write_text('Installation has not completed.\n',encoding='utf-8')
     copy_tree(PAYLOAD/'core',root,root,models)
     copy_tree(PAYLOAD/'opencode',root/'.opencode',root,models)
+    qt_files=deploy_qt_control(root)
+    if qt_files: print('Qt Control Center deployed: %d files'%qt_files,flush=True)
     for folder in ('outputs','data','logs','temp'):(root/folder).mkdir(exist_ok=True)
     ocr_installed=False;ocr_error=None
     if not a.skip_ocr:
@@ -593,7 +617,7 @@ def main():
     report={'version':version(),'python':sys.version.split()[0],'runtime_phase':('none' if runtime_kind=='none' else 'downloaded' if downloaded else 'reused'),'model_origin':model_origin,'model':{'tier':tier,'id':selected_id,'path':str(model_path) if model_path else None},'backend':backend_kind,'hardware':hw,'llama':options,'llama_tag_requested':a.llama_tag,'root':str(root),'runtime_kind':runtime_kind,'runtime_source':str(source) if runtime_kind!='none' else '', 'models_source':str(requested) if requested else None,'available_models':available,'search_installed':search_installed,'search_error':search_error,'ocr_installed':ocr_installed,'ocr_error':ocr_error,'mizito_dependencies_installed':not a.skip_mizito,'mizito_enabled':False,'global_configured':a.configure_global,'status':'installation checks passed; interactive services not yet tested'}
     dump_json(root/'installation.json',report)
     (root/'INSTALL-INCOMPLETE').unlink()
-    print('Control Center: OPEN-CONTROL.vbs')
+    print('Control Center: OPEN-CONTROL.vbs'+(' (Qt Control Center)' if qt_files else ' (WinForms fallback)'))
     print('\nCore files and Python environments installed. Start services and run TEST-CORE.ps1 and TEST-SCHEDULER.ps1 before use.')
     if not available: print('No configured GGUF model files found; edit models/models.ini and add models before starting llama.cpp.')
 

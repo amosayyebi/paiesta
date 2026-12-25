@@ -17,7 +17,7 @@ if (!$created) { [Windows.Forms.MessageBox]::Show('Control Center is already run
 $icons=@{};$trayIcons=@{}
 foreach ($n in 'starting','healthy','warning','error','stopped') { $iconPath=Join-Path $PSScriptRoot "assets\$n.ico";$icons[$n]=[Drawing.Icon]::new($iconPath,32,32);$trayIcons[$n]=[Drawing.Icon]::new($iconPath,[Windows.Forms.SystemInformation]::SmallIconSize) }
 $form=New-Object Windows.Forms.Form
-$form.Text='Paiesta Core 0.1 | Control Center';$form.Size=New-Object Drawing.Size(1120,620);$form.MinimumSize=$form.Size;$form.StartPosition='CenterScreen';$form.Icon=$icons['starting'];$form.BackColor=[Drawing.Color]::White
+$ver='';try{$ver=(Get-Content (Join-Path $root 'VERSION') -ErrorAction Stop | Select-Object -First 1).Trim()}catch{};if(!$ver){$ver='2.1.1'};$form.Text='Paiesta Core '+$ver+' | Control Center';$form.Size=New-Object Drawing.Size(1120,620);$form.MinimumSize=$form.Size;$form.StartPosition='CenterScreen';$form.Icon=$icons['starting'];$form.BackColor=[Drawing.Color]::White
 $grid=New-Object Windows.Forms.DataGridView;$grid.Dock='Top';$grid.Height=235;$grid.ReadOnly=$true;$grid.AllowUserToAddRows=$false;$grid.AllowUserToDeleteRows=$false;$grid.MultiSelect=$false;$grid.SelectionMode='FullRowSelect';$grid.AutoSizeColumnsMode='Fill';$grid.RowHeadersVisible=$false
 foreach($col in 'Module','Status','Endpoint','PID','Uptime') {[void]$grid.Columns.Add($col,$col)}
 $log=New-Object Windows.Forms.TextBox;$log.Multiline=$true;$log.ReadOnly=$true;$log.ScrollBars='Vertical';$log.Dock='Fill';$log.Font=New-Object Drawing.Font('Consolas',10)

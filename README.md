@@ -1,6 +1,6 @@
 # Paiesta Core
 
-**v2.1.0 — Bonsai 2 default and hardware-fit recommendations, a drop-in local model folder (`models/inbox`), and an installer fix. See RELEASE-NOTES.md for verified scope and known limitations.**
+**v2.1.1 — the installed Control Center is now the Qt 6 Control Center (deployed and launched by the installer), on top of 2.1.0's Bonsai 2 default, hardware-fit recommendations and local model folder. See RELEASE-NOTES.md for verified scope and known limitations.**
 
 Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desktop remains the default interaction layer, but Core no longer requires it to start; llama.cpp hosts compatible local GGUF models, and 53 core MCP tools provide document, file, Paiesta Mind memory, search and scheduling operations. Paiesta Mind keeps episodic events in the append-only Chronicle, semantic memories in QAD and learned procedures in the Skillbook; per-session tool profiles keep the context budget bounded. The Control Center manages services, models, resources, tasks and Mind. Optional Mizito integration is disabled by default; read-only project retrieval was previously tested.
 

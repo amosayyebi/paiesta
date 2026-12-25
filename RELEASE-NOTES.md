@@ -1,4 +1,48 @@
-# Paiesta 2.1.0 Release Notes
+# Paiesta 2.1.1 Release Notes
+
+Paiesta 2.1.1 is a **Control Center deployment** fix on top of 2.1.0. It makes
+the installed Control Center the Qt 6 Control Center instead of the legacy
+WinForms one. No new MCP tools are added.
+
+## What was wrong
+
+The 2.1.0 release package shipped the compiled Qt Control Center
+(`qt-control/paiesta-control.exe` with its Qt DLLs and plugins), but the
+installer never copied it into the install root and the launcher never started
+it:
+
+- `install_core.py` copied only `payload/core` and `payload/opencode` into the
+  install root; `qt-control/` stayed in the extracted package.
+- `OPEN-CONTROL.vbs` (which the desktop shortcut runs) started
+  `control/Launch-Control.ps1` -> `control/Control.ps1`, the legacy WinForms
+  Control Center, whose window title still read "Paiesta Core 0.1".
+
+So a fresh 2.1.0 install opened the 0.1-era WinForms Control Center even though
+the Qt Control Center was in the package and worked when run directly
+(`qt-control\paiesta-control.exe --root <root>`).
+
+## What changed in 2.1.1
+
+- **Deploy the Qt Control Center**: `install_core.py` adds `deploy_qt_control`,
+  which copies `paiesta-control.exe`, the `Qt6*.dll` libraries and the
+  `platforms`, `imageformats`, `styles`, `iconengines`, `networkinformation`,
+  `tls` and `generic` plugin folders into `<root>/qt-control` (the `src`,
+  `tests` and `CMakeLists.txt` source files are not copied).
+- **Launch the Qt Control Center**: `OPEN-CONTROL.vbs` runs
+  `qt-control\paiesta-control.exe --root <root>` when the exe exists, so the
+  desktop shortcut opens the Qt 6 Control Center. If the exe is missing it
+  still falls back to the WinForms Control Center.
+- **WinForms fallback title**: `control/Control.ps1` reads the installed
+  `VERSION` for its window title instead of the hard-coded "Paiesta Core 0.1".
+- **Tests**: `TEST-INSTALLERS.py` adds `QtControlDeploymentTests` (3 tests:
+  deploy copies the runtime files and skips source, a missing exe is a no-op,
+  `OPEN-CONTROL.vbs` launches `paiesta-control.exe` with `--root` and keeps the
+  fallback). Self-test 25 pass / 3 skip / 0 fail; 14 regression suites green;
+  Qt `tst_core` 46 passed. Version reported as 2.1.1.
+
+---
+
+# Paiesta 2.1.0 Release Notes (previous)
 
 Paiesta 2.1.0 is a **model-experience** release on top of 2.0.2. It makes
 Bonsai 2 the default and the recommended model, lets you drop local GGUF files
