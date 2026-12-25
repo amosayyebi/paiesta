@@ -67,6 +67,27 @@ Matched models only (same task suite, same runner flags):
 | WEB-04 | web | Research audit trail is readable | yes | yes | yes | 2 |
 | WEB-05 | web | Read a public web page | yes | yes | yes | 2 |
 
+## Client-shell runs (agent benchmark by shell)
+
+The same frozen task suite and the same local models, but the agent loop is run by a real client shell (`OpenCode` or `OpenClaw`) that talks to Paiesta through MCP, instead of by the harness directly. This isolates **how the client shell changes the model's ability to use Paiesta's tools**. Method and exact commands: [`agent-benchmark/README.md`](agent-benchmark/README.md).
+
+| Shell | Version | Model | Passed | memory | general | scheduler | document | web | Tools ok | Completed | MCP calls | Direct MCP tools | Median wall s |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `openclaw` | `2.0.1` | `Ternary-Bonsai-2-4B-Q2_0` | **1/5 (20.0%)** | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 2 | 3 | 8 | 16/31 | 275.5 |
+| `opencode` | `2.0.1` | `Ternary-Bonsai-2-4B-Q2_0` | **1/1 (100.0%)** | 1/1 | 0/0 | 0/0 | 0/0 | 0/0 | 1 | 1 | 1 | 16/28 | 149.2 |
+
+`MCP calls` is the number of real Paiesta MCP tool calls the shell executed across the suite (captured at the MCP boundary, not inferred). `Direct MCP tools` is `MCP/total`: the largest number of Paiesta MCP tool schemas a shell offered the model directly in one task, out of the total tools (MCP plus the shell's own) it exposed in that task.
+
+Task coverage: `openclaw` x `Ternary-Bonsai-2-4B-Q2_0`: 5 task(s) (MEM-03, GEN-01, SCH-01, DOC-01, WEB-01); `opencode` x `Ternary-Bonsai-2-4B-Q2_0`: 1 task(s) (MEM-03).
+
+Shell runs use a stratified **5-task subset** (`tasks-v2.3.shell-subset5.json`, one task per domain) instead of the full 30-task suite: a shell sends its whole system prompt and tool schemas on every task (~11k prompt tokens), so a full shell sweep is not practical on the reference machine. Web tasks need a local SearXNG on `127.0.0.1:8888`; when it is not running those tasks fail identically for every shell and model (infrastructure, not the shell), and the JSON records that per task.
+
+Reports (one per shell/model): `agent-benchmark/runs/20261225--2.0.1--openclaw--Ternary-Bonsai-2-4B-Q2_0.json`, `agent-benchmark/runs/20261225--2.0.1--opencode--Ternary-Bonsai-2-4B-Q2_0.json`
+
+### Tool surface seen by the model
+
+Both shells can compact a large tool catalog: an OpenCode MCP server with `codemode: true` hides its tools behind an `execute` + `search` surface, and OpenClaw offers `tool_search`/`dispatch_action` alongside the direct tools. The runner offers each task only the MCP servers its expected tools belong to and writes `codemode: false`, so the catalog stays small and the Paiesta tools are exposed **directly**; the runs above therefore measure tool use, not catalog discovery.
+
 ## Run history
 
 | Date (UTC) | Version | Model | Passed | Tools ok | Completed | Tokens (p/c) | Turns | Report |
@@ -97,3 +118,4 @@ Matched models only (same task suite, same runner flags):
 - Numbers are single-sample, from one reference machine, and are not product guarantees.
 - Small models are load- and memory-sensitive; free RAM after load is listed per run. A Vulkan `device lost` crash or memory pressure can invalidate a run - re-run the affected tasks and record the merged result.
 - The 2.0.0-beta.1 / 2.0.0 comparison holds the tool schemas fixed; 2.0.1 deliberately adds `verify_docx` and `python_version` to the default session profiles, which is why its score rises. The score always measures the model's skill at using the tool surface it is offered.
+- Client-shell rows are a subset, not the full 30-task suite (see the task coverage line), and the shell picks the tool surface: a shell that hides Paiesta's tools behind a search/execute surface scores lower for the *same* model. Direct rows and shell rows are therefore two different measurements of the same skills, not one scale.

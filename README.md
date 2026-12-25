@@ -106,6 +106,7 @@ Real, honest self-test results from Paiesta installations are published in [`TES
 Agent-level benchmark results — how well a local model actually uses Paiesta's tools — are published in [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md). The 2.0.1 run (30 tasks, `tasks-v2.3.json`) passed 24/30 with Ternary-Bonsai-2-4B-Q2_0, 21/30 with Qwen3-1.7B-Q5_K_M, 15/30 with Ternary-Bonsai-2-2B-Q2_0, 15/30 with Gemma 4 E2B Q3_K_S and 14/30 with Qwen3-4B-Instruct-2507 Q3_K_S — 89/150 overall against 70/150 on 2.0.0 (+19, +12.7 pp). Every model improved once the default profiles exposed `verify_docx` and `python_version`.
 
 - Method, task suite and harness: [`agent-benchmark/README.md`](agent-benchmark/README.md)
+- The same suite is also run through real client shells (`OpenCode`, `OpenClaw`) and recorded split by shell, so the effect of the client's own tool surface is visible.
 - Raw `paiesta-v2-agent-benchmark/1` JSON reports: [`agent-benchmark/runs/`](agent-benchmark/runs/)
 - New results are added by running `python agent-benchmark/update_results.py --version <version> report.json ...`, which regenerates `AGENT-BENCHMARK.md` from the JSON.
 

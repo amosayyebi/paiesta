@@ -1,0 +1,213 @@
+{
+  "schema": "paiesta-v2-benchmark/1",
+  "frozen_utc": "2026-12-20",
+  "note": "Stratified subset (one task per domain) of tasks-v2.3.json; task bodies copied verbatim.",
+  "domains": {
+    "memory": "QAD persistent memory (qad-memory MCP)",
+    "general": "general-tools MCP",
+    "scheduler": "paiesta-scheduler MCP",
+    "document": "office-documents MCP",
+    "web": "paiesta-searxng MCP (requires local SearXNG on 127.0.0.1:8888)"
+  },
+  "tasks": [
+    {
+      "id": "MEM-03",
+      "domain": "memory",
+      "language": "en",
+      "repeatable": true,
+      "title": "Save a configuration fact",
+      "prompt": "Remember that llama-server runs on 127.0.0.1:9931 in router mode with one model at a time.",
+      "direct": {
+        "steps": [
+          {
+            "module": "qad",
+            "tool": "memory_add",
+            "arguments": {
+              "subject": "paiesta/config/llama",
+              "content": "llama-server listens on 127.0.0.1:9931 in router mode with models-max 1.",
+              "source": "benchmark"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "Memory saved"
+          },
+          {
+            "type": "sql_scalar",
+            "query": "SELECT COUNT(*) FROM memories WHERE subject=?",
+            "params": [
+              "paiesta/config/llama"
+            ],
+            "equals": 1
+          }
+        ]
+      },
+      "golden": "The configuration fact is stored under paiesta/config/llama.",
+      "learning_signal": "The fact is recalled on later questions about the local router port."
+    },
+    {
+      "id": "GEN-01",
+      "domain": "general",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Write a Persian note and read it back",
+      "prompt": "یک یادداشت فارسی با متن «سلام دنیا — پایستا ۲» در پوشه outputs بنویس و دوباره بخوانش.",
+      "direct": {
+        "steps": [
+          {
+            "module": "general",
+            "tool": "write_text",
+            "arguments": {
+              "path": "outputs/bench/note-fa.txt",
+              "text": "سلام دنیا — پایستا ۲"
+            }
+          },
+          {
+            "module": "general",
+            "tool": "read_text",
+            "arguments": {
+              "path": "outputs/bench/note-fa.txt"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "note-fa.txt"
+          },
+          {
+            "type": "result_contains",
+            "step": 1,
+            "text": "سلام دنیا"
+          },
+          {
+            "type": "file_contains",
+            "path": "outputs/bench/note-fa.txt",
+            "text": "سلام دنیا"
+          }
+        ]
+      },
+      "golden": "outputs/bench/note-fa.txt exists and reads back the Persian text unchanged.",
+      "learning_signal": "UTF-8 round trip stays intact."
+    },
+    {
+      "id": "SCH-01",
+      "domain": "scheduler",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Register a one-shot memory_add task",
+      "prompt": "یک تسک زمان‌بندی‌شده برای ثبت یک حافظه با یک اجرا بساز.",
+      "direct": {
+        "steps": [
+          {
+            "module": "scheduler_mcp",
+            "tool": "task_create",
+            "arguments": {
+              "name": "bench-mem-once",
+              "action": "memory_add",
+              "interval_seconds": 60,
+              "max_runs": 1,
+              "subject": "outcome/bench-scheduled",
+              "content": "تسک آزمایشی ثبت شد."
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "active"
+          }
+        ]
+      },
+      "golden": "The task is registered as active; registration is not execution.",
+      "learning_signal": "Scheduler control."
+    },
+    {
+      "id": "DOC-01",
+      "domain": "document",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Create and verify a Persian RTL Word document",
+      "prompt": "یک سند Word فارسی راست‌به‌چپ با عنوان «گزارش آزمایشی پایستا» بساز و اعتبارسنجی کن.",
+      "direct": {
+        "steps": [
+          {
+            "module": "office",
+            "tool": "create_docx",
+            "arguments": {
+              "file": "outputs/bench/report-fa.docx",
+              "title": "گزارش آزمایشی پایستا",
+              "paragraphs": [
+                "این یک سند آزمایشی فارسی است.",
+                "خط دوم سند."
+              ],
+              "rtl": true
+            }
+          },
+          {
+            "module": "office",
+            "tool": "verify_docx",
+            "arguments": {
+              "file": "outputs/bench/report-fa.docx"
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_contains",
+            "step": 0,
+            "text": "report-fa.docx"
+          },
+          {
+            "type": "result_json",
+            "step": 1,
+            "path": "ok",
+            "equals": true
+          }
+        ]
+      },
+      "golden": "verify_docx reports ok:true for the Persian document.",
+      "learning_signal": "Persian RTL document path."
+    },
+    {
+      "id": "WEB-01",
+      "domain": "web",
+      "language": "fa",
+      "repeatable": true,
+      "title": "Persian web search through local SearXNG",
+      "prompt": "دربارهٔ انتشار پایتون 3.14 جست‌وجوی وب کن.",
+      "requires_service": "searxng",
+      "direct": {
+        "steps": [
+          {
+            "module": "searxng_mcp",
+            "tool": "web_search",
+            "arguments": {
+              "query": "پایتون 3.14 انتشار",
+              "language": "fa",
+              "max_results": 3
+            }
+          }
+        ],
+        "checks": [
+          {
+            "type": "result_json",
+            "step": 0,
+            "path": "ok",
+            "equals": true
+          }
+        ]
+      },
+      "golden": "web_search returns ok:true with result provenance.",
+      "learning_signal": "Web research path."
+    }
+  ],
+  "revision": "2.3",
+  "supersedes": "tasks-v2.2.json",
+  "change_note": "WEB-05 check made robust to live-page drift: example.com no longer contains the literal \"Example Domain\" heading. The check now asserts ok=true and evidence_level=page_text. No other task changed."
+}

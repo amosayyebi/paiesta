@@ -1,0 +1,137 @@
+{
+  "schema": "paiesta-v2-agent-benchmark/1",
+  "mode": "shell",
+  "shell": "opencode",
+  "version": "2.0.1",
+  "package": "<local-path>",
+  "tasks_file": "<local-path>",
+  "model": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+  "model_id": "ternary-bonsai-2-4b",
+  "flags": {
+    "ctx": 16384,
+    "ngl": 999,
+    "threads": 5,
+    "task_timeout": 300,
+    "max_tokens": 384,
+    "thinking": false,
+    "shell_exe": "opencode.exe",
+    "shell_config": {},
+    "openclaw_flags": []
+  },
+  "load": {
+    "ready": true,
+    "load_seconds": 5.79,
+    "model": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+    "ctx": 16384,
+    "avail_mib_after_load": 1024,
+    "watchdog_tripped": false,
+    "server_restarts": 0
+  },
+  "summary": {
+    "tasks_total": 1,
+    "tasks_passed": 1,
+    "tool_selection_passed": 1,
+    "completed": 1,
+    "by_domain": {
+      "memory": {
+        "total": 1,
+        "passed": 1
+      }
+    },
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_turns": 2,
+    "total_wall_seconds": 149.2
+  },
+  "results": [
+    {
+      "id": "MEM-03",
+      "domain": "memory",
+      "title": "Save a configuration fact",
+      "wall_seconds": 149.2,
+      "shell_exit": 0,
+      "profile": "memory-documents",
+      "tool_profile": "memory-documents",
+      "mcp_servers": [
+        "qad.py"
+      ],
+      "called_tools": [
+        "memory_add",
+        "memory_add"
+      ],
+      "expected_tools": [
+        "memory_add"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"subject\": \"Llama server configuration\", \"content\": \"Llama server runs on 127.0.0.1:9931 in router mode with one model at a time.\", \"source\": \"agent\"}"
+        },
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"subject\": \"Llama server configuration\", \"content\": \"Llama server runs on 127.0.0.1:9931 in router mode with one model at a time.\", \"source\": \"agent\"}"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"subject\": \"Llama server configuration\", \"content\": \"Llama server runs on 127.0.0.1:9931 in router mode with one model at a time.\", \"source\": \"agent\"}"
+        }
+      ],
+      "shell_tools": [
+        "memory_add"
+      ],
+      "mcp_tools_ok": 1,
+      "exposed_direct_tools": 28,
+      "exposed_tool_names": [
+        "edit",
+        "glob",
+        "grep",
+        "qad-memory_latest_jobs",
+        "qad-memory_memory_add",
+        "qad-memory_memory_recall",
+        "qad-memory_memory_search",
+        "qad-memory_memory_update",
+        "qad-memory_qad_project_register",
+        "qad-memory_qad_role_propose",
+        "qad-memory_qad_role_review",
+        "qad-memory_qad_roles_page",
+        "qad-memory_qad_task_snapshot_save",
+        "qad-memory_qad_task_snapshots_page",
+        "qad-memory_qad_workspace_projects_page",
+        "qad-memory_qad_workspace_register",
+        "qad-memory_qad_workspace_roles_page",
+        "qad-memory_qad_workspace_task_latest",
+        "qad-memory_qad_workspaces_page",
+        "question",
+        "read",
+        "shell",
+        "skill",
+        "subagent",
+        "webfetch",
+        "websearch",
+        "write",
+        "execute"
+      ],
+      "system_prompt_chars": 7641,
+      "timed_out": false,
+      "shell_error": "",
+      "shell_surface": {},
+      "attempts": 1
+    }
+  ],
+  "generated_utc": "2026-12-25T00:00:00Z",
+  "suite": "tasks-v2.3.json"
+}

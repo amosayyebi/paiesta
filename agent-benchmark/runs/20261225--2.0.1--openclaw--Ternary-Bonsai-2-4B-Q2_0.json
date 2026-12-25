@@ -1,0 +1,586 @@
+{
+  "schema": "paiesta-v2-agent-benchmark/1",
+  "mode": "shell",
+  "shell": "openclaw",
+  "version": "2.0.1",
+  "package": "<local-path>",
+  "tasks_file": "<local-path>",
+  "model": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+  "model_id": "ternary-bonsai-2-4b",
+  "flags": {
+    "ctx": 16384,
+    "ngl": 999,
+    "threads": 5,
+    "task_timeout": 300,
+    "max_tokens": 384,
+    "thinking": false,
+    "shell_exe": "openclaw.cmd",
+    "shell_config": {},
+    "openclaw_flags": []
+  },
+  "load": {
+    "ready": true,
+    "load_seconds": 3.17,
+    "model": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+    "ctx": 16384,
+    "avail_mib_after_load": 1854,
+    "watchdog_tripped": false,
+    "server_restarts": 4
+  },
+  "summary": {
+    "tasks_total": 5,
+    "tasks_passed": 1,
+    "tool_selection_passed": 2,
+    "completed": 3,
+    "by_domain": {
+      "memory": {
+        "total": 1,
+        "passed": 0
+      },
+      "general": {
+        "total": 1,
+        "passed": 0
+      },
+      "scheduler": {
+        "total": 1,
+        "passed": 1
+      },
+      "document": {
+        "total": 1,
+        "passed": 0
+      },
+      "web": {
+        "total": 1,
+        "passed": 0
+      }
+    },
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_turns": 11,
+    "total_wall_seconds": 1347.1
+  },
+  "results": [
+    {
+      "id": "MEM-03",
+      "domain": "memory",
+      "title": "Save a configuration fact",
+      "wall_seconds": 254.0,
+      "shell_exit": 0,
+      "profile": "memory-documents",
+      "tool_profile": "memory-documents",
+      "mcp_servers": [
+        "qad.py"
+      ],
+      "called_tools": [
+        "progress_card"
+      ],
+      "expected_tools": [
+        "memory_add"
+      ],
+      "missing_tools": [
+        "memory_add"
+      ],
+      "tools_ok": false,
+      "completed": true,
+      "ok": false,
+      "turns": 2,
+      "tool_source": "shell",
+      "executed": [
+        {
+          "tool": "progress_card",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        }
+      ],
+      "mcp_calls": [],
+      "shell_tools": [
+        "progress_card"
+      ],
+      "mcp_tools_ok": 0,
+      "exposed_direct_tools": 31,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "github_read",
+        "github_search",
+        "ls",
+        "process",
+        "progress_card",
+        "qad-memory__latest_jobs",
+        "qad-memory__memory_add",
+        "qad-memory__memory_recall",
+        "qad-memory__memory_search",
+        "qad-memory__memory_update",
+        "qad-memory__qad_project_register",
+        "qad-memory__qad_role_propose",
+        "qad-memory__qad_role_review",
+        "qad-memory__qad_roles_page",
+        "qad-memory__qad_task_snapshot_save",
+        "qad-memory__qad_task_snapshots_page",
+        "qad-memory__qad_workspace_projects_page",
+        "qad-memory__qad_workspace_register",
+        "qad-memory__qad_workspace_roles_page",
+        "qad-memory__qad_workspace_task_latest",
+        "qad-memory__qad_workspaces_page",
+        "read",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 16139,
+      "timed_out": false,
+      "shell_error": "",
+      "shell_surface": {
+        "assistant_turns": 2,
+        "code_mode": false,
+        "bridge_calls": {
+          "search": 0,
+          "describe": 0,
+          "call": 0
+        },
+        "tool_calls": 1,
+        "tool_failures": 0,
+        "tool_names": [
+          "progress_card"
+        ],
+        "error": null
+      }
+    },
+    {
+      "id": "GEN-01",
+      "domain": "general",
+      "title": "Write a Persian note and read it back",
+      "wall_seconds": 215.9,
+      "shell_exit": 0,
+      "profile": "memory-documents",
+      "tool_profile": "memory-documents",
+      "mcp_servers": [
+        "general.py"
+      ],
+      "called_tools": [
+        "write",
+        "read"
+      ],
+      "expected_tools": [
+        "write_text",
+        "read_text"
+      ],
+      "missing_tools": [
+        "write_text",
+        "read_text"
+      ],
+      "tools_ok": false,
+      "completed": true,
+      "ok": false,
+      "turns": 4,
+      "tool_source": "shell",
+      "executed": [
+        {
+          "tool": "write",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "read",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        }
+      ],
+      "mcp_calls": [],
+      "shell_tools": [
+        "write",
+        "read"
+      ],
+      "mcp_tools_ok": 0,
+      "exposed_direct_tools": 20,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "general-tools__fetch_web",
+        "general-tools__list_files",
+        "general-tools__python_version",
+        "general-tools__read_text",
+        "general-tools__write_text",
+        "github_read",
+        "github_search",
+        "ls",
+        "process",
+        "progress_card",
+        "read",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 15754,
+      "timed_out": false,
+      "shell_error": "",
+      "shell_surface": {
+        "assistant_turns": 4,
+        "code_mode": false,
+        "bridge_calls": {
+          "search": 0,
+          "describe": 0,
+          "call": 0
+        },
+        "tool_calls": 3,
+        "tool_failures": 1,
+        "tool_names": [
+          "write",
+          "read"
+        ],
+        "error": null
+      }
+    },
+    {
+      "id": "SCH-01",
+      "domain": "scheduler",
+      "title": "Register a one-shot memory_add task",
+      "wall_seconds": 275.5,
+      "shell_exit": 0,
+      "profile": "scheduler",
+      "tool_profile": "scheduler",
+      "mcp_servers": [
+        "scheduler_mcp.py"
+      ],
+      "called_tools": [
+        "task_create",
+        "task_control",
+        "task_history",
+        "task_list",
+        "task_create",
+        "task_control",
+        "task_history",
+        "task_list"
+      ],
+      "expected_tools": [
+        "task_create"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 5,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "task_create",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "task_control",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "task_history",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "task_list",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "task_create",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"name\": \"Memory Registration Task\", \"action\": \"memory_add\", \"interval_seconds\": \"60\", \"max_runs\": \"1\", \"subject\": \"ثبت حافظه با اجرا\", \"content\": \"ثبت یک ورودی در حافظه با اجرای یک بار\"}"
+        },
+        {
+          "tool": "task_control",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"task_id\": \"03610ac601764355813653813e8aadfe\", \"operation\": \"run_now\"}"
+        },
+        {
+          "tool": "task_history",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"task_id\": \"03610ac601764355813653813e8aadfe\", \"limit\": \"10\"}"
+        },
+        {
+          "tool": "task_list",
+          "ok": true,
+          "status": "mcp",
+          "args": "{}"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "task_create",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"name\": \"Memory Registration Task\", \"action\": \"memory_add\", \"interval_seconds\": \"60\", \"max_runs\": \"1\", \"subject\": \"ثبت حافظه با اجرا\", \"content\": \"ثبت یک ورودی در حافظه با اجرای یک بار\"}"
+        },
+        {
+          "tool": "task_control",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"task_id\": \"03610ac601764355813653813e8aadfe\", \"operation\": \"run_now\"}"
+        },
+        {
+          "tool": "task_history",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"task_id\": \"03610ac601764355813653813e8aadfe\", \"limit\": \"10\"}"
+        },
+        {
+          "tool": "task_list",
+          "ok": true,
+          "status": "completed",
+          "args": "{}"
+        }
+      ],
+      "shell_tools": [
+        "task_create",
+        "task_control",
+        "task_history",
+        "task_list"
+      ],
+      "mcp_tools_ok": 4,
+      "exposed_direct_tools": 19,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "github_read",
+        "github_search",
+        "ls",
+        "paiesta-scheduler__task_control",
+        "paiesta-scheduler__task_create",
+        "paiesta-scheduler__task_history",
+        "paiesta-scheduler__task_list",
+        "process",
+        "progress_card",
+        "read",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 15744,
+      "timed_out": false,
+      "shell_error": "",
+      "shell_surface": {
+        "assistant_turns": 5,
+        "code_mode": false,
+        "bridge_calls": {
+          "search": 0,
+          "describe": 0,
+          "call": 0
+        },
+        "tool_calls": 4,
+        "tool_failures": 0,
+        "tool_names": [
+          "paiesta-scheduler__task_create",
+          "paiesta-scheduler__task_control",
+          "paiesta-scheduler__task_history",
+          "paiesta-scheduler__task_list"
+        ],
+        "error": null
+      }
+    },
+    {
+      "id": "DOC-01",
+      "domain": "document",
+      "title": "Create and verify a Persian RTL Word document",
+      "wall_seconds": 300.9,
+      "shell_exit": 124,
+      "profile": "memory-documents",
+      "tool_profile": "memory-documents",
+      "mcp_servers": [
+        "office.py"
+      ],
+      "called_tools": [
+        "create_docx",
+        "create_docx"
+      ],
+      "expected_tools": [
+        "create_docx",
+        "verify_docx"
+      ],
+      "missing_tools": [
+        "verify_docx"
+      ],
+      "tools_ok": false,
+      "completed": false,
+      "ok": false,
+      "turns": 0,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "create_docx",
+          "ok": false,
+          "status": "mcp",
+          "args": "{\"file\": \"<local-path>\", \"title\": \"گزارش آزمایشی پایستا\", \"paragraphs\": \"['با سلام و احترام،', '', 'این سند برای گزارش آزمایشی پایستا تهیه شده است.', '']\", \"rtl\": \"True\", \"styles\": \"{'Heading1': {'font': 'IRNazanin', 'size': 16, 'bold': True, 'alignment': 'right'}}\", \"paragraph_styles\": \"["
+        },
+        {
+          "tool": "create_docx",
+          "ok": false,
+          "status": "mcp",
+          "args": "{\"file\": \"<local-path> آزمایشی پایستا.docx\", \"title\": \"گزارش آزمایشی پایستا\", \"paragraphs\": \"['با سلام و احترام،', '', 'این سند برای گزارش آزمایشی پایستا تهیه شده است.', '']\", \"rtl\": \"True\", \"styles\": \"{'Heading1': {'font': 'IRNazanin', 'size': 16, 'bold': True, 'alignment': 'right'"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "create_docx",
+          "ok": false,
+          "status": "error",
+          "args": "{\"file\": \"<local-path>\", \"title\": \"گزارش آزمایشی پایستا\", \"paragraphs\": \"['با سلام و احترام،', '', 'این سند برای گزارش آزمایشی پایستا تهیه شده است.', '']\", \"rtl\": \"True\", \"styles\": \"{'Heading1': {'font': 'IRNazanin', 'size': 16, 'bold': True, 'alignment': 'right'}}\", \"paragraph_styles\": \"["
+        },
+        {
+          "tool": "create_docx",
+          "ok": false,
+          "status": "error",
+          "args": "{\"file\": \"<local-path> آزمایشی پایستا.docx\", \"title\": \"گزارش آزمایشی پایستا\", \"paragraphs\": \"['با سلام و احترام،', '', 'این سند برای گزارش آزمایشی پایستا تهیه شده است.', '']\", \"rtl\": \"True\", \"styles\": \"{'Heading1': {'font': 'IRNazanin', 'size': 16, 'bold': True, 'alignment': 'right'"
+        }
+      ],
+      "shell_tools": [],
+      "mcp_tools_ok": 0,
+      "exposed_direct_tools": 25,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "github_read",
+        "github_search",
+        "ls",
+        "office-documents__create_docx",
+        "office-documents__create_pdf",
+        "office-documents__create_pptx",
+        "office-documents__create_xlsx",
+        "office-documents__docx_to_pdf",
+        "office-documents__read_docx",
+        "office-documents__read_pdf",
+        "office-documents__read_pptx",
+        "office-documents__read_xlsx",
+        "office-documents__verify_docx",
+        "process",
+        "progress_card",
+        "read",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 15922,
+      "timed_out": true,
+      "shell_error": "exit=124",
+      "shell_surface": {}
+    },
+    {
+      "id": "WEB-01",
+      "domain": "web",
+      "title": "Persian web search through local SearXNG",
+      "wall_seconds": 300.8,
+      "shell_exit": 124,
+      "profile": "search",
+      "tool_profile": "search",
+      "mcp_servers": [
+        "searxng_mcp.py"
+      ],
+      "called_tools": [
+        "web_search",
+        "web_search"
+      ],
+      "expected_tools": [
+        "web_search"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": false,
+      "ok": false,
+      "turns": 0,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"query\": \"پایتون 3.14 انتشار جستجوی وب\", \"language\": \"fa\", \"max_results\": \"10\"}"
+        },
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"query\": \"Python 3.14 release announcement\", \"language\": \"en\", \"max_results\": \"10\"}"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"query\": \"پایتون 3.14 انتشار جستجوی وب\", \"language\": \"fa\", \"max_results\": \"10\"}"
+        },
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"query\": \"Python 3.14 release announcement\", \"language\": \"en\", \"max_results\": \"10\"}"
+        }
+      ],
+      "shell_tools": [],
+      "mcp_tools_ok": 2,
+      "exposed_direct_tools": 29,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "github_read",
+        "github_search",
+        "ls",
+        "process",
+        "progress_card",
+        "read",
+        "searxng-search__patent_search",
+        "searxng-search__persian_article_search",
+        "searxng-search__prompts_get",
+        "searxng-search__prompts_list",
+        "searxng-search__research_audit",
+        "searxng-search__research_smart",
+        "searxng-search__resources_list",
+        "searxng-search__resources_read",
+        "searxng-search__scholarly_resolve",
+        "searxng-search__search_health",
+        "searxng-search__standards_search",
+        "searxng-search__web_read",
+        "searxng-search__web_research",
+        "searxng-search__web_search",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 16068,
+      "timed_out": true,
+      "shell_error": "exit=124",
+      "shell_surface": {}
+    }
+  ],
+  "generated_utc": "2026-12-25T00:00:00Z",
+  "suite": "tasks-v2.3.json"
+}

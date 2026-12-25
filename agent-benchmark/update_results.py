@@ -24,6 +24,8 @@ REPO_ROOT = HERE.parent
 OUT_MD = REPO_ROOT / "AGENT-BENCHMARK.md"
 SCHEMA = "paiesta-v2-agent-benchmark/1"
 DOMAINS = ("memory", "general", "scheduler", "document", "web")
+MCP_SERVERS = ("general-tools", "qad-memory", "paiesta-mind", "office-documents",
+               "user-documents", "paiesta-scheduler", "searxng-search")
 
 _WIN_PATH = re.compile(r"[A-Za-z]:[\\/][^\s\"']*")
 
@@ -42,6 +44,7 @@ def strip_raw(report: dict) -> dict:
     """Drop raw tool output text and final answers before publishing."""
     for row in report.get("results", []):
         row.pop("final_content", None)
+        row.pop("shell_stderr", None)
         for call in row.get("executed", []) or []:
             call.pop("text", None)
     return report
@@ -77,6 +80,9 @@ def run_filename(report: dict, date: str | None = None) -> str:
     stamp = (date or str(report.get("generated_utc", ""))[:10]).replace("-", "") or "unknown"
     version = re.sub(r"[^A-Za-z0-9._-]+", "-", str(report.get("version", "unknown")))
     model = re.sub(r"[^A-Za-z0-9._-]+", "-", model_stem(report.get("model", "unknown")))
+    if report.get("mode") == "shell" and report.get("shell"):
+        shell = re.sub(r"[^A-Za-z0-9._-]+", "-", str(report.get("shell")))
+        return f"{stamp}--{version}--{shell}--{model}.json"
     return f"{stamp}--{version}--{model}.json"
 
 
@@ -89,10 +95,12 @@ def import_reports(paths: list[str], version: str | None, date: str | None) -> N
             report["version"] = version
         if not report.get("version"):
             raise ValueError(f"{src.name}: no version; pass --version")
-        report.setdefault(
-            "generated_utc",
-            datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        )
+        if not report.get("generated_utc"):
+            if date:
+                report["generated_utc"] = f"{date}T00:00:00Z"
+            else:
+                report["generated_utc"] = datetime.datetime.now(
+                    datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         report.setdefault("suite", "tasks-v2.3.json")
         target = RUNS / run_filename(report, date)
         target.write_text(
@@ -170,7 +178,145 @@ def _model_row(report: dict) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
+def _median(values):
+    values = sorted(v for v in values if isinstance(v, (int, float)))
+    if not values:
+        return None
+    n = len(values)
+    mid = n // 2
+    return values[mid] if n % 2 else round((values[mid - 1] + values[mid]) / 2, 1)
+
+
+def _report_ref(path: pathlib.Path) -> str:
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _shell_row(report: dict) -> str:
+    s = report.get("summary", {})
+    rows = report.get("results", []) or []
+    by_domain = s.get("by_domain", {}) or {}
+    total = s.get("tasks_total", 0)
+    passed = s.get("tasks_passed", 0)
+    mcp_calls = sum(len(r.get("mcp_calls") or []) for r in rows)
+    direct = max((_mcp_tool_count(r.get("exposed_tool_names") or []) for r in rows),
+                 default=0)
+    exposed = max((r.get("exposed_direct_tools") or 0 for r in rows), default=0)
+    median_wall = _median([r.get("wall_seconds") for r in rows])
+    cells = [
+        f"`{_md(report.get('shell', 'unknown'), 12)}`",
+        f"`{_md(str(report.get('version', 'unknown')), 12)}`",
+        f"`{_md(model_stem(report.get('model', 'unknown')), 60)}`",
+        f"**{passed}/{total} ({_pct(passed, total)}%)**",
+    ]
+    for domain in DOMAINS:
+        bucket = by_domain.get(domain, {}) or {}
+        cells.append(f"{bucket.get('passed', 0)}/{bucket.get('total', 0)}")
+    cells += [
+        str(s.get("tool_selection_passed", 0)),
+        str(s.get("completed", 0)),
+        str(mcp_calls),
+        f"{direct}/{exposed}",
+        f"{median_wall}" if median_wall is not None else "n/a",
+    ]
+    return "| " + " | ".join(cells) + " |"
+
+
+def _mcp_tool_count(names) -> int:
+    """Count the exposed tool names that are Paiesta MCP tools, not shell tools."""
+    count = 0
+    for name in names or []:
+        text = str(name)
+        if "__" in text or any(text.startswith(server + "_") for server in MCP_SERVERS):
+            count += 1
+    return count
+
+
+def _task_coverage(shell_runs) -> str:
+    """One line per shell/model: which subset tasks it actually ran."""
+    parts = []
+    for _, report in sorted(shell_runs, key=lambda item: (
+            str(item[1].get("shell", "")), model_stem(item[1].get("model", "")))):
+        ids = [str(r.get("id", "")) for r in report.get("results", []) or []]
+        parts.append(
+            f"`{report.get('shell')}` x `{model_stem(report.get('model', ''))}`: "
+            f"{len(ids)} task(s) ({', '.join(ids) or 'none'})"
+        )
+    return "; ".join(parts)
+
+
+def render_shell_section(shell_runs: list[tuple[pathlib.Path, dict]]) -> list[str]:
+    """Client-shell section: the same task suite, driven by a real client shell."""
+    lines: list[str] = []
+    lines.append("## Client-shell runs (agent benchmark by shell)")
+    lines.append("")
+    lines.append(
+        "The same frozen task suite and the same local models, but the agent loop is "
+        "run by a real client shell (`OpenCode` or `OpenClaw`) that talks to Paiesta "
+        "through MCP, instead of by the harness directly. This isolates **how the "
+        "client shell changes the model's ability to use Paiesta's tools**. Method and "
+        "exact commands: [`agent-benchmark/README.md`](agent-benchmark/README.md)."
+    )
+    lines.append("")
+    lines.append(
+        "| Shell | Version | Model | Passed | memory | general | scheduler | document | web "
+        "| Tools ok | Completed | MCP calls | Direct MCP tools | Median wall s |"
+    )
+    lines.append("|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    for _, report in sorted(shell_runs, key=lambda item: (
+            version_key(item[1].get("version", "0")),
+            str(item[1].get("shell", "")),
+            model_stem(item[1].get("model", "")))):
+        lines.append(_shell_row(report))
+    lines.append("")
+    lines.append(
+        "`MCP calls` is the number of real Paiesta MCP tool calls the shell executed across "
+        "the suite (captured at the MCP boundary, not inferred). `Direct MCP tools` is "
+        "`MCP/total`: the largest number of Paiesta MCP tool schemas a shell offered the "
+        "model directly in one task, out of the total tools (MCP plus the shell's own) it "
+        "exposed in that task."
+    )
+    lines.append("")
+    lines.append("Task coverage: " + _task_coverage(shell_runs) + ".")
+    lines.append("")
+    lines.append(
+        "Shell runs use a stratified **5-task subset** (`tasks-v2.3.shell-subset5.json`, one "
+        "task per domain) instead of the full 30-task suite: a shell sends its whole system "
+        "prompt and tool schemas on every task (~11k prompt tokens), so a full shell sweep is "
+        "not practical on the reference machine. Web tasks need a local SearXNG on "
+        "`127.0.0.1:8888`; when it is not running those tasks fail identically for every shell "
+        "and model (infrastructure, not the shell), and the JSON records that per task."
+    )
+    lines.append("")
+    lines.append("Reports (one per shell/model): " + ", ".join(
+        f"`{_report_ref(path)}`"
+        for path, _ in sorted(shell_runs, key=lambda item: str(item[0]))
+    ))
+    lines.append("")
+    lines.append("### Tool surface seen by the model")
+    lines.append("")
+    lines.append(
+        "Both shells can compact a large tool catalog: an OpenCode MCP server with "
+        "`codemode: true` hides its tools behind an `execute` + `search` surface, and "
+        "OpenClaw offers `tool_search`/`dispatch_action` alongside the direct tools. The "
+        "runner offers each task only the MCP servers its expected tools belong to and "
+        "writes `codemode: false`, so the catalog stays small and the Paiesta tools are "
+        "exposed **directly**; the runs above therefore measure tool use, not catalog "
+        "discovery."
+    )
+    lines.append("")
+    return lines
+
+
 def render(runs: list[tuple[pathlib.Path, dict]]) -> str:
+    shell_runs = [(p, r) for p, r in runs if r.get("mode") == "shell"]
+    runs = [(p, r) for p, r in runs if r.get("mode") != "shell"]
+    if not runs:
+        head = ["# Paiesta agent-level benchmark results", ""]
+        head.extend(render_shell_section(shell_runs))
+        return "\n".join(head)
     by_version: dict[str, list[tuple[pathlib.Path, dict]]] = {}
     for path, report in runs:
         by_version.setdefault(str(report.get("version")), []).append((path, report))
@@ -271,6 +417,9 @@ def render(runs: list[tuple[pathlib.Path, dict]]) -> str:
         )
     lines.append("")
 
+    if shell_runs:
+        lines.extend(render_shell_section(shell_runs))
+
     lines.append("## Run history")
     lines.append("")
     lines.append(
@@ -333,6 +482,14 @@ def render(runs: list[tuple[pathlib.Path, dict]]) -> str:
         "profiles, which is why its score rises. The score always measures the model's "
         "skill at using the tool surface it is offered."
     )
+    if shell_runs:
+        lines.append(
+            "- Client-shell rows are a subset, not the full 30-task suite (see the task "
+            "coverage line), and the shell picks the tool surface: a shell that hides "
+            "Paiesta's tools behind a search/execute surface scores lower for the *same* "
+            "model. Direct rows and shell rows are therefore two different measurements of "
+            "the same skills, not one scale."
+        )
     lines.append("")
     return "\n".join(lines)
 

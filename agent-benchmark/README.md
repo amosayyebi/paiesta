@@ -15,7 +15,11 @@ move these percentages, not only add features.
 |---|---|
 | `tasks-v2.3.json` | Frozen 30-task suite (memory 8, general 6, scheduler 6, document 5, web 5). Do not edit in place; a changed suite is a new experiment. |
 | `tasks-v2.3.sha256` | SHA-256 of the frozen suite. |
+| `tasks-v2.3.shell-subset5.json` | Stratified 5-task subset of the frozen suite (one task per domain: MEM-03, GEN-01, SCH-01, DOC-01, WEB-01) used for shell-mode runs, where a full 30-task sweep is not practical. Task bodies are copied verbatim. |
+| `tasks-v2.3.shell-subset5.sha256` | SHA-256 of the shell subset. |
 | `harness/run_benchmark_agent.py` | Agent-level runner: starts `llama-server`, offers a session tool profile, executes the model's tool calls against the real MCP modules in a disposable root, records results. |
+| `harness/run_benchmark_shell.py` | Shell-mode runner: same suite, but the agent loop is run by OpenCode or OpenClaw against the MCP modules (see "Shell mode"). |
+| `harness/bench_mcp_wrap.py` | MCP wrapper used in shell mode to record real tool calls at the MCP boundary. |
 | `harness/run_benchmark.py` | Direct-mode runner and shared helpers (disposable root, text extraction). |
 | `harness/small_model_probe.py` | Model probe helpers (HTTP, health wait, available RAM). |
 | `runs/*.json` | One `paiesta-v2-agent-benchmark/1` report per version and model. |
@@ -73,6 +77,76 @@ $env:PYTHONUTF8 = "1"; $env:PYTHONPATH = "$base\pdf-deps"
   affected tasks after a reboot and merge the rows.
 - The model files are not shipped here. Record the SHA-256 of every GGUF used
   in the release notes.
+
+## Shell mode (OpenCode / OpenClaw)
+
+`harness/run_benchmark_shell.py` runs the **same** frozen tasks but lets a real
+client shell drive the agent loop, so results can be split by shell. It starts
+one `llama-server`, puts a small normalising proxy in front of it (the shells
+do not bound generation, so the proxy injects `max_tokens` and
+`chat_template_kwargs.enable_thinking=false`), and points the shell at a
+disposable copy of `payload/core` through MCP. The report is the same
+`paiesta-v2-agent-benchmark/1` schema plus `mode: "shell"`, `shell`, and per-row
+`mcp_servers`, `tool_source`, `mcp_calls`, `exposed_direct_tools`, `wall_seconds`.
+
+Key detail: **both shells can compact a large tool catalog.** An OpenCode MCP
+server with `codemode: true` hides its tools behind an `execute` + `search`
+surface; OpenClaw offers `tool_search`/`dispatch_action` alongside the direct
+tools. If a shell is offered every Paiesta
+MCP server at once (63 tools) the catalog exceeds what a small model can carry,
+and the model never reaches the Paiesta tools. The runner therefore offers each
+task **only the MCP servers its expected tools belong to** (web tasks also get
+SearXNG). That keeps the catalog small, so both shells expose the Paiesta tools
+**directly** and the run measures tool use rather than catalog discovery.
+
+```powershell
+$base = "<paiesta-sandbox>"
+$py   = "$base\validation\.venv-mcp1\Scripts\python.exe"
+$env:PYTHONUTF8 = "1"
+& $py -X utf8 agent-benchmark\harness\run_benchmark_shell.py `
+  --shell openclaw --shell-exe "<openclaw.cmd>" `   # or: --shell opencode --shell-exe "<opencode.exe>"
+  --package "$base\v4-release\paiesta-2.0.1\payload\core" `
+  --tasks   agent-benchmark\tasks-v2.3.shell-subset5.json `
+  --out     "$base\v5-work\claw-4b-full.json" `
+  --server  "$base\runtime-cache\b12708\vulkan\llama-server.exe" `
+  --model   "<model>.gguf" --model-id "<model-id>" `
+  --python  $py --ctx 16384 --port 9965 --proxy-port 9966 --task-timeout 300 `
+  --work-base "$base\v5-work\bench-work" --version 2.0.1
+```
+
+- `--only web` / `--task WEB-02` narrow the run.
+- The shell runs published in `../AGENT-BENCHMARK.md` use the stratified 5-task
+  subset `tasks-v2.3.shell-subset5.json`, not the full 30-task suite: a shell
+  re-sends its whole system prompt and tool schemas on every task (~11k prompt
+  tokens), so a full sweep is not practical on the reference machine. The subset
+  keeps one task per domain so the shape of the failure modes is still visible.
+- `--shell-config '<json>'` merges extra shell config (e.g. OpenClaw
+  `{"tools":{"profile":"minimal"}}`); `--openclaw-flags "--local-model-lean"`
+  adds extra `openclaw agent exec` flags. Both are recorded in `flags`.
+- Shell runs are far more expensive than direct runs: each task sends the
+  shell's system prompt and tool schemas (~6-15k prompt tokens), so expect
+  ~2-4 minutes per task on the reference machine.
+- MCP tool calls are captured at the MCP boundary by `harness/bench_mcp_wrap.py`
+  (a wrapper the disposable root runs instead of `module_controller.py`), so a
+  run records what actually executed, independent of the shell's own reporting.
+
+### Recorded shell runs
+
+The shell table lives in [`../AGENT-BENCHMARK.md`](../AGENT-BENCHMARK.md)
+(section "Client-shell runs"); the raw reports are
+`runs/<date>--<version>--<shell>--<model>.json`. The first recorded runs
+(2026-12-25, Paiesta 2.0.1, `Ternary-Bonsai-2-4B-Q2_0`) are:
+
+- **OpenClaw** — 1/5 on the 5-task subset (SCH-01 passed). It exposed 4-16
+  Paiesta MCP tools next to 15 OpenClaw built-ins; on MEM-03 and GEN-01 the
+  model picked a shell tool (`progress_card`, `write`/`read`) instead of the
+  Paiesta tool. DOC-01 and WEB-01 hit the 300 s task timeout (SearXNG was not
+  running for WEB-01).
+- **OpenCode** — 1/1 (MEM-03 only). With `codemode: false` it exposed 16
+  Paiesta memory tools (28 in total) and the model called
+  `qad-memory_memory_add` directly on its first turn. The rest of the sweep
+  was invalidated by a Vulkan `device lost` crash, so it is a partial run, not
+  a 5-task score.
 
 ## Adding a new version's results
 
