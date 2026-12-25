@@ -29,7 +29,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v2.1.0 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.1.0) · [v2.0.2 previous](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.2) |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v2.1.1 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.1.1) · [v2.1.0 previous](https://github.com/amosayyebi/paiesta/releases/tag/v2.1.0) |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
@@ -38,9 +38,28 @@ The names above describe the intended product family. A branch or spin should be
 
 ## Releases
 
-### Stable release: Paiesta Core v2.1.0
+### Stable release: Paiesta Core v2.1.1
 
-**Paiesta Core v2.1.0** is the current stable release. It is a model-experience
+**Paiesta Core v2.1.1** is the current stable release. It is a Control Center
+deployment fix on top of 2.1.0: the installed Control Center is now the Qt 6
+Control Center instead of the legacy WinForms one.
+
+- Release page: [github.com/amosayyebi/paiesta/releases/tag/v2.1.1](https://github.com/amosayyebi/paiesta/releases/tag/v2.1.1)
+- Release package (ZIP, includes Qt 6 Control Center): [paiesta-2.1.1-release.zip](https://github.com/amosayyebi/paiesta/releases/download/v2.1.1/paiesta-2.1.1-release.zip)
+- Checksums: [paiesta-2.1.1-release.zip.sha256](https://github.com/amosayyebi/paiesta/releases/download/v2.1.1/paiesta-2.1.1-release.zip.sha256)
+- Source archive (ZIP): [paiesta-2.1.1.zip](https://github.com/amosayyebi/paiesta/archive/refs/tags/v2.1.1.zip)
+- Source branch: [`Paiesta-core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core)
+- Installation and requirements: see the [`Paiesta-core` README](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/README.md)
+
+Highlights of 2.1.1:
+
+- The installer now deploys the Qt 6 Control Center (`qt-control\paiesta-control.exe`, its Qt DLLs and plugins) into the install root instead of leaving it only in the package.
+- `OPEN-CONTROL.vbs` (and the desktop shortcut) launches `qt-control\paiesta-control.exe --root <root>`; the WinForms Control Center is the fallback only when the exe is missing.
+- The WinForms fallback window title reads the installed `VERSION` instead of the hard-coded "Paiesta Core 0.1".
+
+### Previous stable release: Paiesta Core v2.1.0
+
+**Paiesta Core v2.1.0** is the previous stable release. It is a model-experience
 release on top of 2.0.2: Bonsai 2 is now the default and recommended model,
 local GGUF files can be dropped into a folder that Paiesta scans on every
 start, and a fresh-machine installer failure is fixed.
@@ -59,7 +78,7 @@ Highlights of 2.1.0:
 - Installer fix: the database migration runs in the MCP virtual environment, so a fresh install no longer fails with `No module named 'mcp.server'`.
 - Gemma 4 and Bonsai 2 / 2.5 entries in the model compatibility registry on the standard bundled `llama-server`.
 
-### Previous stable release: Paiesta Core v2.0.2
+### Earlier stable release: Paiesta Core v2.0.2
 
 **Paiesta Core v2.0.2** is the previous stable release. It is a focused
 shell-connection release on top of 2.0.1: it fixes how a client shell (OpenCode,
@@ -139,7 +158,7 @@ Highlights of 2.0.0:
 
 ## Test results
 
-Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.1.0, standard mode, 2026-12-25 UTC) passed 25 of 28 self-test checks with 0 failures and 3 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend) — 100% of runnable checks, with no regression against 2.0.2. The self-test measures machine and package health; the agent-level benchmark below measures how well a model actually uses Paiesta's tools.
+Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.1.1, standard mode, 2026-12-25 UTC) passed 25 of 28 self-test checks with 0 failures and 3 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend) — 100% of runnable checks, with no regression against 2.1.0. The self-test measures machine and package health; the agent-level benchmark below measures how well a model actually uses Paiesta's tools.
 
 - Full report and per-check details: [`TEST-RESULTS.md`](TEST-RESULTS.md)
 - Raw `paiesta-selftest/1` JSON reports: [`test-results/`](test-results/)
@@ -216,7 +235,7 @@ The model is replaceable: Paiesta's product behavior should not depend on one sp
 
 The long-term commitment is that the framework and its spins remain free to use, with their source publicly available. Individuals and organizations may use, modify and extend Paiesta for their own internal operations without paying the project owner. Selling a modified edition as a product or offering it to customers as a paid service is not permitted. Attribution to Paiesta (https://paiesta.com) must be retained wherever redistribution is allowed. No commercial edition of the software is planned.
 
-**Licensing and release note:** Paiesta Core v2.1.0 (stable) is source-available; v2.0.2 remains the previous release and v2.0.0-beta.1 is archived. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
+**Licensing and release note:** Paiesta Core v2.1.1 (stable) is source-available; v2.1.0 remains the previous release and v2.0.0-beta.1 is archived. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
 
 ## Development and contribution
 
