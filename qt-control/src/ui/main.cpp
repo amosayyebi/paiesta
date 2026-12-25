@@ -330,6 +330,21 @@ QJsonObject runModelsOp(const QString& rootDir, const QString& op, const QString
         }
         out[QStringLiteral("backends")] = arr;
         ok = true;
+    } else if (op == QLatin1String("scan-folder")) {
+        const QString python = QDir(rootDir).filePath(QStringLiteral(".venv-mcp1/Scripts/python.exe"));
+        const QString script = QDir(rootDir).filePath(QStringLiteral("scripts/model_folder.py"));
+        if (!QFileInfo::exists(python) || !QFileInfo::exists(script)) {
+            error = QStringLiteral("model folder scanner not found");
+        } else {
+            QProcess proc;
+            proc.start(python, {script, QStringLiteral("--root"), rootDir});
+            if (proc.waitForStarted(5000) && proc.waitForFinished(20000) && proc.exitCode() == 0) {
+                out[QStringLiteral("scan")] = QJsonDocument::fromJson(proc.readAllStandardOutput()).object();
+                ok = true;
+            } else {
+                error = QString::fromUtf8(proc.readAllStandardError()).trimmed();
+            }
+        }
     } else if (op == QLatin1String("import")) {
         ok = ModelLibrary::importModel(rootDir, input.value(QStringLiteral("id")).toString(),
                                        input.value(QStringLiteral("path")).toString(),
@@ -867,7 +882,7 @@ int main(int argc, char** argv)
     startupTimer.start();
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("PaiestaControl"));
-    QApplication::setApplicationVersion(QStringLiteral("2.0.2"));
+    QApplication::setApplicationVersion(QStringLiteral("2.1.0"));
 
     QCommandLineParser parser;
     parser.addHelpOption();

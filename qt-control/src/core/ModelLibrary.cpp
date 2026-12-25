@@ -195,9 +195,9 @@ QVector<ModelRecommendation> ModelLibrary::recommendations(const QString& rootDi
         qint64 weights;
     };
     static const Candidate candidates[] = {
-        {"low-memory", "DeepSeek-R1-Distill-Qwen-1.5B", "DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf", 1090000000LL},
-        {"balanced", "Qwen2.5-3B-Instruct", "Qwen2.5-3B-Instruct-Q4_K_M.gguf", 1929903264LL},
-        {"tool-oriented", "Qwen2.5-7B-Instruct", "Qwen2.5-7B-Instruct-Q4_K_M.gguf", 4683074240LL},
+        {"low-memory", "Ternary-Bonsai-2-2B-Q2_0", "Ternary-Bonsai-2-2B-Q2_0.gguf", 546689504LL},
+        {"recommended", "Ternary-Bonsai-2-4B-Q2_0", "Ternary-Bonsai-2-4B-Q2_0.gguf", 1212103520LL},
+        {"large", "Ternary-Bonsai-2-9B-Q2_0", "Ternary-Bonsai-2-9B-Q2_0.gguf", 2556640128LL},
     };
 
     QVector<ModelRecommendation> out;

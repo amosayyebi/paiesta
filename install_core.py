@@ -40,7 +40,7 @@ def expected_build(downloaded, tag, source):
 
 def version():
     try: return (PAYLOAD/'core'/'VERSION').read_text(encoding='utf-8-sig').strip() or '0.1.0'
-    except OSError: return '2.0.2'
+    except OSError: return '2.1.0'
 
 
 def link_or_copy(src, dest):
@@ -112,7 +112,7 @@ def model_files(source):
 
 def is_model_file(path):
     shard = re.search(r'-(\d{5})-of-\d{5}$', path.stem)
-    return not path.name.lower().startswith('mmproj') and (not shard or shard[1] == '00001')
+    return 'mmproj' not in path.name.lower() and (not shard or shard[1] == '00001')
 
 
 def import_models(source, files, models, preset, config, options):
@@ -262,6 +262,7 @@ def write_launcher(root, options, backend_kind):
         'cd /d "%~dp0"',
         'if exist INSTALL-INCOMPLETE (echo Installation incomplete & exit /b 1)',
         'if not exist llama-server.exe (echo Missing llama.cpp runtime & exit /b 1)',
+        'if exist ".venv-mcp1\\Scripts\\python.exe" if exist "scripts\\model_folder.py" ".venv-mcp1\\Scripts\\python.exe" "scripts\\model_folder.py" --root "%CD%" >nul 2>nul',
         'llama-server.exe ' + ' '.join(args),
         'pause',
         '',
@@ -381,15 +382,24 @@ def configure(root, models, enable_mizito=False):
     return cfg, available
 
 
-def init_db(root):
+def init_db(root, python=None):
     data=root/'data';data.mkdir(exist_ok=True)
     # Paiesta Mind: qad.sqlite (schema 2), chronicle.sqlite and skillbook.sqlite via the versioned migration.
-    scripts=str(root/'scripts')
-    if scripts not in sys.path: sys.path.insert(0,scripts)
-    import mind_migrate
-    mind_migrate.migrate(root,apply=True)
-    with sqlite3.connect(data/'mizito-buffer.sqlite') as c:
-        c.execute('CREATE TABLE IF NOT EXISTS responses (id TEXT PRIMARY KEY, time TEXT NOT NULL, tool TEXT NOT NULL, length INTEGER NOT NULL, sha256 TEXT NOT NULL, payload TEXT NOT NULL)')
+    # Run the migration inside the MCP 1.x environment: qad.py imports mcp.server,
+    # which is installed in .venv-mcp1, not in the system Python running this installer.
+    if python is not None:
+        run(python, root/'scripts'/'mind_migrate.py', '--root', root, '--apply', cwd=root)
+    else:
+        scripts=str(root/'scripts')
+        if scripts not in sys.path: sys.path.insert(0,scripts)
+        import mind_migrate
+        mind_migrate.migrate(root,apply=True)
+    connection=sqlite3.connect(data/'mizito-buffer.sqlite')
+    try:
+        connection.execute('CREATE TABLE IF NOT EXISTS responses (id TEXT PRIMARY KEY, time TEXT NOT NULL, tool TEXT NOT NULL, length INTEGER NOT NULL, sha256 TEXT NOT NULL, payload TEXT NOT NULL)')
+        connection.commit()
+    finally:
+        connection.close()
 
 
 def global_config(root, cfg):
@@ -570,7 +580,7 @@ def main():
     for interpreter in environments:
         run(interpreter,'-c',probe)
         run(interpreter,'-m','pip','check') if interpreter!=con/'.venv'/'Scripts'/'python.exe' else None
-    init_db(root)
+    init_db(root, py1)
     cfg,available=configure(root,models)
     if not search_installed:
         cfg['mcp']['servers']['searxng-search']['disabled']=True;dump_json(root/'opencode.json',cfg)

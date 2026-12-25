@@ -72,6 +72,18 @@ foreach($s in $services){[void]$grid.Rows.Add($s.Name,'Checking',('127.0.0.1:'+$
 foreach($name in 'QAD SQLite','MCP 1.x','MCP 2.x','Mizito connector','OpenCode Agent') {[void]$grid.Rows.Add($name,'Not checked','On demand','-')}
 function Log($msg){$line=('{0:HH:mm:ss}  {1}' -f (Get-Date),$msg);try{if($log.IsHandleCreated){$log.AppendText($line+[Environment]::NewLine);if($log.Lines.Count -gt 1500){$keep=@($log.Lines|Select-Object -Last 1200);$log.Lines=$keep}}}catch{};try{Add-Content -LiteralPath (Join-Path $root 'logs\control.log') -Value $line -Encoding UTF8}catch{}}
 function Quote([string]$v){if($v.Contains('"')){throw 'Unexpected quote in path'};return '"'+$v+'"'}
+function Scan-PaiestaModelFolder {
+ try {
+  $py = Join-Path $root '.venv-mcp1\Scripts\python.exe'
+  $script = Join-Path $root 'scripts\model_folder.py'
+  if (!(Test-Path -LiteralPath $py) -or !(Test-Path -LiteralPath $script)) { return }
+  $raw = & $py $script --root $root 2>$null
+  if ($LASTEXITCODE -eq 0 -and $raw) {
+   $r = $raw | ConvertFrom-Json -ErrorAction Stop
+   if ($r.added -and @($r.added).Count -gt 0) { Log ("Model folder scan registered: " + (@($r.added) -join ', ')) }
+  }
+ } catch { Log "Model folder scan: $($_.Exception.Message)" }
+}
 function PortBusy($s){$c=New-Object Net.Sockets.TcpClient;try{$r=$c.BeginConnect('127.0.0.1',$s.Port,$null,$null);if(!$r.AsyncWaitHandle.WaitOne(200)){return $false};$c.EndConnect($r);return $true}catch{return $false}finally{$c.Dispose()}}
 function Healthy($s){try{$r=Invoke-WebRequest -UseBasicParsing -Uri ('http://127.0.0.1:'+$s.Port+$s.Health) -TimeoutSec 1 -ErrorAction Stop;return ($r.StatusCode -eq 200)}catch{return $false}}
 function Owned($s){return ($null -ne $s.Process -and !$s.Process.HasExited)}
@@ -95,7 +107,7 @@ function StartService($s){
  if($s.External){throw "$($s.Name): externally managed; Paiesta will not start it"}
  if(Owned $s){return};if(@($s.LastTree|Where-Object {SameProcess $_}).Count -gt 0){throw "$($s.Name): previous child still alive; restart blocked"};if(PortBusy $s){throw "$($s.Name): port already in use; will not adopt or stop foreign process"}
  if(!(Test-Path -LiteralPath $s.Exe)){throw "$($s.Name) executable not installed"}
- if($s.Name -eq 'llama.cpp'){$s.Args[3]=[string](GetModelLimit);$inventory=@(Get-PaiestaModelInventory);if($inventory.Count -eq 0){throw 'No configured model'};Sync-PaiestaInstallationSnapshot $inventory}
+ if($s.Name -eq 'llama.cpp'){Scan-PaiestaModelFolder;$s.Args[3]=[string](GetModelLimit);$inventory=@(Get-PaiestaModelInventory);if($inventory.Count -eq 0){throw 'No configured model'};Sync-PaiestaInstallationSnapshot $inventory}
  $old=@{};foreach($k in $s.Env.Keys){$old[$k]=[Environment]::GetEnvironmentVariable($k,'Process');[Environment]::SetEnvironmentVariable($k,$s.Env[$k],'Process')}
  try{$tag=$s.Name -replace '[^a-zA-Z0-9]','_';$stamp=Get-Date -Format 'yyyyMMdd-HHmmss-fff';$out=Join-Path $root "logs\$tag-$stamp.log";$err=Join-Path $root "logs\$tag-$stamp.err.log";$arguments=($s.Args|ForEach-Object {Quote $_}) -join ' ';$s.Process=Start-Process -FilePath $s.Exe -ArgumentList $arguments -WorkingDirectory $s.Dir -WindowStyle Hidden -RedirectStandardOutput $out -RedirectStandardError $err -PassThru;$s.Started=Get-Date;$s.LastTree=@(Tree $s);$s.ReadyLogged=$false;Log "Started $($s.Name), PID $($s.Process.Id); awaiting health check"}finally{foreach($k in $old.Keys){[Environment]::SetEnvironmentVariable($k,$old[$k],'Process')}}
 }
@@ -236,4 +248,4 @@ InitializeTasks $tasksTab
 $tabs.Add_SelectedIndexChanged({if($tabs.SelectedTab -eq $modelsTab){try{& $script:model_refresh}catch{Log $_.Exception.Message}}elseif($tabs.SelectedTab -eq $resourcesTab){RefreshResources}elseif($tabs.SelectedTab -eq $tasksTab){try{RefreshTasks}catch{$script:taskNote.Text=$_.Exception.Message}}})
 $timer=New-Object Windows.Forms.Timer;$timer.Interval=15000;$script:statusRefreshBusy=$false;$timer.Add_Tick({try{if($script:agentLaunchProcess -and $script:agentLaunchProcess.HasExited){$exitCode=$script:agentLaunchProcess.ExitCode;$script:agentLaunchProcess.Dispose();$script:agentLaunchProcess=$null;if($exitCode -eq 0){Log 'OpenCode launch helper completed.'}else{$detail='';if(Test-Path -LiteralPath $script:agentLaunchStderr){$detail=Get-Content -LiteralPath $script:agentLaunchStderr -Raw -ErrorAction SilentlyContinue};if(!$detail -and (Test-Path -LiteralPath $script:agentLaunchStdout)){$detail=Get-Content -LiteralPath $script:agentLaunchStdout -Raw -ErrorAction SilentlyContinue};Log "OpenCode launch helper failed (exit $exitCode): $detail";[void][Windows.Forms.MessageBox]::Show(("OpenCode could not be started. See logs:`r`n$($script:agentLaunchStderr)`r`n`r`n$detail"),'Paiesta - OpenCode launch failed','OK','Error')}};if($form.Visible -and !$script:statusRefreshBusy){$script:statusRefreshBusy=$true;try{RefreshStatus}finally{$script:statusRefreshBusy=$false}};if($tabs.SelectedTab -eq $resourcesTab -and $form.Visible){RefreshResources};if($tabs.SelectedTab -eq $tasksTab -and $form.Visible){try{RefreshTasks}catch{$script:taskNote.Text=$_.Exception.Message}}}catch{Log $_.Exception.Message}});$timer.Start()
 try{Invoke-PaiestaTheme $form}catch{Log "Theme not fully applied: $($_.Exception.Message)"}
-try{Log 'Ready. External services are never stopped.';try{Repair-PaiestaConfigJournal|Out-Null}catch{Log "Config journal recovery: $($_.Exception.Message)"};RefreshStatus;[Windows.Forms.Application]::Run($form)}finally{$timer.Stop();$timer.Dispose();$script:model_mt.Stop();$script:model_mt.Dispose();if($script:hubTimer){$script:hubTimer.Stop();$script:hubTimer.Dispose()};if($script:taskTimer){$script:taskTimer.Stop();$script:taskTimer.Dispose()};Dispose-PaiestaFonts;$tray.Visible=$false;$tray.Dispose();foreach($i in $icons.Values){$i.Dispose()};foreach($i in $trayIcons.Values){$i.Dispose()};$mutex.ReleaseMutex();$mutex.Dispose()}
+try{Log 'Ready. External services are never stopped.';try{Repair-PaiestaConfigJournal|Out-Null}catch{Log "Config journal recovery: $($_.Exception.Message)"};Scan-PaiestaModelFolder;RefreshStatus;[Windows.Forms.Application]::Run($form)}finally{$timer.Stop();$timer.Dispose();$script:model_mt.Stop();$script:model_mt.Dispose();if($script:hubTimer){$script:hubTimer.Stop();$script:hubTimer.Dispose()};if($script:taskTimer){$script:taskTimer.Stop();$script:taskTimer.Dispose()};Dispose-PaiestaFonts;$tray.Visible=$false;$tray.Dispose();foreach($i in $icons.Values){$i.Dispose()};foreach($i in $trayIcons.Values){$i.Dispose()};$mutex.ReleaseMutex();$mutex.Dispose()}

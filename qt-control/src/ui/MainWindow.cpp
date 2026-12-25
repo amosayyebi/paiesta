@@ -139,6 +139,9 @@ const Translation kExtraStrings[] = {
     {"removeAndDelete", "Remove and delete file", "حذف و پاک‌کردن فایل"},
     {"removeEntryOnly", "Remove entry only", "فقط حذف از فهرست"},
     {"recommendations", "Local recommendations", "پیشنهادهای محلی"},
+    {"scanFolder", "Scan model folder", "بررسی پوشهٔ مدل"},
+    {"scanFolderDone", "Model folder scanned; new models are registered automatically.", "پوشهٔ مدل بررسی شد؛ مدل‌های جدید به‌صورت خودکار ثبت می‌شوند."},
+    {"scanFolderNoPython", "Python runtime not found (.venv-mcp1).", "محیط پایتون یافت نشد (.venv-mcp1)."},
     {"memoryPressure", "Memory pressure", "فشار حافظه"},
     {"startupModel", "Startup model", "مدل بارگذاری خودکار"},
     {"chatModel", "Chat model", "مدل چت"},
@@ -393,6 +396,7 @@ MainWindow::MainWindow(const QString& rootDir, QWidget* parent)
     applyLanguage();
     refreshServiceRow();
     refreshHome();
+    runModelFolderScan();
     refreshModels();
     refreshAgent();
     logEvent(QStringLiteral("Ready. External services are never stopped."));
@@ -402,7 +406,7 @@ void MainWindow::buildUi()
 {
     QString version = PreferencesCatalog::version(m_rootDir);
     if (version.isEmpty())
-        version = QStringLiteral("2.0.2");
+        version = QStringLiteral("2.1.0");
     setWindowTitle(QStringLiteral("Paiesta Control ") + version);
     resize(980, 620);
 
@@ -551,6 +555,9 @@ void MainWindow::buildUi()
     m_removeModelBtn = new QPushButton(models);
     connect(m_removeModelBtn, &QPushButton::clicked, this, &MainWindow::onRemoveModel);
     modelButtons->addWidget(m_removeModelBtn);
+    m_scanFolderBtn = new QPushButton(models);
+    connect(m_scanFolderBtn, &QPushButton::clicked, this, &MainWindow::onScanModelFolder);
+    modelButtons->addWidget(m_scanFolderBtn);
     modelButtons->addSpacing(16);
     m_modelLimitSpin = new QSpinBox(models);
     m_modelLimitSpin->setRange(1, 3);
@@ -914,7 +921,7 @@ void MainWindow::applyLanguage()
 {
     QString version = PreferencesCatalog::version(m_rootDir);
     if (version.isEmpty())
-        version = QStringLiteral("2.0.2");
+        version = QStringLiteral("2.1.0");
     setWindowTitle(L(QStringLiteral("title")) + QLatin1Char(' ') + version);
     setLayoutDirection(m_persian ? Qt::RightToLeft : Qt::LeftToRight);
     m_tabs->setTabText(0, L(QStringLiteral("home")));
@@ -1046,6 +1053,7 @@ void MainWindow::applyLanguage()
     m_saveLimitBtn->setText(L(QStringLiteral("saveLimit")));
     m_setChatBtn->setText(L(QStringLiteral("setChatModel")));
     m_removeModelBtn->setText(L(QStringLiteral("removeModel")));
+    m_scanFolderBtn->setText(L(QStringLiteral("scanFolder")));
     m_setChatBtn->setAccessibleName(L(QStringLiteral("setChatModel")));
     m_removeModelBtn->setAccessibleName(L(QStringLiteral("removeModel")));
     m_modelLibraryNote->setAccessibleName(L(QStringLiteral("recommendations")));
@@ -1547,6 +1555,50 @@ void MainWindow::onDownloadVision()
                 }
             });
     m_visionProc->start(python, {script, QStringLiteral("list-mmproj"), m_visionRepo});
+}
+
+bool MainWindow::runModelFolderScan(QString* error)
+{
+    if (m_rootDir.isEmpty())
+        return false;
+    const QString python = QDir(m_rootDir).filePath(QStringLiteral(".venv-mcp1/Scripts/python.exe"));
+    const QString script = QDir(m_rootDir).filePath(QStringLiteral("scripts/model_folder.py"));
+    if (!QFileInfo::exists(python) || !QFileInfo::exists(script)) {
+        if (error)
+            *error = L(QStringLiteral("scanFolderNoPython"));
+        return false;
+    }
+    QProcess proc;
+    proc.setWorkingDirectory(m_rootDir);
+    proc.start(python, {script, QStringLiteral("--root"), m_rootDir});
+    if (!proc.waitForStarted(5000) || !proc.waitForFinished(20000)) {
+        proc.kill();
+        if (error)
+            *error = QStringLiteral("model folder scan timed out");
+        return false;
+    }
+    if (proc.exitCode() != 0) {
+        if (error)
+            *error = QString::fromUtf8(proc.readAllStandardError()).trimmed();
+        return false;
+    }
+    const QJsonObject obj = QJsonDocument::fromJson(proc.readAllStandardOutput()).object();
+    return !obj.value(QStringLiteral("added")).toArray().isEmpty();
+}
+
+void MainWindow::onScanModelFolder()
+{
+    QString error;
+    const bool added = runModelFolderScan(&error);
+    if (error.isEmpty()) {
+        refreshModels();
+        m_modelNote->setText(L(QStringLiteral("scanFolderDone")));
+        logEvent(QStringLiteral("model folder scan: ")
+                 + (added ? QStringLiteral("new models registered") : QStringLiteral("no new models")));
+    } else {
+        m_modelNote->setText(error);
+        logEvent(QStringLiteral("model folder scan failed: ") + error);
+    }
 }
 
 void MainWindow::refreshAgent()

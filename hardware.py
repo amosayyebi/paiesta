@@ -6,34 +6,37 @@ GIB = 1024 ** 3
 
 # Small single-file GGUF builds. Sizes are the upstream file sizes and are used
 # only for planning; the installer verifies the HuggingFace LFS SHA256.
+# Recommendations follow the Paiesta agent benchmark (30 tasks, tasks-v2.3):
+# Ternary-Bonsai-2-4B-Q2_0 scored 24/30 (80%), the best of every model tested,
+# while fitting in ~1.2 GiB. Bonsai is therefore the default recommendation.
 MODELS = {
     'ultralight': {
-        'id': 'DeepSeek-R1-Distill-Qwen-1.5B',
-        'repo': 'bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF',
-        'file': 'DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
-        'size': 1090000000,
-        'max_ctx': 65536,
+        'id': 'bonsai-2-2b',
+        'repo': 'prism-ml/Ternary-Bonsai-2-2B-gguf',
+        'file': 'Ternary-Bonsai-2-2B-Q2_0.gguf',
+        'size': 546689504,
+        'max_ctx': 32768,
     },
     'light': {
-        'id': 'DeepSeek-R1-Distill-Qwen-1.5B',
-        'repo': 'bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF',
-        'file': 'DeepSeek-R1-Distill-Qwen-1.5B-Q4_K_M.gguf',
-        'size': 1090000000,
-        'max_ctx': 65536,
+        'id': 'bonsai-2',
+        'repo': 'prism-ml/Ternary-Bonsai-2-4B-gguf',
+        'file': 'Ternary-Bonsai-2-4B-Q2_0.gguf',
+        'size': 1212103520,
+        'max_ctx': 32768,
     },
     'balanced': {
-        'id': 'Qwen2.5-3B-Instruct',
-        'repo': 'bartowski/Qwen2.5-3B-Instruct-GGUF',
-        'file': 'Qwen2.5-3B-Instruct-Q4_K_M.gguf',
-        'size': 1929903264,
-        'max_ctx': 65536,
+        'id': 'bonsai-2',
+        'repo': 'prism-ml/Ternary-Bonsai-2-4B-gguf',
+        'file': 'Ternary-Bonsai-2-4B-Q2_0.gguf',
+        'size': 1212103520,
+        'max_ctx': 32768,
     },
     'large': {
-        'id': 'Qwen2.5-7B-Instruct',
-        'repo': 'bartowski/Qwen2.5-7B-Instruct-GGUF',
-        'file': 'Qwen2.5-7B-Instruct-Q4_K_M.gguf',
-        'size': 4683074240,
-        'max_ctx': 65536,
+        'id': 'bonsai-2-9b',
+        'repo': 'prism-ml/Ternary-Bonsai-2-9B-gguf',
+        'file': 'Ternary-Bonsai-2-9B-Q2_0.gguf',
+        'size': 2556640128,
+        'max_ctx': 32768,
     },
 }
 

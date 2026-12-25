@@ -331,6 +331,7 @@ function Show-PaiestaAddModel {
 function Initialize-ModelHubButtons {
     $add = { param($label,$action) $b = New-Object Windows.Forms.Button; $b.Text = $label; $b.AutoSize = $true; $b.Add_Click($action); $script:model_buttons.Controls.Add($b) }
     & $add 'Add Model (Hugging Face)' { try { Show-PaiestaAddModel } catch { $script:model_note.Text = $_.Exception.Message } }
+    & $add 'Scan model folder' { try { Scan-PaiestaModelFolder; & $script:model_refresh; $script:model_note.Text = 'پوشهٔ models\inbox بررسی شد؛ فایل‌های .gguf جدید به‌صورت خودکار ثبت می‌شوند.' } catch { $script:model_note.Text = $_.Exception.Message } }
     & $add 'Model Settings' { try { Show-PaiestaModelSettings } catch { $script:model_note.Text = $_.Exception.Message } }
 }
 

@@ -56,6 +56,7 @@ private slots:
     void onSaveModel();
     void onSaveModelLimit();
     void onDownloadVision();
+    void onScanModelFolder();
     void onSetChatModel();
     void onRemoveModel();
     void onNewTask();
@@ -93,6 +94,7 @@ private:
     void logEvent(const QString& message);
     QString stateColor(const QString& state) const;
     void loadModelIntoEditors();
+    bool runModelFolderScan(QString* error = nullptr);
     bool routerBusy() const;
     QString L(const QString& key) const;
     void applyLanguage();
@@ -217,6 +219,7 @@ private:
     QCheckBox* m_visionCheck = nullptr;
     QLabel* m_visionStatus = nullptr;
     QPushButton* m_downloadVisionBtn = nullptr;
+    QPushButton* m_scanFolderBtn = nullptr;
     QProcess* m_visionProc = nullptr;
     QString m_visionModelName;
     QString m_visionRepo;

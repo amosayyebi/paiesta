@@ -1,4 +1,4 @@
-"""Paiesta 2.0.2 voluntary self-test.
+"""Paiesta 2.1.0 voluntary self-test.
 
 Runs a safe diagnostic on this machine and writes a structured JSON report.
 Write tests always run in a temporary directory; user data is only read.
@@ -27,7 +27,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA = "paiesta-selftest/1"
-DEFAULT_VERSION = "2.0.2"
+DEFAULT_VERSION = "2.1.0"
 
 
 class _MEMSTAT(ctypes.Structure):

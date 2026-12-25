@@ -1,4 +1,67 @@
-# Paiesta 2.0.2 Release Notes
+# Paiesta 2.1.0 Release Notes
+
+Paiesta 2.1.0 is a **model-experience** release on top of 2.0.2. It makes
+Bonsai 2 the default and the recommended model, lets you drop local GGUF files
+into a folder that Paiesta scans on every start, and fixes an installer failure
+on a fresh machine. No new MCP tools are added.
+
+## What changed in 2.1.0
+
+- **Installer fix.** `install_core.py` ran the database migration
+  (`scripts/mind_migrate.py`) in the system Python, which has no `mcp` package.
+  `init_db` imported `qad.py`, which does `from mcp.server.fastmcp import
+  FastMCP`, so a fresh Core install aborted with
+  `INSTALL FAILED: No module named 'mcp.server'` (exit 1). `init_db` now runs
+  the migration in the MCP virtual environment (`.venv-mcp1`) and closes the
+  SQLite connection it opened, so the database is initialised without needing
+  `mcp` in system Python.
+- **Bonsai 2 is the default model.** The shipped `opencode.json` default is now
+  `paiesta-local/bonsai-2`, and `models.ini` preloads `bonsai-2`
+  (`Ternary-Bonsai-2-4B-Q2_0`), the best-scoring model in the agent benchmark
+  (24/30, 80% on the 30-task suite). It replaces `Qwen3-4B-Instruct-2507` as
+  the shipped default.
+- **Hardware-fit recommendations now pick Bonsai.** `hardware.py` `MODELS` was
+  `DeepSeek-R1-Distill-Qwen-1.5B` (ultralight/light), `Qwen2.5-3B` (balanced)
+  and `Qwen2.5-7B` (large). On the 7.7 GiB reference machine
+  (`usable_memory_gib` ~3.5 GiB) the installer and Control Center therefore
+  suggested DeepSeek-R1. The table is now Bonsai 2 2B (ultralight), Bonsai 2 4B
+  (light and balanced) and Bonsai 2 9B (large), so the same machine is offered
+  `Ternary-Bonsai-2-4B-Q2_0`. The Qt Control Center `recommendations()` offers
+  the same three Bonsai 2 sizes.
+- **Local model folder.** Drop GGUF files into `models/inbox` (recursively) and
+  Paiesta registers them on the next start. `scripts/model_folder.py` adds each
+  `.gguf` to `models.ini` and `opencode.json`, attaches a matching `mmproj`
+  file when present (vision), skips non-GGUF files and invalid headers, and is
+  idempotent (a second scan adds nothing). The scan runs from the installer
+  launcher, `llama-start.bat`, the Control Center (a new **Scan model folder**
+  button on the Models tab) and the Core API (`scan-folder`). From the command
+  line: `python scripts/model_folder.py --root <root>`.
+- **Gemma 4 and Bonsai 2 / 2.5 registry.** `model-compatibility.json` records
+  Bonsai 2 2B/4B/9B, Bonsai 2.5 27B and Gemma 4 E2B (mmproj paths, tools,
+  vision) on the standard bundled `llama-server`; PrismML-fork-only variants
+  stay `unsupported-fork-required`.
+- **Version** is reported as 2.1.0 by `payload/core/VERSION`, the Core API, the
+  self-test and the Control Center (the Control Center executable was rebuilt).
+
+## Verification on 2.1.0
+
+- Self-test (`scripts/selftest.py`, non-deep): **25 pass, 3 skip, 0 fail**
+  (version 2.1.0); the 3 skips are the services that were not running
+  (scheduler, llama-server, SearXNG).
+- 14 regression suites green: `TEST-2.0.0` (36), `TEST-BETA2` (41),
+  `TEST-MIND-BUDGET` (33), `core_smoke`, `TEST-MIND-STORE` (29),
+  `TEST-MIND-CONSOLIDATE` (31), `TEST-MIND-SKILLBOOK` (26), `TEST-MIND-CLI`
+  (21), `TEST-MIND-REFLECT` (16), `TEST-MIND-E2E` (16),
+  `TEST-MODULE-CONTROLLER`, `TEST-INSTALLERS` (12), `TEST-MODEL-IMPORT` (1),
+  and the new `TEST-MODEL-FOLDER` (5).
+- Qt `tst_core`: 46 passed, 0 failed (Control Center rebuilt for 2.1.0).
+- The 30-task agent-level benchmark was not re-run for 2.1.0; the model layer
+  and tool surface are unchanged from 2.0.1, and the 2.0.1 numbers stand
+  (Bonsai 2 4B 24/30).
+
+---
+
+# Paiesta 2.0.2 Release Notes (previous)
 
 Paiesta 2.0.2 is a focused **shell-connection** release on top of 2.0.1. It
 adds no features: it fixes how a client shell (OpenCode, OpenClaw) connects to
