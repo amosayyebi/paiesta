@@ -207,7 +207,7 @@ def _mcp_env(root: pathlib.Path, profile: str) -> dict:
         "PAYESTA_ROOT": str(root),
         "PAYESTA_QAD_DB": str(root / "data" / "qad.sqlite"),
         "PAYESTA_BENCH_LOG": str(root / "bench-tools.jsonl"),
-        "PAYESTA_TOOL_PROFILE": profile,
+        "PAIESTA_TOOL_PROFILE": profile,
         "PYTHONUTF8": "1",
         "PYTHONIOENCODING": "utf-8",
     }

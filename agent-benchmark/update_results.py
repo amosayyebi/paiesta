@@ -201,9 +201,10 @@ def _shell_row(report: dict) -> str:
     total = s.get("tasks_total", 0)
     passed = s.get("tasks_passed", 0)
     mcp_calls = sum(len(r.get("mcp_calls") or []) for r in rows)
-    direct = max((_mcp_tool_count(r.get("exposed_tool_names") or []) for r in rows),
-                 default=0)
-    exposed = max((r.get("exposed_direct_tools") or 0 for r in rows), default=0)
+    mcp_counts = [_mcp_tool_count(r.get("exposed_tool_names") or []) for r in rows]
+    exposed_counts = [r.get("exposed_direct_tools") or 0 for r in rows]
+    direct = _span(mcp_counts)
+    exposed = _span(exposed_counts)
     median_wall = _median([r.get("wall_seconds") for r in rows])
     cells = [
         f"`{_md(report.get('shell', 'unknown'), 12)}`",
@@ -234,14 +235,25 @@ def _mcp_tool_count(names) -> int:
     return count
 
 
+def _span(values) -> str:
+    """Render a per-task count as ``n`` or ``lo-hi``."""
+    numbers = [v for v in values if isinstance(v, int)]
+    if not numbers:
+        return "0"
+    lo, hi = min(numbers), max(numbers)
+    return str(lo) if lo == hi else f"{lo}-{hi}"
+
+
 def _task_coverage(shell_runs) -> str:
     """One line per shell/model: which subset tasks it actually ran."""
     parts = []
     for _, report in sorted(shell_runs, key=lambda item: (
+            version_key(item[1].get("version", "0")),
             str(item[1].get("shell", "")), model_stem(item[1].get("model", "")))):
         ids = [str(r.get("id", "")) for r in report.get("results", []) or []]
         parts.append(
-            f"`{report.get('shell')}` x `{model_stem(report.get('model', ''))}`: "
+            f"`{report.get('shell')}` {report.get('version')} x "
+            f"`{model_stem(report.get('model', ''))}`: "
             f"{len(ids)} task(s) ({', '.join(ids) or 'none'})"
         )
     return "; ".join(parts)
@@ -274,13 +286,20 @@ def render_shell_section(shell_runs: list[tuple[pathlib.Path, dict]]) -> list[st
     lines.append(
         "`MCP calls` is the number of real Paiesta MCP tool calls the shell executed across "
         "the suite (captured at the MCP boundary, not inferred). `Direct MCP tools` is "
-        "`MCP/total`: the largest number of Paiesta MCP tool schemas a shell offered the "
-        "model directly in one task, out of the total tools (MCP plus the shell's own) it "
-        "exposed in that task."
+        "`MCP/total`: across the tasks of the run, the number of Paiesta MCP tool schemas "
+        "the shell offered the model directly, out of the total tools (MCP plus the shell's "
+        "own) it exposed. A range means the count differed between tasks because each task "
+        "is offered only the MCP servers it needs."
     )
     lines.append("")
     lines.append("Task coverage: " + _task_coverage(shell_runs) + ".")
     lines.append("")
+    changes = _shell_change_lines(shell_runs)
+    if changes:
+        lines.append("Same shell and model across versions:")
+        lines.append("")
+        lines.extend(changes)
+        lines.append("")
     lines.append(
         "Shell runs use a stratified **5-task subset** (`tasks-v2.3.shell-subset5.json`, one "
         "task per domain) instead of the full 30-task suite: a shell sends its whole system "
@@ -307,6 +326,27 @@ def render_shell_section(shell_runs: list[tuple[pathlib.Path, dict]]) -> list[st
         "discovery."
     )
     lines.append("")
+    return lines
+
+
+def _shell_change_lines(shell_runs) -> list[str]:
+    """Compare the two most recent versions of the same shell + model."""
+    groups: dict[tuple[str, str], dict[str, dict]] = {}
+    for _, report in shell_runs:
+        key = (str(report.get("shell", "")), model_stem(report.get("model", "")))
+        groups.setdefault(key, {})[str(report.get("version", ""))] = report
+    lines: list[str] = []
+    for (shell, model), versions in sorted(groups.items()):
+        ordered = sorted(versions, key=version_key)
+        if len(ordered) < 2:
+            continue
+        prev, cur = versions[ordered[-2]], versions[ordered[-1]]
+        p, c = prev.get("summary", {}), cur.get("summary", {})
+        lines.append(
+            f"- `{shell}` x `{model}`: {p.get('tasks_passed', 0)}/{p.get('tasks_total', 0)} "
+            f"on {ordered[-2]} -> {c.get('tasks_passed', 0)}/{c.get('tasks_total', 0)} "
+            f"on {ordered[-1]} (same subset and model)."
+        )
     return lines
 
 

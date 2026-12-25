@@ -1,0 +1,601 @@
+{
+  "schema": "paiesta-v2-agent-benchmark/1",
+  "mode": "shell",
+  "shell": "openclaw",
+  "version": "2.0.2",
+  "package": "<local-path>",
+  "tasks_file": "<local-path>",
+  "model": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+  "model_id": "ternary-bonsai-2-4b",
+  "flags": {
+    "ctx": 16384,
+    "ngl": 999,
+    "threads": 5,
+    "task_timeout": 300,
+    "max_tokens": 384,
+    "thinking": false,
+    "shell_exe": "openclaw.cmd",
+    "shell_config": {},
+    "openclaw_flags": []
+  },
+  "load": {
+    "ready": true,
+    "load_seconds": 3.82,
+    "model": "Ternary-Bonsai-2-4B-Q2_0.gguf",
+    "ctx": 16384,
+    "avail_mib_after_load": 1064,
+    "watchdog_tripped": false,
+    "server_restarts": 4
+  },
+  "summary": {
+    "tasks_total": 5,
+    "tasks_passed": 4,
+    "tool_selection_passed": 5,
+    "completed": 4,
+    "by_domain": {
+      "memory": {
+        "total": 1,
+        "passed": 1
+      },
+      "general": {
+        "total": 1,
+        "passed": 1
+      },
+      "scheduler": {
+        "total": 1,
+        "passed": 1
+      },
+      "document": {
+        "total": 1,
+        "passed": 1
+      },
+      "web": {
+        "total": 1,
+        "passed": 0
+      }
+    },
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "total_turns": 11,
+    "total_wall_seconds": 1245.3
+  },
+  "results": [
+    {
+      "id": "MEM-03",
+      "domain": "memory",
+      "title": "Save a configuration fact",
+      "wall_seconds": 217.5,
+      "shell_exit": 0,
+      "profile": "memory-documents",
+      "tool_profile": "memory-documents",
+      "mcp_servers": [
+        "qad.py"
+      ],
+      "called_tools": [
+        "memory_add",
+        "memory_add"
+      ],
+      "expected_tools": [
+        "memory_add"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"subject\": \"Llama server config\", \"content\": \"lma-server runs on 127.0.0.1:9931 in router mode with one model at a time.\"}"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "memory_add",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"subject\": \"Llama server config\", \"content\": \"lma-server runs on 127.0.0.1:9931 in router mode with one model at a time.\"}"
+        }
+      ],
+      "shell_tools": [
+        "memory_add"
+      ],
+      "mcp_tools_ok": 1,
+      "exposed_direct_tools": 19,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "github_read",
+        "github_search",
+        "ls",
+        "process",
+        "progress_card",
+        "qad-memory__memory_add",
+        "qad-memory__memory_recall",
+        "qad-memory__memory_search",
+        "qad-memory__memory_update",
+        "read",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 15721,
+      "timed_out": false,
+      "shell_error": "",
+      "shell_surface": {
+        "assistant_turns": 2,
+        "code_mode": false,
+        "bridge_calls": {
+          "search": 0,
+          "describe": 0,
+          "call": 0
+        },
+        "tool_calls": 1,
+        "tool_failures": 0,
+        "tool_names": [
+          "qad-memory__memory_add"
+        ],
+        "error": null
+      },
+      "attempts": 1
+    },
+    {
+      "id": "GEN-01",
+      "domain": "general",
+      "title": "Write a Persian note and read it back",
+      "wall_seconds": 219.2,
+      "shell_exit": 0,
+      "profile": "memory-documents",
+      "tool_profile": "memory-documents",
+      "mcp_servers": [
+        "general.py"
+      ],
+      "called_tools": [
+        "write_text",
+        "read_text",
+        "write_text",
+        "write_text",
+        "read_text"
+      ],
+      "expected_tools": [
+        "write_text",
+        "read_text"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 4,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "write_text",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "read_text",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "write_text",
+          "ok": false,
+          "status": "mcp",
+          "args": "{\"path\": \"outputs\", \"text\": \"سلام دنیا — پایستا ۲\"}"
+        },
+        {
+          "tool": "write_text",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"path\": \"outputs\\\\i_yad_nost_e\", \"text\": \"سلام دنیا — پایستا ۲\"}"
+        },
+        {
+          "tool": "read_text",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"path\": \"outputs\\\\i_yad_nost_e\"}"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "write_text",
+          "ok": false,
+          "status": "error",
+          "args": "{\"path\": \"outputs\", \"text\": \"سلام دنیا — پایستا ۲\"}"
+        },
+        {
+          "tool": "write_text",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"path\": \"outputs\\\\i_yad_nost_e\", \"text\": \"سلام دنیا — پایستا ۲\"}"
+        },
+        {
+          "tool": "read_text",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"path\": \"outputs\\\\i_yad_nost_e\"}"
+        }
+      ],
+      "shell_tools": [
+        "write_text",
+        "read_text"
+      ],
+      "mcp_tools_ok": 2,
+      "exposed_direct_tools": 19,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "general-tools__list_files",
+        "general-tools__python_version",
+        "general-tools__read_text",
+        "general-tools__write_text",
+        "github_read",
+        "github_search",
+        "ls",
+        "process",
+        "progress_card",
+        "read",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 15727,
+      "timed_out": false,
+      "shell_error": "",
+      "shell_surface": {
+        "assistant_turns": 4,
+        "code_mode": false,
+        "bridge_calls": {
+          "search": 0,
+          "describe": 0,
+          "call": 0
+        },
+        "tool_calls": 3,
+        "tool_failures": 1,
+        "tool_names": [
+          "general-tools__write_text",
+          "general-tools__read_text"
+        ],
+        "error": null
+      },
+      "attempts": 1
+    },
+    {
+      "id": "SCH-01",
+      "domain": "scheduler",
+      "title": "Register a one-shot memory_add task",
+      "wall_seconds": 236.0,
+      "shell_exit": 0,
+      "profile": "scheduler",
+      "tool_profile": "scheduler",
+      "mcp_servers": [
+        "scheduler_mcp.py"
+      ],
+      "called_tools": [
+        "task_create",
+        "task_create"
+      ],
+      "expected_tools": [
+        "task_create"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 2,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "task_create",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "task_create",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"name\": \"ثبت حافظه - اجرای تسک\", \"action\": \"memory_add\", \"interval_seconds\": \"300\", \"subject\": \"ثبت حافظه با یک اجرا\", \"content\": \"ثبت حافظه با یک اجرا\", \"max_runs\": \"1\"}"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "task_create",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"name\": \"ثبت حافظه - اجرای تسک\", \"action\": \"memory_add\", \"interval_seconds\": \"300\", \"subject\": \"ثبت حافظه با یک اجرا\", \"content\": \"ثبت حافظه با یک اجرا\", \"max_runs\": \"1\"}"
+        }
+      ],
+      "shell_tools": [
+        "task_create"
+      ],
+      "mcp_tools_ok": 1,
+      "exposed_direct_tools": 19,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "github_read",
+        "github_search",
+        "ls",
+        "paiesta-scheduler__task_control",
+        "paiesta-scheduler__task_create",
+        "paiesta-scheduler__task_history",
+        "paiesta-scheduler__task_list",
+        "process",
+        "progress_card",
+        "read",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 15744,
+      "timed_out": false,
+      "shell_error": "",
+      "shell_surface": {
+        "assistant_turns": 2,
+        "code_mode": false,
+        "bridge_calls": {
+          "search": 0,
+          "describe": 0,
+          "call": 0
+        },
+        "tool_calls": 1,
+        "tool_failures": 0,
+        "tool_names": [
+          "paiesta-scheduler__task_create"
+        ],
+        "error": null
+      },
+      "attempts": 1
+    },
+    {
+      "id": "DOC-01",
+      "domain": "document",
+      "title": "Create and verify a Persian RTL Word document",
+      "wall_seconds": 271.9,
+      "shell_exit": 0,
+      "profile": "memory-documents",
+      "tool_profile": "memory-documents",
+      "mcp_servers": [
+        "office.py"
+      ],
+      "called_tools": [
+        "create_docx",
+        "verify_docx",
+        "create_docx",
+        "verify_docx"
+      ],
+      "expected_tools": [
+        "create_docx",
+        "verify_docx"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": true,
+      "ok": true,
+      "turns": 3,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "create_docx",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "verify_docx",
+          "ok": true,
+          "status": "shell",
+          "args": ""
+        },
+        {
+          "tool": "create_docx",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"file\": \"outputs/report_persian.docx\", \"title\": \"گزارش آزمایشی پایستا\", \"paragraphs\": \"['گزارش آزمایشی پایستا', '', 'این سند یک گزارش آزمایشی پایستا است.', '', 'متن\\\\u200cهای فارسی در قالب راست\\\\u200cبه\\\\u200cچپ قرار می\\\\u200cگیرند.']\", \"rtl\": \"True\", \"styles\": \"{'Normal': {'font': 'B Mitra', 'size': 12, 'alignment': 'justify'}, 'Heading1': {'font': 'B Titr', 'size': 14, 'bold': True, 'alignment'"
+        },
+        {
+          "tool": "verify_docx",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"file\": \"outputs/report_persian.docx\"}"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "create_docx",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"file\": \"outputs/report_persian.docx\", \"title\": \"گزارش آزمایشی پایستا\", \"paragraphs\": \"['گزارش آزمایشی پایستا', '', 'این سند یک گزارش آزمایشی پایستا است.', '', 'متن\\\\u200cهای فارسی در قالب راست\\\\u200cبه\\\\u200cچپ قرار می\\\\u200cگیرند.']\", \"rtl\": \"True\", \"styles\": \"{'Normal': {'font': 'B Mitra', 'size': 12, 'alignment': 'justify'}, 'Heading1': {'font': 'B Titr', 'size': 14, 'bold': True, 'alignment'"
+        },
+        {
+          "tool": "verify_docx",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"file\": \"outputs/report_persian.docx\"}"
+        }
+      ],
+      "shell_tools": [
+        "create_docx",
+        "verify_docx"
+      ],
+      "mcp_tools_ok": 2,
+      "exposed_direct_tools": 22,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "github_read",
+        "github_search",
+        "ls",
+        "office-documents__create_docx",
+        "office-documents__create_pdf",
+        "office-documents__create_xlsx",
+        "office-documents__read_docx",
+        "office-documents__read_pdf",
+        "office-documents__read_xlsx",
+        "office-documents__verify_docx",
+        "process",
+        "progress_card",
+        "read",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 15828,
+      "timed_out": false,
+      "shell_error": "",
+      "shell_surface": {
+        "assistant_turns": 3,
+        "code_mode": false,
+        "bridge_calls": {
+          "search": 0,
+          "describe": 0,
+          "call": 0
+        },
+        "tool_calls": 2,
+        "tool_failures": 0,
+        "tool_names": [
+          "office-documents__create_docx",
+          "office-documents__verify_docx"
+        ],
+        "error": null
+      },
+      "attempts": 1
+    },
+    {
+      "id": "WEB-01",
+      "domain": "web",
+      "title": "Persian web search through local SearXNG",
+      "wall_seconds": 300.7,
+      "shell_exit": 124,
+      "profile": "search",
+      "tool_profile": "search",
+      "mcp_servers": [
+        "searxng_mcp.py"
+      ],
+      "called_tools": [
+        "web_search",
+        "web_search",
+        "web_search"
+      ],
+      "expected_tools": [
+        "web_search"
+      ],
+      "missing_tools": [],
+      "tools_ok": true,
+      "completed": false,
+      "ok": false,
+      "turns": 0,
+      "tool_source": "mcp",
+      "executed": [
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"query\": \"پایتون 3.14 انتشار جستجو\", \"engine\": \"google\", \"max_results\": \"5\"}"
+        },
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"query\": \"پایتون 3.14 نسخه جدید\", \"engine\": \"bing\", \"max_results\": \"5\"}"
+        },
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "mcp",
+          "args": "{\"query\": \"python 3.14 release status\", \"engine\": \"auto\", \"max_results\": \"5\"}"
+        }
+      ],
+      "mcp_calls": [
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"query\": \"پایتون 3.14 انتشار جستجو\", \"engine\": \"google\", \"max_results\": \"5\"}"
+        },
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"query\": \"پایتون 3.14 نسخه جدید\", \"engine\": \"bing\", \"max_results\": \"5\"}"
+        },
+        {
+          "tool": "web_search",
+          "ok": true,
+          "status": "completed",
+          "args": "{\"query\": \"python 3.14 release status\", \"engine\": \"auto\", \"max_results\": \"5\"}"
+        }
+      ],
+      "shell_tools": [],
+      "mcp_tools_ok": 3,
+      "exposed_direct_tools": 29,
+      "exposed_tool_names": [
+        "apply_patch",
+        "dispatch_action",
+        "edit",
+        "exec",
+        "github_read",
+        "github_search",
+        "ls",
+        "process",
+        "progress_card",
+        "read",
+        "searxng-search__patent_search",
+        "searxng-search__persian_article_search",
+        "searxng-search__prompts_get",
+        "searxng-search__prompts_list",
+        "searxng-search__research_audit",
+        "searxng-search__research_smart",
+        "searxng-search__resources_list",
+        "searxng-search__resources_read",
+        "searxng-search__scholarly_resolve",
+        "searxng-search__search_health",
+        "searxng-search__standards_search",
+        "searxng-search__web_read",
+        "searxng-search__web_research",
+        "searxng-search__web_search",
+        "session_project",
+        "sessions_yield",
+        "tool_describe",
+        "tool_search",
+        "write"
+      ],
+      "system_prompt_chars": 16068,
+      "timed_out": true,
+      "shell_error": "exit=124",
+      "shell_surface": {},
+      "attempts": 1
+    }
+  ],
+  "generated_utc": "2026-12-25T00:00:00Z",
+  "suite": "tasks-v2.3.json"
+}

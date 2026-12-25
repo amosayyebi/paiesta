@@ -134,19 +134,31 @@ $env:PYTHONUTF8 = "1"
 
 The shell table lives in [`../AGENT-BENCHMARK.md`](../AGENT-BENCHMARK.md)
 (section "Client-shell runs"); the raw reports are
-`runs/<date>--<version>--<shell>--<model>.json`. The first recorded runs
-(2026-12-25, Paiesta 2.0.1, `Ternary-Bonsai-2-4B-Q2_0`) are:
+`runs/<date>--<version>--<shell>--<model>.json`. Recorded 2026-12-25 with
+`Ternary-Bonsai-2-4B-Q2_0`:
 
-- **OpenClaw** — 1/5 on the 5-task subset (SCH-01 passed). It exposed 4-16
-  Paiesta MCP tools next to 15 OpenClaw built-ins; on MEM-03 and GEN-01 the
-  model picked a shell tool (`progress_card`, `write`/`read`) instead of the
-  Paiesta tool. DOC-01 and WEB-01 hit the 300 s task timeout (SearXNG was not
-  running for WEB-01).
-- **OpenCode** — 1/1 (MEM-03 only). With `codemode: false` it exposed 16
-  Paiesta memory tools (28 in total) and the model called
-  `qad-memory_memory_add` directly on its first turn. The rest of the sweep
-  was invalidated by a Vulkan `device lost` crash, so it is a partial run, not
-  a 5-task score.
+- **OpenClaw, 2.0.1** — 1/5 on the 5-task subset (SCH-01 passed). It exposed
+  4-16 Paiesta MCP tools next to 15 OpenClaw built-ins; on MEM-03 and GEN-01
+  the model picked a shell tool (`progress_card`, `write`/`read`) instead of
+  the Paiesta tool. DOC-01 and WEB-01 hit the 300 s task timeout (SearXNG was
+  not running for WEB-01).
+- **OpenClaw, 2.0.2** — 4/5. With `PAIESTA_TOOL_PROFILE=shell` applied and
+  `codemode: false`, MEM-03, GEN-01, SCH-01 and DOC-01 pass with the Paiesta
+  tools (`memory_add`, `write_text`/`read_text`, `task_create`, `create_docx` +
+  `verify_docx`). WEB-01 still times out because SearXNG was not running.
+- **OpenCode, 2.0.1** — 1/1 (MEM-03 only). It exposed 16 Paiesta memory tools
+  (28 in total) and the model called `memory_add` directly on its first turn.
+  The rest of the sweep was invalidated by a Vulkan `device lost` crash, so it
+  is a partial run, not a 5-task score.
+- **OpenCode, 2.0.2** — 1/1 (MEM-03 only). With the `memory-documents` profile
+  applied it exposed 4 Paiesta tools (16 in total) and `memory_add` was called
+  directly.
+
+The 2.0.1 rows were produced before a harness fix: the runner set
+`PAYESTA_TOOL_PROFILE` (a typo) instead of `PAIESTA_TOOL_PROFILE`, so the
+session profile was not applied. That matches 2.0.1 behaviour (a stock 2.0.1
+install set no profile), which is why the 2.0.1 rows are kept as the "before"
+measurement; the 2.0.2 rows use the fixed runner.
 
 ## Adding a new version's results
 

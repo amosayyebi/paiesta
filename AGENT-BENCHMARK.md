@@ -73,16 +73,23 @@ The same frozen task suite and the same local models, but the agent loop is run 
 
 | Shell | Version | Model | Passed | memory | general | scheduler | document | web | Tools ok | Completed | MCP calls | Direct MCP tools | Median wall s |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `openclaw` | `2.0.1` | `Ternary-Bonsai-2-4B-Q2_0` | **1/5 (20.0%)** | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 2 | 3 | 8 | 16/31 | 275.5 |
+| `openclaw` | `2.0.1` | `Ternary-Bonsai-2-4B-Q2_0` | **1/5 (20.0%)** | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 2 | 3 | 8 | 4-16/19-31 | 275.5 |
 | `opencode` | `2.0.1` | `Ternary-Bonsai-2-4B-Q2_0` | **1/1 (100.0%)** | 1/1 | 0/0 | 0/0 | 0/0 | 0/0 | 1 | 1 | 1 | 16/28 | 149.2 |
+| `openclaw` | `2.0.2` | `Ternary-Bonsai-2-4B-Q2_0` | **4/5 (80.0%)** | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 5 | 4 | 10 | 4-14/19-29 | 236.0 |
+| `opencode` | `2.0.2` | `Ternary-Bonsai-2-4B-Q2_0` | **1/1 (100.0%)** | 1/1 | 0/0 | 0/0 | 0/0 | 0/0 | 1 | 1 | 1 | 4/16 | 102.2 |
 
 `MCP calls` is the number of real Paiesta MCP tool calls the shell executed across the suite (captured at the MCP boundary, not inferred). `Direct MCP tools` is `MCP/total`: the largest number of Paiesta MCP tool schemas a shell offered the model directly in one task, out of the total tools (MCP plus the shell's own) it exposed in that task.
 
-Task coverage: `openclaw` x `Ternary-Bonsai-2-4B-Q2_0`: 5 task(s) (MEM-03, GEN-01, SCH-01, DOC-01, WEB-01); `opencode` x `Ternary-Bonsai-2-4B-Q2_0`: 1 task(s) (MEM-03).
+Task coverage: `openclaw` 2.0.1 x `Ternary-Bonsai-2-4B-Q2_0`: 5 task(s) (MEM-03, GEN-01, SCH-01, DOC-01, WEB-01); `opencode` 2.0.1 x `Ternary-Bonsai-2-4B-Q2_0`: 1 task(s) (MEM-03); `openclaw` 2.0.2 x `Ternary-Bonsai-2-4B-Q2_0`: 5 task(s) (MEM-03, GEN-01, SCH-01, DOC-01, WEB-01); `opencode` 2.0.2 x `Ternary-Bonsai-2-4B-Q2_0`: 1 task(s) (MEM-03).
+
+Same shell and model across versions:
+
+- `openclaw` x `Ternary-Bonsai-2-4B-Q2_0`: 1/5 on 2.0.1 -> 4/5 on 2.0.2 (same subset and model).
+- `opencode` x `Ternary-Bonsai-2-4B-Q2_0`: 1/1 on 2.0.1 -> 1/1 on 2.0.2 (same subset and model).
 
 Shell runs use a stratified **5-task subset** (`tasks-v2.3.shell-subset5.json`, one task per domain) instead of the full 30-task suite: a shell sends its whole system prompt and tool schemas on every task (~11k prompt tokens), so a full shell sweep is not practical on the reference machine. Web tasks need a local SearXNG on `127.0.0.1:8888`; when it is not running those tasks fail identically for every shell and model (infrastructure, not the shell), and the JSON records that per task.
 
-Reports (one per shell/model): `agent-benchmark/runs/20261225--2.0.1--openclaw--Ternary-Bonsai-2-4B-Q2_0.json`, `agent-benchmark/runs/20261225--2.0.1--opencode--Ternary-Bonsai-2-4B-Q2_0.json`
+Reports (one per shell/model): `agent-benchmark/runs/20261225--2.0.1--openclaw--Ternary-Bonsai-2-4B-Q2_0.json`, `agent-benchmark/runs/20261225--2.0.1--opencode--Ternary-Bonsai-2-4B-Q2_0.json`, `agent-benchmark/runs/20261225--2.0.2--openclaw--Ternary-Bonsai-2-4B-Q2_0.json`, `agent-benchmark/runs/20261225--2.0.2--opencode--Ternary-Bonsai-2-4B-Q2_0.json`
 
 ### Tool surface seen by the model
 
