@@ -29,7 +29,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v2.0.1 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.1) · [v2.0.0 previous](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0) |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v2.0.2 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.2) · [v2.0.1 previous](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.1) |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
@@ -38,9 +38,32 @@ The names above describe the intended product family. A branch or spin should be
 
 ## Releases
 
-### Stable release: Paiesta Core v2.0.1
+### Stable release: Paiesta Core v2.0.2
 
-**Paiesta Core v2.0.1** is the current stable release. It keeps the 2.0.0
+**Paiesta Core v2.0.2** is the current stable release. It is a focused
+shell-connection release on top of 2.0.1: it fixes how a client shell (OpenCode,
+OpenClaw) connects to the Paiesta kernel and records the agent-level benchmark
+split by shell.
+
+- Release page: [github.com/amosayyebi/paiesta/releases/tag/v2.0.2](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.2)
+- Release package (ZIP, includes Qt 6 Control Center): [paiesta-2.0.2-release.zip](https://github.com/amosayyebi/paiesta/releases/download/v2.0.2/paiesta-2.0.2-release.zip)
+- Checksums: [paiesta-2.0.2-release.zip.sha256](https://github.com/amosayyebi/paiesta/releases/download/v2.0.2/paiesta-2.0.2-release.zip.sha256)
+- Source archive (ZIP): [paiesta-2.0.2.zip](https://github.com/amosayyebi/paiesta/archive/refs/tags/v2.0.2.zip)
+- Source branch: [`Paiesta-core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core)
+- Installation and requirements: see the [`Paiesta-core` README](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/README.md)
+
+Highlights of 2.0.2:
+
+- Code Mode off for every Paiesta MCP server in the shipped `opencode.json`, so a client shell sees Paiesta's tools directly.
+- A `shell` session profile (42 tools, ~6,250 est tokens) applied by the shipped config and installer, without the 11 Mizito registry tools.
+- A tool-capable default model (`Qwen3-4B-Instruct-2507`), and the installer switches to a tool-capable model whenever one is available.
+- The module catalog is rebuilt so its digest matches `mcp/*.py` and the session profile is actually applied.
+- `CHECK-OPENCODE.ps1` and self-test SVC-05 verify the shell connection.
+- Agent-level benchmark split by shell: OpenClaw 4/5 on 2.0.2 vs 1/5 on 2.0.1 with the same model; OpenCode MEM-03 1/1 on both. See [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md).
+
+### Previous stable release: Paiesta Core v2.0.1
+
+**Paiesta Core v2.0.1** is the previous stable release. It keeps the 2.0.0
 feature set and makes Paiesta's tools easier for a local agent to use, with
 measured agent-level benchmark gains.
 
@@ -58,9 +81,9 @@ Highlights of 2.0.1:
 - Consolidated `payload/core/AGENTS.md` and consistent "Paiesta" branding.
 - Agent-level benchmark improved on every tested model (89/150 vs 70/150); see [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md).
 
-### Previous stable release: Paiesta Core v2.0.0
+### Earlier stable release: Paiesta Core v2.0.0
 
-**Paiesta Core v2.0.0** is the stable release.
+**Paiesta Core v2.0.0** remains available as an earlier stable release.
 
 - Release page: [github.com/amosayyebi/paiesta/releases/tag/v2.0.0](https://github.com/amosayyebi/paiesta/releases/tag/v2.0.0)
 - Release package (ZIP, includes Qt 6 Control Center): [paiesta-2.0.0-release.zip](https://github.com/amosayyebi/paiesta/releases/download/v2.0.0/paiesta-2.0.0-release.zip)
@@ -80,7 +103,7 @@ Highlights of 2.0.0:
 
 ### Earlier stable release: Paiesta Core v1.0.0
 
-**Paiesta Core v1.0.0** remains available as the previous release and recovery route.
+**Paiesta Core v1.0.0** remains available as an earlier release and recovery route.
 
 - Release page: [github.com/amosayyebi/paiesta/releases/tag/v1.0.0](https://github.com/amosayyebi/paiesta/releases/tag/v1.0.0)
 - Release package (ZIP, includes Qt 6 Control Center): [paiesta-1.0.0-release.zip](https://github.com/amosayyebi/paiesta/releases/download/v1.0.0/paiesta-1.0.0-release.zip)
@@ -95,7 +118,7 @@ Highlights of 2.0.0:
 
 ## Test results
 
-Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.0.1, standard mode, 2026-12-24 UTC) passed 23 of 27 self-test checks with 0 failures and 4 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend) — 100% of runnable checks, with no regression against 2.0.0. The self-test measures machine and package health; the agent-level benchmark below measures how well a model actually uses Paiesta's tools.
+Real, honest self-test results from Paiesta installations are published in [`TEST-RESULTS.md`](TEST-RESULTS.md). The latest run (Paiesta Core 2.0.2, standard mode, 2026-12-25 UTC) passed 25 of 28 self-test checks with 0 failures and 3 skips on a Windows 11 reference machine (Intel i3-1305U, 7.7 GiB RAM, CPU backend) — 100% of runnable checks, with no regression against 2.0.1. The self-test measures machine and package health; the agent-level benchmark below measures how well a model actually uses Paiesta's tools.
 
 - Full report and per-check details: [`TEST-RESULTS.md`](TEST-RESULTS.md)
 - Raw `paiesta-selftest/1` JSON reports: [`test-results/`](test-results/)
@@ -103,7 +126,7 @@ Real, honest self-test results from Paiesta installations are published in [`TES
 
 ### Agent-level benchmark
 
-Agent-level benchmark results — how well a local model actually uses Paiesta's tools — are published in [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md). The 2.0.1 run (30 tasks, `tasks-v2.3.json`) passed 24/30 with Ternary-Bonsai-2-4B-Q2_0, 21/30 with Qwen3-1.7B-Q5_K_M, 15/30 with Ternary-Bonsai-2-2B-Q2_0, 15/30 with Gemma 4 E2B Q3_K_S and 14/30 with Qwen3-4B-Instruct-2507 Q3_K_S — 89/150 overall against 70/150 on 2.0.0 (+19, +12.7 pp). Every model improved once the default profiles exposed `verify_docx` and `python_version`.
+Agent-level benchmark results — how well a local model actually uses Paiesta's tools — are published in [`AGENT-BENCHMARK.md`](AGENT-BENCHMARK.md). The 2.0.1 run (30 tasks, `tasks-v2.3.json`) passed 24/30 with Ternary-Bonsai-2-4B-Q2_0, 21/30 with Qwen3-1.7B-Q5_K_M, 15/30 with Ternary-Bonsai-2-2B-Q2_0, 15/30 with Gemma 4 E2B Q3_K_S and 14/30 with Qwen3-4B-Instruct-2507 Q3_K_S — 89/150 overall against 70/150 on 2.0.0 (+19, +12.7 pp). Every model improved once the default profiles exposed `verify_docx` and `python_version`. On the 2.0.2 shell-connection release the direct 30-task benchmark is unchanged, and the same 5-task subset run through real client shells with the same model went from 1/5 to 4/5 on OpenClaw (OpenCode MEM-03 1/1 on both).
 
 - Method, task suite and harness: [`agent-benchmark/README.md`](agent-benchmark/README.md)
 - The same suite is also run through real client shells (`OpenCode`, `OpenClaw`) and recorded split by shell, so the effect of the client's own tool surface is visible.
@@ -172,7 +195,7 @@ The model is replaceable: Paiesta's product behavior should not depend on one sp
 
 The long-term commitment is that the framework and its spins remain free to use, with their source publicly available. Individuals and organizations may use, modify and extend Paiesta for their own internal operations without paying the project owner. Selling a modified edition as a product or offering it to customers as a paid service is not permitted. Attribution to Paiesta (https://paiesta.com) must be retained wherever redistribution is allowed. No commercial edition of the software is planned.
 
-**Licensing and release note:** Paiesta Core v2.0.1 (stable) is source-available; v2.0.0 remains the previous release and v2.0.0-beta.1 is archived. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
+**Licensing and release note:** Paiesta Core v2.0.2 (stable) is source-available; v2.0.1 remains the previous release and v2.0.0-beta.1 is archived. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
 
 ## Development and contribution
 

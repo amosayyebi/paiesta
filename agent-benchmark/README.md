@@ -154,11 +154,15 @@ The shell table lives in [`../AGENT-BENCHMARK.md`](../AGENT-BENCHMARK.md)
   applied it exposed 4 Paiesta tools (16 in total) and `memory_add` was called
   directly.
 
-The 2.0.1 rows were produced before a harness fix: the runner set
-`PAYESTA_TOOL_PROFILE` (a typo) instead of `PAIESTA_TOOL_PROFILE`, so the
-session profile was not applied. That matches 2.0.1 behaviour (a stock 2.0.1
-install set no profile), which is why the 2.0.1 rows are kept as the "before"
-measurement; the 2.0.2 rows use the fixed runner.
+Two bugs kept the session profile from applying in the 2.0.1 shell runs: the
+runner set `PAYESTA_TOOL_PROFILE` (a typo) instead of `PAIESTA_TOOL_PROFILE`,
+and the 2.0.1 package shipped a stale `payload/core/mcp/module-catalog.json`
+digest (`eb52477c...` vs `258dc348...` computed from `mcp/*.py`), which made
+`module_controller.manage()` return early and ignore the profile even when the
+variable was right. Both are fixed for 2.0.2 (runner on `main`, catalog rebuilt
+in the package). The 2.0.1 rows match 2.0.1 behaviour (a stock 2.0.1 install
+set no profile and could not have applied one), which is why they are kept as
+the "before" measurement; the 2.0.2 rows use both fixes.
 
 ## Adding a new version's results
 
