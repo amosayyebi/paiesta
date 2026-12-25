@@ -40,7 +40,7 @@ def expected_build(downloaded, tag, source):
 
 def version():
     try: return (PAYLOAD/'core'/'VERSION').read_text(encoding='utf-8-sig').strip() or '0.1.0'
-    except OSError: return '2.0.1'
+    except OSError: return '2.0.2'
 
 
 def link_or_copy(src, dest):
@@ -347,8 +347,13 @@ def configure(root, models, enable_mizito=False):
         if ini.has_option(name,'mmproj'): exists=exists and Path(ini.get(name,'mmproj')).is_file()
         if exists and name in catalog: available.append(name)
         else: print('MODEL FILE MISSING:',name)
-    if available and cfg['model'].split('/',1)[-1] not in available:
-        cfg['model']='paiesta-local/'+available[0]
+    if available:
+        # A client shell can only reach Paiesta's tools through a tool-capable
+        # model; never default to a model whose capabilities.tools is false.
+        current=cfg['model'].split('/',1)[-1]
+        capable=[n for n in available if catalog.get(n,{}).get('capabilities',{}).get('tools')]
+        if current not in available or (not catalog.get(current,{}).get('capabilities',{}).get('tools') and capable):
+            cfg['model']='paiesta-local/'+(capable[0] if capable else (available[0] if current not in available else current))
     if available:
         cfg['providers']['paiesta-local']['models']={k:v for k,v in catalog.items() if k in available}
         ini_path=root/'models'/'models.ini'
@@ -363,6 +368,11 @@ def configure(root, models, enable_mizito=False):
     for name, server in cfg['mcp']['servers'].items():
         env=server.setdefault('environment',{})
         env.update(PAYESTA_ROOT=str(root),PAYESTA_QAD_DB=str(root/'data'/'qad.sqlite'),PYTHONUTF8='1',PYTHONIOENCODING='utf-8')
+        # Shell connection: Code Mode hides Paiesta's tools behind a search/execute
+        # surface, and an unfiltered catalog is too large for a local model. Expose
+        # the tools directly and keep each server within the shell session profile.
+        server['codemode']=False
+        env.setdefault('PAIESTA_TOOL_PROFILE','shell')
         if name=='searxng-search': env['PAYESTA_SEARXNG_URL']='http://127.0.0.1:8888'
         if name=='mizito': server['disabled']=not enable_mizito
     dump_json(root/'opencode.json',cfg)

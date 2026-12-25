@@ -1,4 +1,98 @@
-# Paiesta 2.0.1 Release Notes
+# Paiesta 2.0.2 Release Notes
+
+Paiesta 2.0.2 is a focused **shell-connection** release on top of 2.0.1. It
+adds no features: it fixes how a client shell (OpenCode, OpenClaw) connects to
+the Paiesta kernel, and it records the agent-level benchmark split by shell.
+
+## What changed in 2.0.2
+
+- **Code Mode is off for Paiesta's MCP servers.** The shipped
+  `payload/opencode/opencode.json` set `codemode: true` on six of the eight
+  Paiesta MCP servers. With Code Mode on, OpenCode reaches a server's tools
+  through an `execute` + `search` surface instead of offering them to the
+  model directly. The shell benchmark (which writes `codemode: false`) shows
+  what the direct surface buys: for MEM-03 OpenCode exposed 16 Paiesta memory
+  tools (28 tools in total) and the model called `qad-memory_memory_add`
+  directly on its first turn and passed the task. 2.0.2 sets
+  `codemode: false` on every Paiesta MCP server, so a stock install gets that
+  direct surface.
+- **A `shell` session profile.** The shipped shell config never set
+  `PAIESTA_TOOL_PROFILE`, so the module controller returned each server's full
+  catalog: 53 module tools plus 14 SearXNG tools (67), including the 11 Mizito
+  registry tools (`qad_*`) that a shell never uses. In the OpenClaw run the
+  model saw 19-31 tools per task (4-16 of them Paiesta MCP tools, including
+  the 11 registry tools for MEM-03) alongside 15 OpenClaw built-ins, and it
+  picked a shell tool instead of a Paiesta tool on two of five tasks
+  (`progress_card` for MEM-03; OpenClaw's built-in `write`/`read` for GEN-01).
+  2.0.2 adds a `shell` profile (42 tools, ~6,250 est tokens, budget 6,600):
+  every tool the shipped skills and `AGENTS.md` route to, without the 11
+  registry tools. The shipped `opencode.json` and `install_core.py` set
+  `PAIESTA_TOOL_PROFILE=shell` on every Paiesta MCP server.
+- **The module catalog is rebuilt so the controller actually runs.** The
+  2.0.1 package shipped `payload/core/mcp/module-catalog.json` with a digest
+  (`eb52477c...`) that did not match the `mcp/*.py` sources (`258dc348...`).
+  `module_controller.manage()` returns early on a digest mismatch, so the
+  controller path was disabled and `PAIESTA_TOOL_PROFILE` was ignored even
+  when it was set: the same `memory-documents` request returned 16 tools on
+  2.0.1 and 4 tools on 2.0.2. 2.0.2 rebuilds the catalog so the digest matches
+  and the session profile is applied.
+- **The default shell model can call tools.** The shipped `opencode.json`
+  defaulted to `DeepSeek-R1-Distill-Qwen-1.5B-Q8_0`, whose
+  `capabilities.tools` is `false`, so a fresh install had no tool path at all.
+  The shipped default is now `Qwen3-4B-Instruct-2507` (tool-capable, and the
+  model `models.ini` preloads), and the installer switches to a tool-capable
+  model whenever one is available.
+- **The shell connection is checkable.** `CHECK-OPENCODE.ps1` now also fails
+  when any server has Code Mode on, when a server has no or an unknown tool
+  profile, or when the default model cannot call tools. `scripts/selftest.py`
+  adds SVC-05 for the same three conditions.
+- **Version** is reported as 2.0.2 by `payload/core/VERSION`, the Core API, the
+  self-test and the Control Center (the Control Center executable was rebuilt).
+
+## Agent-level benchmark split by shell (2.0.1 -> 2.0.2)
+
+The same frozen tasks, the same local model (`Ternary-Bonsai-2-4B-Q2_0`) and
+the same `llama-server`, but the agent loop is run by a real client shell that
+talks to Paiesta through MCP. A stratified 5-task subset of `tasks-v2.3.json`
+is used (one task per domain: MEM-03, GEN-01, SCH-01, DOC-01, WEB-01),
+because a shell re-sends its whole system prompt and tool schemas on every
+task (~11k prompt tokens).
+
+| Shell | Version | Passed | Direct MCP tools | Notes |
+|---|---|---:|---:|---|
+| OpenClaw | 2.0.1 | **1/5** | 4-16 of 19-31 | MEM-03 called `progress_card`; GEN-01 called `write`/`read`; SCH-01 passed; DOC-01 and WEB-01 hit the 300 s task timeout |
+| OpenClaw | 2.0.2 | **4/5** | 4-14 of 19-29 | MEM-03, GEN-01, SCH-01 and DOC-01 passed with the Paiesta tools (`memory_add`, `write_text`/`read_text`, `task_create`, `create_docx` + `verify_docx`); WEB-01 timed out because SearXNG was not running |
+| OpenCode | 2.0.1 | **1/1** (MEM-03) | 16 of 28 | MEM-03 passed: the model called `memory_add` directly on its first turn; the rest of the sweep was invalidated by a Vulkan `device lost` crash |
+| OpenCode | 2.0.2 | **1/1** (MEM-03) | 4 of 16 | MEM-03 passed with the `memory-documents` profile applied: 4 Paiesta tools exposed instead of 16 |
+
+What the split shows:
+
+- **The shell connection, not the model, decided the score.** The same model
+  went from 1/5 to 4/5 on OpenClaw once 2.0.2 exposed the `shell` profile
+  (4 Paiesta tools per task instead of up to 16, including the 11 registry
+  tools) and turned Code Mode off. On 2.0.1 the model picked a shell tool
+  (`progress_card`, `write`/`read`) on two of five tasks; on 2.0.2 it picked
+  the Paiesta tool on all five.
+- **The only 2.0.2 failure is infrastructure.** WEB-01 calls `web_search`
+  correctly but cannot finish because SearXNG was not running on
+  `127.0.0.1:8888`; it fails identically on 2.0.1.
+- **Two bugs kept the session profile from applying in the 2.0.1 shell runs.**
+  The benchmark harness set `PAYESTA_TOOL_PROFILE` (a typo) instead of
+  `PAIESTA_TOOL_PROFILE`, and the 2.0.1 package shipped a stale
+  `module-catalog.json` digest that disabled the module controller, so the
+  profile was ignored even when the variable was right. The harness typo is
+  fixed on `main` and the catalog is rebuilt in 2.0.2, so the 2.0.2 rows were
+  produced with both fixes. The 2.0.1 rows match 2.0.1 behaviour (a stock 2.0.1
+  install set no profile and could not have applied one), so they stand as the
+  "before" measurement.
+- These are single samples from one reference machine and the OpenCode rows are
+  MEM-03 only; the numbers are not product guarantees. The full shell results
+  and method are in `agent-benchmark/README.md` and `AGENT-BENCHMARK.md` on the
+  `main` branch.
+
+---
+
+# Paiesta 2.0.1 Release Notes (previous)
 
 Paiesta 2.0.1 is a focused capability release on top of the 2.0.0 stable Core.
 It does not add features; it makes the existing infrastructure easier for a

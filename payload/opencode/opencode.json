@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "paiesta-local/DeepSeek-R1-Distill-Qwen-1.5B-Q8_0",
+  "model": "paiesta-local/Qwen3-4B-Instruct-2507",
   "compaction": {
     "auto": true,
     "keep": {
@@ -159,12 +159,13 @@
           "__PAYESTA_ROOT___JSON\\mcp\\general.py"
         ],
         "cwd": "__PAYESTA_ROOT___JSON",
-        "codemode": true,
+        "codemode": false,
         "environment": {
           "PAYESTA_ROOT": "__PAYESTA_ROOT___JSON",
           "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
           "PYTHONUTF8": "1",
-          "PYTHONIOENCODING": "utf-8"
+          "PYTHONIOENCODING": "utf-8",
+          "PAIESTA_TOOL_PROFILE": "shell"
         }
       },
       "qad-memory": {
@@ -174,12 +175,13 @@
           "__PAYESTA_ROOT___JSON\\mcp\\qad.py"
         ],
         "cwd": "__PAYESTA_ROOT___JSON",
-        "codemode": true,
+        "codemode": false,
         "environment": {
           "PAYESTA_ROOT": "__PAYESTA_ROOT___JSON",
           "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
           "PYTHONUTF8": "1",
-          "PYTHONIOENCODING": "utf-8"
+          "PYTHONIOENCODING": "utf-8",
+          "PAIESTA_TOOL_PROFILE": "shell"
         }
       },
       "paiesta-mind": {
@@ -189,14 +191,15 @@
           "__PAYESTA_ROOT___JSON\\mcp\\mind.py"
         ],
         "cwd": "__PAYESTA_ROOT___JSON",
-        "codemode": true,
+        "codemode": false,
         "environment": {
           "PAYESTA_ROOT": "__PAYESTA_ROOT___JSON",
           "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
           "PAYESTA_CHRONICLE_DB": "__PAYESTA_ROOT___JSON\\data\\chronicle.sqlite",
           "PAYESTA_SKILLBOOK_DB": "__PAYESTA_ROOT___JSON\\data\\skillbook.sqlite",
           "PYTHONUTF8": "1",
-          "PYTHONIOENCODING": "utf-8"
+          "PYTHONIOENCODING": "utf-8",
+          "PAIESTA_TOOL_PROFILE": "shell"
         }
       },
       "office-documents": {
@@ -206,12 +209,13 @@
           "__PAYESTA_ROOT___JSON\\mcp\\office.py"
         ],
         "cwd": "__PAYESTA_ROOT___JSON",
-        "codemode": true,
+        "codemode": false,
         "environment": {
           "PAYESTA_ROOT": "__PAYESTA_ROOT___JSON",
           "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
           "PYTHONUTF8": "1",
-          "PYTHONIOENCODING": "utf-8"
+          "PYTHONIOENCODING": "utf-8",
+          "PAIESTA_TOOL_PROFILE": "shell"
         }
       },
       "mizito": {
@@ -227,10 +231,11 @@
           "PYTHONIOENCODING": "utf-8",
           "PYTHONUTF8": "1",
           "PAYESTA_ROOT": "__PAYESTA_ROOT___JSON",
-          "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite"
+          "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
+          "PAIESTA_TOOL_PROFILE": "shell"
         },
         "disabled": true,
-        "codemode": true,
+        "codemode": false,
         "timeout": {
           "startup": 90000,
           "catalog": 90000,
@@ -251,7 +256,8 @@
           "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
           "PYTHONUTF8": "1",
           "PYTHONIOENCODING": "utf-8",
-          "PAYESTA_SEARXNG_URL": "http://127.0.0.1:8888"
+          "PAYESTA_SEARXNG_URL": "http://127.0.0.1:8888",
+          "PAIESTA_TOOL_PROFILE": "shell"
         }
       },
       "user-documents": {
@@ -266,7 +272,8 @@
           "PAYESTA_ROOT": "__PAYESTA_ROOT___JSON",
           "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
           "PYTHONUTF8": "1",
-          "PYTHONIOENCODING": "utf-8"
+          "PYTHONIOENCODING": "utf-8",
+          "PAIESTA_TOOL_PROFILE": "shell"
         }
       },
       "paiesta-scheduler": {
@@ -276,12 +283,13 @@
           "__PAYESTA_ROOT___JSON\\mcp\\scheduler_mcp.py"
         ],
         "cwd": "__PAYESTA_ROOT___JSON",
-        "codemode": true,
+        "codemode": false,
         "environment": {
           "PYTHONUTF8": "1",
           "PYTHONIOENCODING": "utf-8",
           "PAYESTA_ROOT": "__PAYESTA_ROOT___JSON",
-          "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite"
+          "PAYESTA_QAD_DB": "__PAYESTA_ROOT___JSON\\data\\qad.sqlite",
+          "PAIESTA_TOOL_PROFILE": "shell"
         }
       }
     }

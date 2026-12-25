@@ -22,11 +22,26 @@ $cfg=Get-Content (Join-Path $root 'opencode.json') -Raw -Encoding UTF8|ConvertFr
 $qad=$cfg.mcp.servers.'qad-memory'.environment.PAYESTA_QAD_DB
 $wanted=Join-Path $root 'data\qad.sqlite'
 $missing=@($expected|Where-Object {!$found.ContainsKey($_)})
+# Shell connection: the shell must expose Paiesta's tools directly (Code Mode
+# off), keep the catalog inside a session profile, and use a tool-capable model.
+$codeModeOn=@($cfg.mcp.servers.PSObject.Properties|Where-Object {$_.Value.codemode -eq $true}|ForEach-Object {$_.Name})
+$noProfile=@($cfg.mcp.servers.PSObject.Properties|Where-Object {!$_.Value.environment.PAIESTA_TOOL_PROFILE}|ForEach-Object {$_.Name})
+$profiles=@{}
+$tp=Join-Path $root 'mcp\tool-profiles.json'
+if(Test-Path -LiteralPath $tp){$profiles=(Get-Content -LiteralPath $tp -Raw -Encoding UTF8|ConvertFrom-Json).profiles}
+$badProfile=@($cfg.mcp.servers.PSObject.Properties|Where-Object {$_.Value.environment.PAIESTA_TOOL_PROFILE -and -not $profiles.PSObject.Properties[$_.Value.environment.PAIESTA_TOOL_PROFILE]}|ForEach-Object {$_.Name})
+$defaultModel=($cfg.model -replace '^paiesta-local/','')
+$modelEntry=$cfg.providers.'paiesta-local'.models.$defaultModel
+$toolsCapable=[bool]($modelEntry -and $modelEntry.capabilities.tools -eq $true)
 Write-Host "Desktop backend(s): $($backendIds -join ', ')"
 Write-Host "QAD configured: $qad"
 Write-Host "Expected QAD:   $wanted"
 Write-Host "Missing Paiesta tools: $($missing -join ', ')"
 Write-Host "Other Paiesta MCP processes detected: $($foreign.Count)"
-if($backendIds.Count -eq 1 -and !$missing.Count -and !$foreign.Count -and $qad -ieq $wanted -and (Test-Path -LiteralPath $wanted)){
-    Write-Host 'PASS: Process paths and configured QAD match Paiesta. Actual agent tool calls still need testing.' -ForegroundColor Green
-}else{Write-Warning 'NOT VERIFIED: Do not run write tests until the other MCP processes are explained and Paiesta paths match.';exit 2}
+Write-Host "Code Mode servers (tools hidden): $($codeModeOn -join ', ')"
+Write-Host "Servers without a tool profile: $($noProfile -join ', ')"
+Write-Host "Servers with an unknown profile: $($badProfile -join ', ')"
+Write-Host "Default model: $defaultModel (tools=$toolsCapable)"
+if($backendIds.Count -eq 1 -and !$missing.Count -and !$foreign.Count -and $qad -ieq $wanted -and (Test-Path -LiteralPath $wanted) -and !$codeModeOn.Count -and !$noProfile.Count -and !$badProfile.Count -and $toolsCapable){
+    Write-Host 'PASS: Process paths, configured QAD and the shell connection match Paiesta. Actual agent tool calls still need testing.' -ForegroundColor Green
+}else{Write-Warning 'NOT VERIFIED: Do not run write tests until the other MCP processes are explained, Paiesta paths match, and the shell connection is clean (Code Mode off, tool profile set, tool-capable default model).';exit 2}

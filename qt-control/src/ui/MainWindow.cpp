@@ -402,7 +402,7 @@ void MainWindow::buildUi()
 {
     QString version = PreferencesCatalog::version(m_rootDir);
     if (version.isEmpty())
-        version = QStringLiteral("2.0.1");
+        version = QStringLiteral("2.0.2");
     setWindowTitle(QStringLiteral("Paiesta Control ") + version);
     resize(980, 620);
 
@@ -914,7 +914,7 @@ void MainWindow::applyLanguage()
 {
     QString version = PreferencesCatalog::version(m_rootDir);
     if (version.isEmpty())
-        version = QStringLiteral("2.0.1");
+        version = QStringLiteral("2.0.2");
     setWindowTitle(L(QStringLiteral("title")) + QLatin1Char(' ') + version);
     setLayoutDirection(m_persian ? Qt::RightToLeft : Qt::LeftToRight);
     m_tabs->setTabText(0, L(QStringLiteral("home")));

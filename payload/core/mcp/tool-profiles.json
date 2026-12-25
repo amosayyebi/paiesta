@@ -51,6 +51,23 @@
         "chronicle_log", "skill_search", "agent_event"
       ]
     },
+    "shell": {
+      "description": "Client shell profile (OpenCode / OpenClaw): every tool the shipped skills and AGENTS.md route to (files, memory, Mind, Office documents, Windows known folders, scheduler), without the 11 Mizito registry tools (qad_*). Keeps the shell catalog at 42 tools (~6,250 est tokens) so a client shell exposes the Paiesta tools directly instead of compacting them behind a search/execute surface.",
+      "max_est_tokens": 6600,
+      "tools": [
+        "list_files", "read_text", "write_text", "fetch_web", "python_version",
+        "memory_add", "memory_search", "memory_update", "memory_recall", "latest_jobs",
+        "agent_event", "chronicle_log", "skill_search", "skill_save", "skill_feedback",
+        "read_docx", "create_docx", "verify_docx",
+        "read_xlsx", "create_xlsx",
+        "read_pptx", "create_pptx",
+        "read_pdf", "create_pdf", "docx_to_pdf",
+        "home_location", "home_list", "home_mkdir", "home_read_text", "home_write_text", "home_copy_file",
+        "documents_location", "documents_list", "documents_read_text", "documents_write_text",
+        "documents_publish_output", "documents_import_to_outputs", "documents_create_word_pdf",
+        "task_create", "task_list", "task_history", "task_control"
+      ]
+    },
     "full": {
       "description": "Every tool in the catalog (53 tools, about 8,000 est tokens); needs a large context. Includes agent_event for client-neutral event ingestion.",
       "max_est_tokens": 9000,

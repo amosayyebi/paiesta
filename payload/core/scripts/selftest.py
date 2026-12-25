@@ -1,4 +1,4 @@
-"""Paiesta 2.0.1 voluntary self-test.
+"""Paiesta 2.0.2 voluntary self-test.
 
 Runs a safe diagnostic on this machine and writes a structured JSON report.
 Write tests always run in a temporary directory; user data is only read.
@@ -27,7 +27,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SCHEMA = "paiesta-selftest/1"
-DEFAULT_VERSION = "2.0.1"
+DEFAULT_VERSION = "2.0.2"
 
 
 class _MEMSTAT(ctypes.Structure):
@@ -431,7 +431,7 @@ def _run_checks(deep: bool, timeout: int, hardware_info: dict):
     add("SVC-02", "services", "llama-server router health", "P1", llama_health)
     add("SVC-03", "services", "SearXNG health", "P1", searx_health)
 
-    def opencode_config():
+    def _shell_config():
         candidates = [
             ROOT / "opencode.json",
             ROOT / ".opencode" / "opencode.json",
@@ -441,7 +441,10 @@ def _run_checks(deep: bool, timeout: int, hardware_info: dict):
             ROOT.parent.parent / "opencode" / "opencode.json",
             ROOT.parent.parent / "opencode.json",
         ]
-        cfg = next((c for c in candidates if c.exists()), None)
+        return next((c for c in candidates if c.exists()), None)
+
+    def opencode_config():
+        cfg = _shell_config()
         if cfg is None:
             return "skip", "opencode.json not present"
         data = json.loads(cfg.read_text(encoding="utf-8-sig"))
@@ -449,6 +452,33 @@ def _run_checks(deep: bool, timeout: int, hardware_info: dict):
         return ("pass" if servers else "fail"), f"{len(servers)} MCP servers configured"
 
     add("SVC-04", "services", "OpenCode configuration", "P1", opencode_config)
+
+    def shell_connection():
+        """Shell connection: tools exposed directly, profile set, tool-capable model."""
+        cfg = _shell_config()
+        if cfg is None:
+            return "skip", "opencode.json not present"
+        data = json.loads(cfg.read_text(encoding="utf-8-sig"))
+        servers = (data.get("mcp") or {}).get("servers") or {}
+        if not servers:
+            return "fail", "no MCP servers configured"
+        profiles = json.loads((ROOT / "mcp" / "tool-profiles.json").read_text(encoding="utf-8"))["profiles"]
+        code_mode = sorted(n for n, s in servers.items() if s.get("codemode") is True)
+        no_profile = sorted(n for n, s in servers.items()
+                            if not (s.get("environment") or {}).get("PAIESTA_TOOL_PROFILE"))
+        bad_profile = sorted(n for n, s in servers.items()
+                             if (s.get("environment") or {}).get("PAIESTA_TOOL_PROFILE")
+                             and (s.get("environment") or {})["PAIESTA_TOOL_PROFILE"] not in profiles)
+        default = str(data.get("model", "")).split("/", 1)[-1]
+        entry = ((data.get("providers") or {}).get("paiesta-local") or {}).get("models", {}).get(default) or {}
+        tools_capable = bool((entry.get("capabilities") or {}).get("tools"))
+        ok = not code_mode and not no_profile and not bad_profile and tools_capable
+        detail = (f"codemode-on={code_mode or 'none'}; no-profile={no_profile or 'none'}; "
+                  f"unknown-profile={bad_profile or 'none'}; default={default} tools={tools_capable}")
+        return ("pass" if ok else "fail"), detail
+
+    add("SVC-05", "services", "Shell connection (Code Mode, tool profile, tool-capable model)",
+        "P0", shell_connection)
 
     # Security (quick, non-destructive)
     def file_policy_check():
