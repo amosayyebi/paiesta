@@ -4,19 +4,19 @@
 
 ## Latest run
 
-**In one sentence:** On Windows 11 (13th Gen Intel(R) Core(TM) i3-1305U, 7.7 GiB RAM, cpu backend), Paiesta Core 2.0.2 passed 25 of 28 self-test checks with 0 failures and 3 skips (standard mode, 2026-12-25 UTC).
+**In one sentence:** On Windows 11 (13th Gen Intel(R) Core(TM) i3-1305U, 7.7 GiB RAM, cpu backend), Paiesta Core 2.1.0 passed 25 of 28 self-test checks with 0 failures and 3 skips (standard mode, 2026-12-25 UTC).
 
 | Field | Value |
 |---|---|
-| Version | 2.0.2 |
-| Generated (UTC) | 2026-12-25T03:17:50+00:00 |
+| Version | 2.1.0 |
+| Generated (UTC) | 2026-12-25T06:30:16+00:00 |
 | Mode | standard |
-| Duration | 66.3 s |
+| Duration | 65.1 s |
 | Platform | Windows-11-10.0.26300-SP0 |
 | CPU | 13th Gen Intel(R) Core(TM) i3-1305U |
 | RAM | 7.7 GiB |
 | Backend | cpu |
-| Report file | `test-results/runs/selftest-20261225-2.0.2-standard.json` |
+| Report file | `test-results/runs/selftest-20261225-2.1.0-standard.json` |
 
 ### Summary
 
@@ -39,12 +39,12 @@
 
 | ID | Category | Check | Status | Detail |
 |---|---|---|---|---|
-| ENV-01 | environment | Paiesta version | pass | 2.0.2 |
+| ENV-01 | environment | Paiesta version | pass | 2.1.0 |
 | ENV-02 | environment | Python runtime | pass | 3.14.10 |
 | ENV-03 | environment | SQLite runtime | pass | 3.50.4 |
 | ENV-04 | environment | Operating system | pass | Windows-11-10.0.26300-SP0 |
-| ENV-05 | environment | Hardware detection | pass | {"cpu": "13th Gen Intel(R) Core(TM) i3-1305U", "physical_cores": 5, "logical_cores": 6, "ram_gib": 7.7, "ram_free_gib": 3.05, "gpus": [{"name": "Intel(R) UHD Graphics", "vendor": "intel", "vram_gib": 0.0, "driver": "",… |
-| ENV-06 | environment | Free memory | pass | 3158 MiB free |
+| ENV-05 | environment | Hardware detection | pass | {"cpu": "13th Gen Intel(R) Core(TM) i3-1305U", "physical_cores": 5, "logical_cores": 6, "ram_gib": 7.7, "ram_free_gib": 2.02, "gpus": [{"name": "Intel(R) UHD Graphics", "vendor": "intel", "vram_gib": 0.0, "driver": "",… |
+| ENV-06 | environment | Free memory | pass | 2108 MiB free |
 | CAT-01 | catalog | Module catalog and tool profiles | pass | 6 modules, 53 tools; profiles: memory-documents=17 tools/2656 tok, search=18 tools/2777 tok, scheduler=21 tools/3262 tok, agent=10 tools/1361 tok, shell=42 tools/6253 tok, full=53 tools/8212 tok |
 | CAT-02 | catalog | Session tool profile budget | pass | memory-documents 17 tools, 2656 est tokens (<= 2900); over budget: none |
 | CAT-03 | catalog | MCP catalog and DB smoke | pass | Offline MCP1 catalog and database checks passed. |
@@ -64,7 +64,7 @@
 | SVC-02 | services | llama-server router health | skip | llama-server not running on 127.0.0.1:9931 |
 | SVC-03 | services | SearXNG health | skip | SearXNG not running on 127.0.0.1:8888 |
 | SVC-04 | services | OpenCode configuration | pass | 8 MCP servers configured |
-| SVC-05 | services | Shell connection (Code Mode, tool profile, tool-capable model) | pass | codemode-on=none; no-profile=none; unknown-profile=none; default=Qwen3-4B-Instruct-2507 tools=True |
+| SVC-05 | services | Shell connection (Code Mode, tool profile, tool-capable model) | pass | codemode-on=none; no-profile=none; unknown-profile=none; default=bonsai-2 tools=True |
 | SEC-01 | security | File policy rejects traversal | pass | path traversal rejected |
 | SEC-02 | security | Mind kill switch (PAIESTA_MIND=off) | pass | BLOCKED |
 
@@ -72,25 +72,24 @@
 
 Directional estimate from the self-test only — **not a controlled benchmark**. The self-test measures correctness and health, not agent throughput or answer quality.
 
-| Metric | 2.0.1 | 2.0.2 | Change |
+| Metric | 2.0.2 | 2.1.0 | Change |
 |---|---:|---:|---:|
-| Pass rate, all checks | 85.2% (23/27) | 89.3% (25/28) | +4.1 pp |
-| Pass rate, runnable checks | 100.0% (23/23) | 100.0% (25/25) | 0.0 pp |
+| Pass rate, all checks | 89.3% (25/28) | 89.3% (25/28) | 0.0 pp |
+| Pass rate, runnable checks | 100.0% (25/25) | 100.0% (25/25) | 0.0 pp |
 | Failures | 0 | 0 | 0 |
-| Skips | 4 | 3 | -1 |
-| Duration | 64.9 s | 66.3 s | +2.2% |
+| Skips | 3 | 3 | 0 |
+| Duration | 66.3 s | 65.1 s | -1.8% |
 | Tools in catalog | 53 | 53 | 0 |
-| Tool profiles | 5 | 6 | +1 |
-| Mind budget checks | 30 | 33 | +3 |
+| Tool profiles | 6 | 6 | 0 |
+| Mind budget checks | 33 | 33 | 0 |
 
 **Estimated performance improvement: ~0% measurable by the self-test.** Both runs pass 100% of runnable checks with 0 failures, so the self-test shows no regression and no measurable gain. The self-test is a health and correctness check, not an agent-level benchmark; new capabilities are covered by dedicated suites (`TEST-2.0.0.py` 36/36, `TEST-BETA2.py` 41/41, Qt `tst_core` 46/46) and are not reflected in this score.
-
-Checks that skipped previously and pass now: SVC-04.
 
 ## Run history
 
 | Date (UTC) | Version | Mode | Total | Pass | Fail | Skip | Blocked | Report |
 |---|---|---|---:|---:|---:|---:|---:|---|
+| 2026-12-25 | 2.1.0 | standard | 28 | 25 | 0 | 3 | 0 | `test-results/runs/selftest-20261225-2.1.0-standard.json` |
 | 2026-12-25 | 2.0.2 | standard | 28 | 25 | 0 | 3 | 0 | `test-results/runs/selftest-20261225-2.0.2-standard.json` |
 | 2026-12-24 | 2.0.1 | standard | 27 | 23 | 0 | 4 | 0 | `test-results/runs/selftest-20261224-2.0.1-standard.json` |
 | 2026-12-23 | 2.0.0 | deep | 30 | 25 | 0 | 5 | 0 | `test-results/runs/selftest-20261223-2.0.0-deep.json` |
