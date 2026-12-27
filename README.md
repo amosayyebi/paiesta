@@ -1,5 +1,13 @@
 # Paiesta Core
 
+**v3.0.0 — collaboration preview.** The new source and built Workspace are in [core3](core3/README.md). Download Windows, Linux or mobile source from the [v3.0.0 release](https://github.com/amosayyebi/paiesta/releases/tag/v3.0.0). See [release notes](RELEASE-NOTES-3.0.0.md), [فارسی](RELEASE-NOTES-3.0.0-FA.md), and [installation/upgrade guide](core3/UPDATE-GUIDE.md).
+
+The root-level installer and payload below are the historical 2.1.1 Windows implementation. For new 3.0.0 installs and upgrades, use the verified 3.0.0 package. The v2.1.1 release tag remains the stable recovery route.
+
+---
+
+## Historical v2.1.1 documentation
+
 **v2.1.1 — the installed Control Center is now the Qt 6 Control Center (deployed and launched by the installer), on top of 2.1.0's Bonsai 2 default, hardware-fit recommendations and local model folder. See RELEASE-NOTES.md for verified scope and known limitations.**
 
 Paiesta (پایستا) is a Windows local-first AI agent platform. OpenCode Desktop remains the default interaction layer, but Core no longer requires it to start; llama.cpp hosts compatible local GGUF models, and 53 core MCP tools provide document, file, Paiesta Mind memory, search and scheduling operations. Paiesta Mind keeps episodic events in the append-only Chronicle, semantic memories in QAD and learned procedures in the Skillbook; per-session tool profiles keep the context budget bounded. The Control Center manages services, models, resources, tasks and Mind. Optional Mizito integration is disabled by default; read-only project retrieval was previously tested.

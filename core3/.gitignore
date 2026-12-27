@@ -1,0 +1,14 @@
+data/
+!mobile/dist/
+/dist/
+__pycache__/
+*.pyc
+*.sqlite*
+*.gguf
+*.log
+*.pem
+*.key
+.env*
+node_modules/
+mobile-qa-data/
+.paiesta-updates/

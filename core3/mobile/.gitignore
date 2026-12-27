@@ -1,0 +1,9 @@
+node_modules/
+dist/
+mobile-qa-data/
+.env.local
+*.keystore
+*.jks
+*.ipa
+*.apk
+*.aab

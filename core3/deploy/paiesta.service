@@ -1,0 +1,22 @@
+[Unit]
+Description=Paiesta 3 shared workspace
+After=network.target
+
+[Service]
+Type=simple
+User=paiesta
+Group=paiesta
+WorkingDirectory=/opt/paiesta
+Environment=PAIESTA_TEAM_DATA=/var/lib/paiesta
+ExecStart=/usr/bin/python3 -m team.server serve --port 18893 --inference-port 19933
+Restart=on-failure
+RestartSec=5
+StateDirectory=paiesta
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

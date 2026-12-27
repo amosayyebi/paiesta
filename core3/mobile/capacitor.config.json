@@ -1,0 +1,10 @@
+{
+  "appId": "com.paiesta.mobile",
+  "appName": "Paiesta",
+  "webDir": "dist",
+  "backgroundColor": "#101522",
+  "loggingBehavior": "none",
+  "server": { "hostname": "localhost", "androidScheme": "https", "cleartext": false },
+  "plugins": { "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DARK" } },
+  "ios": { "contentInset": "never" }
+}

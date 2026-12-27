@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.0.0 — Collaboration preview, 2026-12-27
+
+- Native React Workspace, Model Hub, native chat, optional connectors, bounded tool resource pooling and Mind improvements.
+- Authenticated multi-user collaboration, isolated workspaces, selectable assistant roles, bounded inference and durable history.
+- Remote browser interface, Android/iOS source and private HTTPS/Cloudflare deployment guides.
+- Verified Windows/Linux portable packages and in-place upgrade installer with backup and rollback.
+- See [release notes](RELEASE-NOTES-3.0.0.md) for validated scope, pending qualifications and Beta 4 goals.
+
 ## v2.1.1 — Qt Control Center deployed and launched, 2026-12-25
 - **The installed Control Center is now the Qt 6 Control Center, not the legacy WinForms one**: the 2.1.0 package shipped `qt-control/paiesta-control.exe` (with its Qt DLLs and plugins) but `install_core.py` only copied `payload/core` and `payload/opencode` into the install root, and `OPEN-CONTROL.vbs` (which the desktop shortcut runs) started `control/Launch-Control.ps1` -> `control/Control.ps1`, the legacy WinForms Control Center whose title still read "Paiesta Core 0.1". `install_core.py` now deploys the Qt runtime (`paiesta-control.exe`, `Qt6*.dll` and the `platforms`/`imageformats`/`styles`/`iconengines`/`networkinformation`/`tls`/`generic` plugins) to `<root>/qt-control`, and `OPEN-CONTROL.vbs` launches `qt-control\paiesta-control.exe --root <root>` when present, falling back to the WinForms Control Center only if the exe is missing.
 - **WinForms fallback title** now reads the installed `VERSION` instead of the hard-coded "Paiesta Core 0.1".
