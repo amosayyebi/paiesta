@@ -29,7 +29,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | General local AI-agent foundation: agent runtime, Control Center, MCP tools, document workflows, QAD memory, search, and scheduling | [v2.1.1 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.1.1) |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | Native Workspace, local Core, Model Hub, tools, Mind, collaboration and remote clients | [v3.0.0 preview](https://github.com/amosayyebi/paiesta/releases/tag/v3.0.0); [v2.1.1 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.1.1) |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
@@ -38,7 +38,25 @@ The names above describe the intended product family. A branch or spin should be
 
 ## Releases
 
-### Stable release: Paiesta Core v2.1.1
+### Paiesta Core v3.0.0 — collaboration preview
+
+Version 3 provides a native React Workspace, Model Hub, optional connectors,
+bounded MCP resource pooling and Mind improvements. It adds authenticated
+multi-user workspaces, multiple assistant roles, remote browser and mobile
+clients, private HTTPS deployment guidance, and an installer-led upgrade path
+that preserves existing data and models.
+
+- [Release and release notes](https://github.com/amosayyebi/paiesta/releases/tag/v3.0.0)
+- [Windows package](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-preview-windows.zip) · [Linux package](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-preview-linux.tar.gz)
+- [Android and iOS source](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-mobile-3.0.0-source.zip)
+- [Checksums](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/SHA256SUMS.txt) · [Update guide](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/core3/UPDATE-GUIDE.md)
+- [Source, installation and validation](https://github.com/amosayyebi/paiesta/tree/Paiesta-core/core3)
+
+This release is for evaluation; 2.1.1 remains the validated stable recovery
+option. Native mobile builds, guest OS testing and real HTTPS deployment are
+still pending.
+
+### Stable recovery release: Paiesta Core v2.1.1
 
 **Paiesta Core v2.1.1** is the current stable release. It is a Control Center
 deployment fix: the installed Control Center is now the Qt 6 Control Center
@@ -57,15 +75,14 @@ Highlights of 2.1.1:
 - `OPEN-CONTROL.vbs` (and the desktop shortcut) launches `qt-control\paiesta-control.exe --root <root>`; the WinForms Control Center is the fallback only when the exe is missing.
 - The WinForms fallback window title reads the installed `VERSION` instead of the hard-coded "Paiesta Core 0.1".
 
-### Upcoming beta: Paiesta Core v3
+### Upcoming Beta 4: multi-server Paiesta
 
-**Paiesta Core v3 is coming soon.** The next beta takes Paiesta beyond a single
-local agent: **multi-agent** (several cooperating agents sharing one Paiesta
-kernel), **multi-user** (more than one person using the same Paiesta
-installation, each with their own sessions and data), and **remote access** to
-Paiesta through a **cloud environment**, so an instance can be reached securely
-from anywhere instead of only from the local machine. Stay tuned — more
-details will be published when the beta is ready.
+**Beta 4 will focus on multi-server Paiesta and collaborative processing to
+improve uptime.** Trusted nodes will aim to distribute inference workloads
+with capacity-aware routing, bounded queues, health monitoring, failover and
+recovery when a node is unavailable. Node authentication, workspace isolation
+and measured availability under simulated outages are design goals. These
+capabilities are planned; 3.0.0 remains a single-server implementation.
 
 ## Test results
 
@@ -119,27 +136,39 @@ local-first and fully inspectable, and it never changes Paiesta's own code,
 Paiesta Mind (the memory, skill and reflection engine) is the reason the v2
 line exists.
 
-## Architecture direction
+## Architecture — version 3.0.0
 
-```text
-                    Paiesta ecosystem
-                           |
-                 Shared Paiesta Core
-                           |
-       +-------------------+-------------------+
-       |                   |                   |
-   Agent runtime       Memory & tools      Control layer
-       |                   |                   |
-       +-------------------+-------------------+
-                           |
-             Domain-specific Paiesta spins
-                           |
-       +-----------+-----------+-----------+-----------+
-       |           |           |           |           |
-      Core       Green        EPC        Office     Future spins
+```mermaid
+flowchart TB
+    subgraph L[Private local profile]
+        W[React Workspace] --> C[Loopback Core API]
+        C --> N[Native chat and Model Hub]
+        C --> G[Tool gateway and bounded MCP pool]
+        C --> M[Mind: Chronicle / QAD / Skillbook]
+        C --> T[Durable tasks]
+        G --> O[Approved local tools and optional connectors]
+        N --> R[Replaceable local model runtime]
+        M --> D[(Private Core SQLite)]
+        T --> D
+    end
+    subgraph S[Collaboration service]
+        B[Browser Workspace] --> P[Local access / operator HTTPS proxy]
+        A[Android and iOS client] --> P
+        P --> H[Authenticated collaboration API]
+        H --> Q[Workspace membership and assistant roles]
+        Q --> I[Bounded inference slot]
+        I --> V[Operator-managed model runtime]
+        Q --> X[(Separate workspace SQLite)]
+    end
+    U[Verified installer and rollback] -.-> C
+    U -.-> H
+    S -. Beta 4 roadmap .-> F[Multi-server processing and failover]
 ```
 
-The model is replaceable: Paiesta's product behavior should not depend on one specific model vendor or model family.
+The two profiles maintain separate data and trust boundaries. Collaboration
+assistant roles are text-only and cannot operate the private Core tools or
+files. Models remain replaceable, and future specialized spins can reuse
+these foundations.
 
 ## Open source and sustainability
 
