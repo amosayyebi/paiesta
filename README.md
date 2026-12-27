@@ -47,7 +47,7 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 
 | Spin / branch | Purpose | Status |
 |---|---|---|
-| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | Native Workspace, local Core, Model Hub, tools, Mind, collaboration and remote clients | [v3.0.0 preview](https://github.com/amosayyebi/paiesta/releases/tag/v3.0.0); [v2.1.1 stable](https://github.com/amosayyebi/paiesta/releases/tag/v2.1.1) |
+| **Paiesta Core** · [`core`](https://github.com/amosayyebi/paiesta/tree/Paiesta-core) | Native Workspace, local Core, Model Hub, tools, Mind; collaboration and remote clients in v3 | [v2.2.0 stable local](https://github.com/amosayyebi/paiesta/releases/tag/v2.2.0); [v3.0.0 preview](https://github.com/amosayyebi/paiesta/releases/tag/v3.0.0) |
 | **Paiesta Green** | Intelligent management of industrial greenhouses, including sensor monitoring and smart control of actuators and greenhouse control systems | Planned |
 | **Paiesta EPC** | Engineering and EPC workflows: technical knowledge, project documents, reports, correspondence, and execution follow-up | Product direction |
 | **Paiesta Office** | General company operations: correspondence, archives, website operations, and planned finance, accounting, and tax assistance | Product direction |
@@ -55,6 +55,19 @@ Paiesta is designed as a shared foundation with specialized versions—known as 
 The names above describe the intended product family. A branch or spin should be treated as available only when its own source, documentation, release notes, and licensing are published.
 
 ## Releases
+
+### Paiesta Core v2.2.0 — stable local release
+
+The current stable edition includes native chat, a local React Workspace,
+Model Hub, MCP resource management, tasks and Mind. It is a single-user,
+single-assistant edition without cloud, mobile or remote web access.
+
+- [Release notes](https://github.com/amosayyebi/paiesta/releases/tag/v2.2.0)
+- [Windows installer ZIP](https://github.com/amosayyebi/paiesta/releases/download/v2.2.0/paiesta-2.2.0-windows.zip) · [Linux installer TAR.GZ](https://github.com/amosayyebi/paiesta/releases/download/v2.2.0/paiesta-2.2.0-linux.tar.gz)
+- [Installation guide](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/core2/INSTALL-2.2.md) · [Checksums](https://github.com/amosayyebi/paiesta/releases/download/v2.2.0/SHA256SUMS.txt) · [Source](https://github.com/amosayyebi/paiesta/tree/Paiesta-core/core2)
+
+The online installers download dependencies, a verified CPU runtime and the
+default model. Install alongside earlier releases.
 
 ### Paiesta Core v3.0.0 — collaboration preview
 
@@ -71,13 +84,13 @@ that preserves existing data and models.
 - [Checksums](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/SHA256SUMS.txt) · [Update guide](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/core3/UPDATE-GUIDE.md)
 - [Source, installation and validation](https://github.com/amosayyebi/paiesta/tree/Paiesta-core/core3)
 
-This release is for evaluation; 2.1.1 remains the validated stable recovery
-option. Mobile device testing, guest OS testing and real HTTPS deployment are
+This release is for evaluation; 2.2.0 is the current stable local
+edition. Mobile device testing, guest OS testing and real HTTPS deployment are
 still pending.
 
-### Stable recovery release: Paiesta Core v2.1.1
+### Historical stable release: Paiesta Core v2.1.1
 
-**Paiesta Core v2.1.1** is the current stable release. It is a Control Center
+**Paiesta Core v2.1.1** remains available as a historical release. It is a Control Center
 deployment fix: the installed Control Center is now the Qt 6 Control Center
 instead of the legacy WinForms one.
 
@@ -193,7 +206,7 @@ these foundations.
 
 The long-term commitment is that the framework and its spins remain free to use, with their source publicly available. Individuals and organizations may use, modify and extend Paiesta for their own internal operations without paying the project owner. Selling a modified edition as a product or offering it to customers as a paid service is not permitted. Attribution to Paiesta (https://paiesta.com) must be retained wherever redistribution is allowed. No commercial edition of the software is planned.
 
-**Licensing and release note:** Paiesta Core v2.1.1 (stable) is source-available. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated in the release sandbox; Persian OCR on real scans remains pending validation.
+**Licensing and release note:** Paiesta Core v2.2.0 (stable local) is source-available. Paiesta-owned code is licensed under PolyForm Internal Use 1.0.0; third-party components retain their own terms. Web search connects to a native SearXNG deployment and does not require Docker. Clean Windows installation was validated; Persian OCR on real scans remains pending validation.
 
 ## Development and contribution
 
