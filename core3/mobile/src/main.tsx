@@ -7,6 +7,7 @@ import { Icon, type IconName } from './icons';
 import './styles.css';
 
 const native = Capacitor.isNativePlatform();
+const pwa = import.meta.env.MODE === 'pwa' && !native;
 const configuredServer = import.meta.env.VITE_PAIESTA_SERVER || '';
 const roleIcons: Record<string, IconName> = { assistant: 'spark', writer: 'feather', analyst: 'chart', tutor: 'book' };
 const suggestions: { icon: IconName; title: string; text: string }[] = [
@@ -15,7 +16,7 @@ const suggestions: { icon: IconName; title: string; text: string }[] = [
   { icon: 'book', title: 'Learn something', text: 'Teach me something new and explain it step by step.' },
 ];
 
-function readServer() { try { return localStorage.getItem('paiesta.mobile.server') || configuredServer; } catch { return configuredServer; } }
+function readServer() { if (pwa) return ''; try { return localStorage.getItem('paiesta.mobile.server') || configuredServer; } catch { return configuredServer; } }
 function saveServer(origin: string) { try { localStorage.setItem('paiesta.mobile.server', origin); } catch { /* Optional preference. */ } }
 function errorText(error: unknown) { return error instanceof Error ? error.message : 'Something went wrong. Please try again.'; }
 function Brand({ large = false }: { large?: boolean }) { return <span className={`brand-mark ${large ? 'large' : ''}`}><img src="./icon.svg" alt="" /></span>; }
@@ -38,7 +39,7 @@ function Login({ onLogin, reason }: { onLogin: (session: Session) => void; reaso
       const origin = serverOrigin(server, native);
       const result = await request<{ token: string; user: User }>(origin, '/api/login', undefined, { username: username.trim(), password });
       if (!result.token || !result.user?.id || !result.user?.username) throw new Error('This server did not return a valid Paiesta account.');
-      saveServer(origin); setPassword(''); onLogin({ ...result, origin });
+      if (!pwa) saveServer(origin); setPassword(''); onLogin({ ...result, origin });
     } catch (failure) { setError(errorText(failure)); }
     finally { pending.current = false; setBusy(false); }
   }
@@ -47,13 +48,14 @@ function Login({ onLogin, reason }: { onLogin: (session: Session) => void; reaso
     <div className="hero"><div className="hero-orbit"><Brand large /><i /><i /></div><p className="eyebrow">YOUR AI. WHEREVER YOU ARE.</p><h1>Make room<br />for <em>what’s next.</em></h1><p>Connect to your Paiesta workspace and continue your conversation from anywhere.</p></div>
     <form className="login-card" onSubmit={signIn}>
       <h2>Welcome back</h2><p className="muted">Sign in to your Paiesta account.</p>
-      <label>Server address<div className="field"><Icon name="globe"/><input type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={native ? 'https://your-server.example' : 'Use connected preview server'} value={server} onChange={event => setServer(event.target.value)} required={native} disabled={busy} /></div></label>
+      {pwa ? <label>Connected Paiesta server<div className="field"><Icon name="globe"/><span className="muted">{window.location.host}</span></div></label> : <label>Server address<div className="field"><Icon name="globe"/><input type="url" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={native ? 'https://your-server.example' : 'Use connected preview server'} value={server} onChange={event => setServer(event.target.value)} required={native} disabled={busy} /></div></label>}
       <label>Username<div className="field"><Icon name="user"/><input autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="Your username" value={username} onChange={event => setUsername(event.target.value)} required disabled={busy}/></div></label>
       <label>Password<div className="field"><Icon name="shield"/><input type={show ? 'text' : 'password'} autoComplete="current-password" placeholder="Your password" value={password} onChange={event => setPassword(event.target.value)} required disabled={busy}/><IconButton name="eye" label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}/></div></label>
       {error && <Notice message={error}/>}
       <button className="primary" type="submit" disabled={busy}>{busy ? 'Connecting…' : 'Sign in'}<Icon name="arrow"/></button>
-      <p className="login-note"><Icon name="shield"/> {native ? 'Your connection uses HTTPS.' : 'Browser preview uses the connected local server.'} Accounts are managed by your server provider.</p>
+      <p className="login-note"><Icon name="shield"/> {pwa ? 'Connected to this Paiesta server.' : native ? 'Your connection uses HTTPS.' : 'Browser preview uses the connected local server.'} Accounts are managed by your server provider.</p>
     </form>
+    {pwa && !window.matchMedia('(display-mode: standalone)').matches && !(navigator as Navigator & { standalone?: boolean }).standalone && <p className="login-note"><Icon name="globe"/>Install Paiesta on iPhone: in Safari, tap Share, then Add to Home Screen.</p>}
     <p className="login-footer">PAIESTA <span>·</span> MADE FOR YOUR IDEAS</p>
   </div></main>;
 }
@@ -219,3 +221,6 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(<App/>);
+if (pwa && window.isSecureContext && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { void navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}

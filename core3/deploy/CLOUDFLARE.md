@@ -1,6 +1,6 @@
 # Paiesta Cloud: recommended deployment for a private pilot
 
-Paiesta 3 already includes its full web interface. The Python collaboration service serves the compiled React workspace and authenticated API from the same origin on port 18893. Use the existing browser app for desktop and Mac users and the existing mobile client for Android and iPhone. They share server accounts, workspaces, history and inference. No additional frontend server is required.
+Paiesta 3 includes its full web interface. The Python collaboration service serves the compiled React workspace and authenticated API from the same origin on port 18893. Use the **Paiesta Mobile** Android APK or the installable iPhone/iPad and Mac PWA at `/mobile/` after applying the [PWA update](../PWA-DEPLOY.md). They share server accounts, workspaces, history and inference. No additional frontend server is required. A hosted endpoint must still be configured and tested.
 
 ## Recommended architecture
 

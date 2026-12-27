@@ -1,6 +1,10 @@
-# Paiesta Mobile 3.0.0 — Android and iOS
+# Paiesta Mobile 3.0.0 — Android, iPhone and Mac
 
 The phone is a remote client for the Paiesta 3 collaboration API. React and Capacitor share the interface across Android and iOS; the application bundles its own web UI and uses Capacitor's native HTTP transport to reach the server without cross-origin browser restrictions. All inference, assistant execution, accounts and history live on the server. No model weights or inference engine are installed on the phone.
+
+**Downloads:** [Android APK (debug-signed preview)](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-android-debug.apk) · [iPhone/iPad and Mac PWA server update](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-pwa.zip).
+
+The PWA is served at `/mobile/` on the collaboration server, with no Apple membership requirement. See [PWA deployment](../PWA-DEPLOY.md). Install it from Safari on iPhone/iPad using Add to Home Screen, or on supported Mac versions using Add to Dock. Both clients need a reachable HTTPS collaboration server. Native device and hosted service testing remain pending.
 
 ## Preview on this computer
 

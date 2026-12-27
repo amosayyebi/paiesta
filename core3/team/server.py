@@ -72,14 +72,17 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def send_bytes(self, status, data, content_type):
+    def send_bytes(self, status, data, content_type, mobile=False):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        self.send_header("Content-Security-Policy", "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        policy = "default-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        if mobile:
+            policy += "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'"
+        self.send_header("Content-Security-Policy", policy)
         self.end_headers()
         self.wfile.write(data)
 
@@ -112,6 +115,19 @@ class Handler(BaseHTTPRequestHandler):
         team = self.server.team
         if method == "GET" and path == "/health":
             return self.reply(200, {"ok": True, "version": VERSION, "edition": "collaboration-preview"})
+        if method == "GET" and path == "/mobile":
+            self.send_response(308)
+            self.send_header("Location", "/mobile/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if method == "GET" and path.startswith("/mobile/"):
+            root = (self.server.web / "mobile").resolve()
+            target = (root / (path[len("/mobile/"):] or "index.html")).resolve()
+            if not target.is_relative_to(root) or not target.is_file():
+                raise ApiError(404, "Mobile asset not found")
+            content_type = {".webmanifest": "application/manifest+json", ".js": "text/javascript"}.get(target.suffix, mimetypes.guess_type(target.name)[0] or "application/octet-stream")
+            return self.send_bytes(200, target.read_bytes(), content_type, mobile=True)
         if method == "GET" and (path == "/" or path.startswith("/assets/")):
             root = self.server.web.resolve()
             target = (root / ("index.html" if path == "/" else path.lstrip("/"))).resolve()
