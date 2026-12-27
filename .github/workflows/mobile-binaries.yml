@@ -1,0 +1,74 @@
+name: Paiesta mobile binaries
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: core3/mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v3.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: core3/mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Build signed debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../paiesta-3.0.0-android-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paiesta-android-apk
+          path: core3/mobile/paiesta-3.0.0-android-debug.apk
+          if-no-files-found: error
+  ios:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: core3/mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v3.0.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: core3/mobile/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: Build unsigned iPhone archive
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Paiesta.xcarchive" CODE_SIGNING_ALLOWED=NO archive
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$RUNNER_TEMP/Paiesta.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/Payload/"
+          plutil -lint "$RUNNER_TEMP/Payload/App.app/Info.plist"
+          cd "$RUNNER_TEMP"
+          /usr/bin/zip -qry paiesta-3.0.0-ios-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paiesta-ios-unsigned-ipa
+          path: ${{ runner.temp }}/paiesta-3.0.0-ios-unsigned.ipa
+          if-no-files-found: error
