@@ -1,0 +1,336 @@
+{
+  "schema": "paiesta-selftest/1",
+  "version": "2.0.1",
+  "generated_utc": "2026-12-24T09:38:28+00:00",
+  "mode": "standard",
+  "label": "",
+  "test_plan": "selftest/TEST-PLAN.md",
+  "report_path": "C:\\Users\\smosa\\Documents\\Gapcode\\paiesta-Paiesta-core\\.paiesta-sandbox\\v4-work\\selftest-201.json",
+  "outputs_path": "C:\\Users\\smosa\\Documents\\Gapcode\\paiesta-Paiesta-core\\.paiesta-sandbox\\v4-work\\selftest-201-root\\core\\outputs\\selftest\\latest.json",
+  "duration_ms": 64887.8,
+  "hardware": {
+    "detected": {
+      "cpu": "13th Gen Intel(R) Core(TM) i3-1305U",
+      "physical_cores": 5,
+      "logical_cores": 6,
+      "ram_gib": 7.7,
+      "ram_free_gib": 2.16,
+      "gpus": [
+        {
+          "name": "Intel(R) UHD Graphics",
+          "vendor": "intel",
+          "vram_gib": 0.0,
+          "driver": "",
+          "discrete": false
+        }
+      ],
+      "vram_gib": 0.0,
+      "vulkan_available": true,
+      "disk_free_gib": 29.26
+    },
+    "backend": "cpu"
+  },
+  "environment": {
+    "python": "3.14.10",
+    "sqlite": "3.50.4",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "root": "C:\\Users\\smosa\\Documents\\Gapcode\\paiesta-Paiesta-core\\.paiesta-sandbox\\v4-work\\selftest-201-root\\core",
+    "free_mib": 2165
+  },
+  "summary": {
+    "total": 27,
+    "pass": 23,
+    "fail": 0,
+    "skip": 4,
+    "blocked": 0,
+    "by_category": {
+      "environment": {
+        "total": 6,
+        "pass": 6,
+        "fail": 0,
+        "skip": 0,
+        "blocked": 0
+      },
+      "catalog": {
+        "total": 4,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "blocked": 0
+      },
+      "mind": {
+        "total": 7,
+        "pass": 7,
+        "fail": 0,
+        "skip": 0,
+        "blocked": 0
+      },
+      "data": {
+        "total": 4,
+        "pass": 4,
+        "fail": 0,
+        "skip": 0,
+        "blocked": 0
+      },
+      "services": {
+        "total": 4,
+        "pass": 0,
+        "fail": 0,
+        "skip": 4,
+        "blocked": 0
+      },
+      "security": {
+        "total": 2,
+        "pass": 2,
+        "fail": 0,
+        "skip": 0,
+        "blocked": 0
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": "ENV-01",
+      "category": "environment",
+      "name": "Paiesta version",
+      "status": "pass",
+      "detail": "2.0.1",
+      "priority": "P0",
+      "duration_ms": 1.2
+    },
+    {
+      "id": "ENV-02",
+      "category": "environment",
+      "name": "Python runtime",
+      "status": "pass",
+      "detail": "3.14.10",
+      "priority": "P0",
+      "duration_ms": 0.3
+    },
+    {
+      "id": "ENV-03",
+      "category": "environment",
+      "name": "SQLite runtime",
+      "status": "pass",
+      "detail": "3.50.4",
+      "priority": "P1",
+      "duration_ms": 0.0
+    },
+    {
+      "id": "ENV-04",
+      "category": "environment",
+      "name": "Operating system",
+      "status": "pass",
+      "detail": "Windows-11-10.0.26300-SP0",
+      "priority": "P1",
+      "duration_ms": 74.2
+    },
+    {
+      "id": "ENV-05",
+      "category": "environment",
+      "name": "Hardware detection",
+      "status": "pass",
+      "detail": "{\"cpu\": \"13th Gen Intel(R) Core(TM) i3-1305U\", \"physical_cores\": 5, \"logical_cores\": 6, \"ram_gib\": 7.7, \"ram_free_gib\": 2.16, \"gpus\": [{\"name\": \"Intel(R) UHD Graphics\", \"vendor\": \"intel\", \"vram_gib\": 0.0, \"driver\": \"\", \"discrete\": false}], \"vram_gib\": 0.0, \"vulkan_available\": true, \"disk_free_gib\": 29.26}",
+      "priority": "P1",
+      "duration_ms": 0.0
+    },
+    {
+      "id": "ENV-06",
+      "category": "environment",
+      "name": "Free memory",
+      "status": "pass",
+      "detail": "2230 MiB free",
+      "priority": "P1",
+      "duration_ms": 0.1
+    },
+    {
+      "id": "CAT-01",
+      "category": "catalog",
+      "name": "Module catalog and tool profiles",
+      "status": "pass",
+      "detail": "6 modules, 53 tools; profiles: memory-documents=20 tools/3106 tok, search=21 tools/3227 tok, scheduler=24 tools/3712 tok, agent=10 tools/1361 tok, full=53 tools/8212 tok",
+      "priority": "P0",
+      "duration_ms": 14.0
+    },
+    {
+      "id": "CAT-02",
+      "category": "catalog",
+      "name": "Session tool profile budget",
+      "status": "pass",
+      "detail": "memory-documents 20 tools, 3106 est tokens (<= 3400); over budget: none",
+      "priority": "P0",
+      "duration_ms": 1.0
+    },
+    {
+      "id": "CAT-03",
+      "category": "catalog",
+      "name": "MCP catalog and DB smoke",
+      "status": "pass",
+      "detail": "Offline MCP1 catalog and database checks passed.",
+      "priority": "P0",
+      "duration_ms": 7145.2
+    },
+    {
+      "id": "CAT-04",
+      "category": "catalog",
+      "name": "MCP module controller (auto/resident)",
+      "status": "pass",
+      "detail": "6 modules, 53 tools: general=5, qad=16, mind=5, office=10, user_documents=13, scheduler_mcp=4",
+      "priority": "P0",
+      "duration_ms": 13235.0
+    },
+    {
+      "id": "MIND-01",
+      "category": "mind",
+      "name": "Mind store",
+      "status": "pass",
+      "detail": "PASS: 29 checks. Data dir: C:\\Users\\smosa\\AppData\\Local\\Temp\\paiesta-mind-store-1wppbo_y",
+      "priority": "P0",
+      "duration_ms": 1737.9
+    },
+    {
+      "id": "MIND-02",
+      "category": "mind",
+      "name": "Consolidation",
+      "status": "pass",
+      "detail": "ALL PASS: 31 checks (Stage 2 consolidation)",
+      "priority": "P0",
+      "duration_ms": 18801.3
+    },
+    {
+      "id": "MIND-03",
+      "category": "mind",
+      "name": "Skillbook",
+      "status": "pass",
+      "detail": "ALL PASS: 26 checks (Stage 3 skill engine)",
+      "priority": "P0",
+      "duration_ms": 1897.0
+    },
+    {
+      "id": "MIND-04",
+      "category": "mind",
+      "name": "Budgets and pressure",
+      "status": "pass",
+      "detail": "ALL PASS: 30 checks (Stage 4 budgets and pressure)",
+      "priority": "P0",
+      "duration_ms": 1745.2
+    },
+    {
+      "id": "MIND-05",
+      "category": "mind",
+      "name": "Mind CLI",
+      "status": "pass",
+      "detail": "ALL PASS: 21 checks (Stage 5 Mind CLI)",
+      "priority": "P0",
+      "duration_ms": 5834.7
+    },
+    {
+      "id": "MIND-06",
+      "category": "mind",
+      "name": "Reflection and proposals",
+      "status": "pass",
+      "detail": "ALL PASS: 16 checks (Stage 6 reflection and proposals)",
+      "priority": "P0",
+      "duration_ms": 2294.1
+    },
+    {
+      "id": "MIND-07",
+      "category": "mind",
+      "name": "Self-development E2E",
+      "status": "pass",
+      "detail": "ALL PASS: 16 checks (Stage 6 D04 end-to-end self-development)",
+      "priority": "P0",
+      "duration_ms": 1538.7
+    },
+    {
+      "id": "DATA-01",
+      "category": "data",
+      "name": "Integrity: qad.sqlite",
+      "status": "pass",
+      "detail": "qad.sqlite: ok",
+      "priority": "P0",
+      "duration_ms": 2.8
+    },
+    {
+      "id": "DATA-02",
+      "category": "data",
+      "name": "Integrity: chronicle.sqlite",
+      "status": "pass",
+      "detail": "chronicle.sqlite: ok",
+      "priority": "P0",
+      "duration_ms": 0.4
+    },
+    {
+      "id": "DATA-03",
+      "category": "data",
+      "name": "Integrity: skillbook.sqlite",
+      "status": "pass",
+      "detail": "skillbook.sqlite: ok",
+      "priority": "P0",
+      "duration_ms": 0.8
+    },
+    {
+      "id": "DATA-04",
+      "category": "data",
+      "name": "Mind database sizes",
+      "status": "pass",
+      "detail": "qad.sqlite=116.0 KiB, chronicle.sqlite=0.0 KiB, skillbook.sqlite=0.0 KiB",
+      "priority": "P1",
+      "duration_ms": 0.5
+    },
+    {
+      "id": "SVC-01",
+      "category": "services",
+      "name": "Scheduler service health",
+      "status": "skip",
+      "detail": "scheduler service not running on 127.0.0.1:8891",
+      "priority": "P1",
+      "duration_ms": 2029.8
+    },
+    {
+      "id": "SVC-02",
+      "category": "services",
+      "name": "llama-server router health",
+      "status": "skip",
+      "detail": "llama-server not running on 127.0.0.1:9931",
+      "priority": "P1",
+      "duration_ms": 2003.7
+    },
+    {
+      "id": "SVC-03",
+      "category": "services",
+      "name": "SearXNG health",
+      "status": "skip",
+      "detail": "SearXNG not running on 127.0.0.1:8888",
+      "priority": "P1",
+      "duration_ms": 2047.1
+    },
+    {
+      "id": "SVC-04",
+      "category": "services",
+      "name": "OpenCode configuration",
+      "status": "skip",
+      "detail": "opencode.json not present",
+      "priority": "P1",
+      "duration_ms": 0.7
+    },
+    {
+      "id": "SEC-01",
+      "category": "security",
+      "name": "File policy rejects traversal",
+      "status": "pass",
+      "detail": "path traversal rejected",
+      "priority": "P0",
+      "duration_ms": 3.2
+    },
+    {
+      "id": "SEC-02",
+      "category": "security",
+      "name": "Mind kill switch (PAIESTA_MIND=off)",
+      "status": "pass",
+      "detail": "BLOCKED",
+      "priority": "P0",
+      "duration_ms": 971.5
+    }
+  ]
+}
