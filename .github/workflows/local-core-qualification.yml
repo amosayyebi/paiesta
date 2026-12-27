@@ -1,0 +1,26 @@
+name: Paiesta 2.2 local qualification
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: core2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: Paiesta-core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - run: python install_local.py --root "$RUNNER_TEMP/paiesta-2.2" --skip-model
+      - name: Validate local API, native chat and Mind
+        run: |
+          py="$RUNNER_TEMP/paiesta-2.2/.venv-mcp1/bin/python"
+          "$py" TEST-WORKSPACE.py
+          "$py" TEST-NATIVE-CHAT.py
+          "$py" TEST-RESOURCE-MIND.py
