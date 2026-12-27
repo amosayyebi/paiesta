@@ -10,6 +10,24 @@ Paiesta is being developed to bring practical AI agents into engineering organiz
 🏢 **ESTA:** [etsaco.ir](https://etsaco.ir)  
 💻 **Repository:** [github.com/amosayyebi/paiesta](https://github.com/amosayyebi/paiesta)
 
+## **Paiesta Mobile — now available in preview**
+
+Take your Paiesta workspace with you. The lightweight mobile client connects
+to your own Paiesta collaboration server; models and inference run on the server.
+
+| Platform | Get Paiesta Mobile |
+|---|---|
+| **Android** | [Download the installable APK](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-android-debug.apk) (debug-signed preview for testing) |
+| **iPhone / iPad** | [PWA server update](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-pwa.zip) — open the server's `/mobile/` page in Safari, then Add to Home Screen |
+| **macOS** | Use the same web app with Safari's Add to Dock on supported macOS versions |
+| **Browser** | Use the collaboration Workspace from your HTTPS server |
+
+[Mobile deployment guide](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/core3/PWA-DEPLOY.md) · [Mobile source](https://github.com/amosayyebi/paiesta/tree/Paiesta-core/core3/mobile)
+
+The Android APK was built and its debug signature verified in GitHub Actions.
+The PWA build and server API checks passed. A live hosted endpoint and device
+testing remain pending; configure an HTTPS collaboration server to connect.
+An App Store IPA and a local macOS Core installer are not yet available.
 
 ## The core of version 2: a system that learns and improves itself
 
@@ -48,12 +66,13 @@ that preserves existing data and models.
 
 - [Release and release notes](https://github.com/amosayyebi/paiesta/releases/tag/v3.0.0)
 - [Windows package](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-preview-windows.zip) · [Linux package](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-preview-linux.tar.gz)
-- [Android and iOS source](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-mobile-3.0.0-source.zip)
+- **[Paiesta Mobile Android APK](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-android-debug.apk)** · **[iPhone and Mac PWA update](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-3.0.0-pwa.zip)**
+- [Android and iOS source archive](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/paiesta-mobile-3.0.0-source.zip)
 - [Checksums](https://github.com/amosayyebi/paiesta/releases/download/v3.0.0/SHA256SUMS.txt) · [Update guide](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/core3/UPDATE-GUIDE.md)
 - [Source, installation and validation](https://github.com/amosayyebi/paiesta/tree/Paiesta-core/core3)
 
 This release is for evaluation; 2.1.1 remains the validated stable recovery
-option. Native mobile builds, guest OS testing and real HTTPS deployment are
+option. Mobile device testing, guest OS testing and real HTTPS deployment are
 still pending.
 
 ### Stable recovery release: Paiesta Core v2.1.1
@@ -153,7 +172,7 @@ flowchart TB
     end
     subgraph S[Collaboration service]
         B[Browser Workspace] --> P[Local access / operator HTTPS proxy]
-        A[Android and iOS client] --> P
+        A[Android APK / iPhone and Mac PWA] --> P
         P --> H[Authenticated collaboration API]
         H --> Q[Workspace membership and assistant roles]
         Q --> I[Bounded inference slot]
