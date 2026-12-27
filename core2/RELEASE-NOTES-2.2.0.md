@@ -17,6 +17,13 @@ Validation on Windows: production Workspace build, 40 automated tests (7
 native chat, 3 Resource/Mind, 15 installer, 5 model-folder, 1 import, 9
 Workspace), module controller checks, clean dependency/runtime provisioning,
 and three actual CPU generation turns with a verified local Bonsai model.
+Linux qualification on Ubuntu 24.04 x64 passed clean runtime and dependency
+provisioning (model download skipped), followed by 19 native chat, Workspace
+and Resource/Mind tests. Linux model inference and ARM64 have not been tested.
 Physical GPU and vision inference, optional external integrations and complete
 translation are outside the qualified configuration. Linux does not offer
 Windows Office COM or the Windows Qt console.
+
+See the [installation guide](https://github.com/amosayyebi/paiesta/blob/Paiesta-core/core2/INSTALL-2.2.md).
+Download the Windows ZIP or Linux TAR.GZ below, extract it, and run the
+platform-specific INSTALL-LOCAL script. Downloads require internet access.
